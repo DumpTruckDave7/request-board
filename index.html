@@ -331,22 +331,22 @@ async function loadAtt(id){try{attCache[id]=await atts.list(id)}catch(e){attCach
 async function uploadFiles(id,files,msgEl){let n=0;for(const f of files){msgEl.textContent="Uploading "+f.name+"...";await atts.upload(id,f);n++}if(n)await loadAtt(id);return n}
 
 /* ===== Property managers (SharePoint list "Property Managers") ===== */
-const norm2=a=>String(a||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const unhide=a=>String(a||"").replace(/^\(hidden\)\s*/i,"");const norm2=a=>unhide(a).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 function pmRec(addr){const n=norm2(addr);if(!n)return "";const num=(n.match(/^\d+[a-z0-9-]*/)||[""])[0];
   const hit=pms.find(p=>norm2(p.property)===n)||pms.find(p=>norm2(p.property).startsWith(n))||(num&&pms.find(p=>{const q=norm2(p.property);return q.startsWith(num+" ")&&n.split(" ")[1]&&q.includes(n.split(" ")[1])}));
   return hit||null}
 function pmOf(a){const h=pmRec(a);return h?h.manager:""}
 async function loadPms(){try{
-  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State,OwnerNum",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State,owner:x.OwnerNum||""}))}
-  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State,OwnerNum)&$top=999"),all=page.value;
+  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State,OwnerNum,Hidden",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State,owner:x.OwnerNum||"",hidden:!!x.Hidden}))}
+  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State,OwnerNum,Hidden)&$top=999"),all=page.value;
     while(page["@odata.nextLink"]){page=await gapi(page["@odata.nextLink"]);all=all.concat(page.value)}
-    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State,owner:x.fields.OwnerNum||""}))}
+    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State,owner:x.fields.OwnerNum||"",hidden:!!x.fields.Hidden}))}
   pms.sort((a,b)=>a.property.localeCompare(b.property,undefined,{numeric:true}));render();renderPms()}catch(e){}}
 function renderPms(){
   const q=norm2($("pmq").value);
-  $("pmf").innerHTML=["All","Brian","Matt","David","Unassigned"].map(m=>`<button class="chip" aria-pressed="${(pmFilter||"All")===m}" data-m="${m}">${m}</button>`).join("");
-  const rows=pms.filter(p=>(!pmFilter||p.manager===pmFilter)&&(!q||norm2(p.property).includes(q)));
-  $("pmrows").innerHTML=rows.length?rows.map(p=>`<tr><td>${esc(p.property)}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="2">${pms.length?"No match.":"Loading..."}</td></tr>`;
+  $("pmf").innerHTML=["All","Brian","Matt","David","Biquiana","Unassigned","Hidden"].map(m=>`<button class="chip" aria-pressed="${(pmFilter||"All")===m}" data-m="${m}">${m}</button>`).join("");
+  const rows=pms.filter(p=>(pmFilter==="Hidden"?p.hidden:(!p.hidden&&(!pmFilter||p.manager===pmFilter)))&&(!q||norm2(p.property).includes(q)));
+  $("pmrows").innerHTML=rows.length?rows.map(p=>`<tr><td>${p.hidden?"(hidden) ":""}${esc(p.property)}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="2">${pms.length?"No match.":"Loading..."}</td></tr>`;
 }
 $("pmq").oninput=renderPms;
 $("pmf").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;pmFilter=b.dataset.m==="All"?"":b.dataset.m;renderPms()};
@@ -403,7 +403,7 @@ function render(){
     if(s===DONE)list.sort((a,b)=>(a.closed<b.closed?1:-1));
     return `<section class="col${s===DONE?" done":""}"><h2>${ICON[COLICON[s]]}${esc(s)} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
   $("board").style.gridTemplateColumns=showDone?"minmax(0,1fr)":(window.innerWidth<=900?"":"repeat(3,minmax(0,1fr))");
-  $("props").innerHTML=[...new Set([...pms.map(p=>p.property),...items.map(i=>i.property)].filter(Boolean))].map(p=>{const m=pmOf(p);return `<option value="${esc(p)}">${m?esc(m):""}</option>`}).join("");
+  {const hid=new Set(pms.filter(p=>p.hidden).map(p=>p.property));$("props").innerHTML=[...new Set([...pms.filter(p=>!p.hidden).map(p=>p.property),...items.map(i=>i.property).filter(p=>!hid.has(p))].filter(Boolean)),...hid].map(p=>{const m=pmOf(p);return `<option value="${hid.has(p)?"(hidden) ":""}${esc(p)}">${m?esc(m):""}</option>`}).join("")}
 }
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
@@ -448,7 +448,7 @@ function meName(){const f=((account&&(account.name||account.username))||"").trim
 $("dup").onclick=e=>{const b=e.target.closest("[data-open]");if(b)showItem(b.dataset.open)};
 
 $("nsave").onclick=async()=>{
-  const title=$("ntitle").value.trim(),prop=$("nprop").value.trim();
+  const title=$("ntitle").value.trim(),prop=unhide($("nprop").value.trim());
   if(!prop||!title||!$("ndet").value.trim()){$("nmsg").textContent="Property, issue and what happened are required.";return}
   const amt=parseFloat($("namt").value.replace(/[$,]/g,""));
   const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z"};
