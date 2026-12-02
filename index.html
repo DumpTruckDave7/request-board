@@ -86,6 +86,21 @@ label small{font-weight:400;color:var(--mute)}
 .status{font-size:14px;color:var(--brick);margin:8px 0 0;min-height:1em}
 @media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.board,.row2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:minmax(0,1fr)}}
+.drawer.wide{width:min(1040px,100%)}
+.dhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.dhead h3{font-size:26px}.x{min-height:40px;width:40px;padding:0;border-radius:99px;font-size:24px;line-height:1;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:14px}
+.chips span b{font-weight:600}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);margin-bottom:14px}
+.panel h4{margin:0 0 8px;font-size:16px}.ph{display:flex;justify-content:space-between;align-items:center}
+.det{white-space:pre-wrap;margin:0;font-size:16px}
+.link{border:0;background:none;color:var(--gold2);font-weight:700;min-height:32px;padding:0 6px}
+.ball{margin:10px 0 0;font-size:15px}.ball b{color:var(--navy)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.tl li:first-child{border-top:0}.tl li span:last-child{color:var(--mute);white-space:nowrap}
+.tsum{display:flex;gap:10px;margin-bottom:10px}.tsum div{flex:1;background:var(--bg);border-radius:10px;padding:8px 10px}.tsum b{display:block;font-size:22px}.tsum span{font-size:13px;color:var(--mute)}
+.panel .log{margin:0}.panel .log li:first-child{border-top:0}
+@media(max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -140,30 +155,54 @@ label small{font-weight:400;color:var(--mute)}
   </div>
 </aside>
 
-<aside class="drawer" id="dedit" aria-label="Request detail">
-  <h3 id="etitle"></h3>
-  <p class="sub" id="emeta"></p>
-  <label>Status</label>
-  <div class="seg" id="estatus"></div>
-  <div class="row2">
-    <div class="f"><label for="eassign">Ball is with</label><select id="eassign"></select></div>
+<aside class="drawer wide" id="dedit" aria-label="Request detail">
+  <div class="dhead">
+    <div><h3 id="etitle"></h3><div class="chips" id="emeta"></div></div>
+    <button class="x" id="eclose2" aria-label="Close">&times;</button>
   </div>
-  <label class="opt"><input type="checkbox" id="eurg"> Urgent</label>
-  <p id="edet" style="white-space:pre-wrap;font-size:15px"></p>
-  <div id="donebox" class="gate" hidden>
-    <p><b>Close it out</b></p>
-    <label class="opt"><input type="checkbox" id="epaid"> The bill is entered or paid in AppFolio (not just filed)</label>
-    <label for="eres">How it was resolved</label>
-    <textarea id="eres" placeholder="Paid by eCheck, ref 2026010101"></textarea>
+  <div class="dgrid">
+    <div>
+      <section class="panel">
+        <div class="ph"><h4>What happened</h4><button class="link" id="edetbtn">Edit</button></div>
+        <p id="edet" class="det"></p>
+        <textarea id="edetin" rows="5" hidden></textarea>
+      </section>
+      <section class="panel">
+        <h4>Status</h4>
+        <div class="seg" id="estatus"></div>
+        <p class="ball" id="eball"></p>
+        <select id="eassign" hidden></select>
+        <label class="opt"><input type="checkbox" id="eurg"> Urgent</label>
+        <div id="donebox" class="gate" hidden>
+          <p><b>Close it out</b></p>
+          <label class="opt"><input type="checkbox" id="epaid"> The bill is entered or paid in AppFolio (not just filed)</label>
+          <label for="eres">How it was resolved</label>
+          <textarea id="eres" placeholder="Paid by eCheck, ref 2026010101"></textarea>
+        </div>
+      </section>
+      <section class="panel">
+        <h4>Photos and documents</h4>
+        <div class="att" id="eatt"></div>
+        <input id="efiles" type="file" multiple>
+      </section>
+      <section class="panel">
+        <h4>Add a note</h4>
+        <textarea id="enote" placeholder="What changed, who you're waiting on"></textarea>
+        <p class="status" id="emsg"></p>
+        <div class="btns"><button class="pri" id="esave">Save</button><button id="eclose">Close</button></div>
+      </section>
+    </div>
+    <div>
+      <section class="panel">
+        <h4>Timeline</h4>
+        <div id="etime"></div>
+      </section>
+      <section class="panel">
+        <h4>Notes and activity</h4>
+        <ul class="log" id="elog"></ul>
+      </section>
+    </div>
   </div>
-  <label>Photos and documents</label>
-  <div class="att" id="eatt"></div>
-  <input id="efiles" type="file" multiple>
-  <label for="enote">Add a note</label>
-  <textarea id="enote" placeholder="What changed, who you're waiting on"></textarea>
-  <p class="status" id="emsg"></p>
-  <div class="btns"><button class="pri" id="esave">Save</button><button id="eclose">Close</button></div>
-  <ul class="log" id="elog"></ul>
 </aside>
 
 <aside class="drawer" id="dstats" aria-label="My stats">
@@ -423,20 +462,36 @@ $("nsave").onclick=async()=>{
   $("nsave").disabled=false;
 };
 
+function ballFor(st,i){return st==="Waiting on PM"?(i.requestedBy||"PM"):st===DONE?"Nobody, it's done":"Emily"}
+function timeline(i){
+  const ev=[];i.notes.split("\n").filter(Boolean).forEach(l=>{const p=l.split(" | ");const t=p.slice(2).join(" | ");const d=new Date(p[0]);if(isNaN(d))return;
+    let m=t.match(/^Status: (.+)$/);if(m)ev.push([d,m[1]]);else if(/^Closed/.test(t))ev.push([d,DONE]);else if(t==="Reopened")ev.push([d,"Reopened"])});
+  const start=parse(i.created);const segs=[];let curS="New",curT=start;
+  ev.forEach(([d,st])=>{if(st==="Reopened")return;if(d>=curT){segs.push([curS,curT,d]);curS=st;curT=d}});
+  const end=i.status===DONE&&i.closed?parse(i.closed):new Date();if(curS!==DONE)segs.push([curS,curT,end]);
+  const tot={};segs.forEach(([st,a,b])=>{tot[st]=(tot[st]||0)+Math.max(0,(b-a)/864e5)});
+  const days=n=>{const v=Math.round(n*10)/10;return (v<1&&v>0?"<1":Math.round(v))+(Math.round(v)===1?" day":" days")};
+  const age=i.status===DONE?resDays(i):bdays(i.created);
+  return `<div class="tsum"><div><b>${age}</b><span>${i.status===DONE?"days to resolve":"days open"}</span></div><div><b>${fmtD(i.created)}</b><span>submitted</span></div><div><b>${i.closed?fmtD(i.closed):"Open"}</b><span>closed</span></div></div>
+  <ul class="tl">${["New","Waiting on Emily","Waiting on PM"].filter(k=>tot[k]).map(k=>`<li><span>${esc(k)}</span><span>${days(tot[k])}</span></li>`).join("")||"<li><span>No status changes yet</span><span></span></li>"}</ul>`}
 function showItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;cur=i;editStatus=i.status;
   $("etitle").textContent=i.title;
-  $("emeta").textContent=[`#${i.id}`,i.property,i.owner&&"Owner "+i.owner,i.wo,i.amount&&"$"+i.amount,i.category,`Added ${fmtD(i.created)} by ${i.requestedBy}`].filter(Boolean).join(" · ");
+  const pm=pmOf(i.property);
+  $("emeta").innerHTML=[[i.property,""],[i.owner,"Owner"],[pm,"PM"],[i.wo,"WO"],[i.amount&&"$"+Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2}),""],[i.requestedBy,"Requested by"]].filter(x=>x[0]).map(([v,l])=>`<span>${l?`<b>${esc(l)}</b> `:""}${esc(v)}</span>`).join("");
   $("eassign").value=i.assignedTo;$("eurg").checked=i.urgent;
-  $("edet").textContent=i.details;$("efiles").value="";$("eatt").innerHTML=attHtml(i.id);loadAtt(i.id);$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";
-  segs();
-  $("elog").innerHTML=i.notes.split("\n").filter(Boolean).reverse().map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtStamp(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join("");
+  $("edet").textContent=i.details||"No details written.";$("edet").hidden=false;$("edetin").hidden=true;$("edetin").value=i.details;$("edetbtn").textContent="Edit";
+  $("efiles").value="";$("eatt").innerHTML=attHtml(i.id);loadAtt(i.id);$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";
+  segs();$("etime").innerHTML=timeline(i);
+  const lines=i.notes.split("\n").filter(Boolean).reverse();
+  $("elog").innerHTML=lines.length?lines.map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtStamp(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join(""):"<li>No notes yet.</li>";
   openDrawer("dedit");
 }
-function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!==DONE}
+$("edetbtn").onclick=()=>{const on=$("edetin").hidden;$("edetin").hidden=!on;$("edet").hidden=on;$("edetbtn").textContent=on?"Cancel":"Edit";if(on)$("edetin").focus();else $("edetin").value=cur.details};
+$("eclose2").onclick=()=>closeDrawer();
+function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!==DONE;$("eball").innerHTML=`Ball is with: <b>${esc(editStatus===cur.status?(cur.assignedTo||ballFor(editStatus,cur)):ballFor(editStatus,cur))}</b>`}
 $("estatus").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;editStatus=b.dataset.s;
-  if(editStatus==="Waiting on PM"&&$("eassign").value==="Emily")$("eassign").value=cur.requestedBy;
-  if((editStatus==="New"||editStatus==="Waiting on Emily")&&$("eassign").value!=="Emily")$("eassign").value="Emily";
+  if(editStatus!==DONE)$("eassign").value=editStatus===cur.status?cur.assignedTo:ballFor(editStatus,cur);
   segs()};
 $("eclose").onclick=closeDrawer;
 $("esave").onclick=async()=>{
@@ -450,6 +505,7 @@ $("esave").onclick=async()=>{
   if(editStatus!==i.status){f.Status=editStatus;if(editStatus!==DONE)lines.push("Status: "+editStatus)}
   if($("eassign").value!==i.assignedTo){f.BallWith=$("eassign").value;lines.push("Ball with "+f.BallWith)}
   if($("eurg").checked!==i.urgent)f.Urgent=$("eurg").checked;
+  if(!$("edetin").hidden&&$("edetin").value.trim()!==i.details.trim()){f.Details=$("edetin").value.trim();lines.push("Edited what happened")}
   if(note)lines.push(note);
   const files=[...$("efiles").files];
   if(files.length)lines.push("Attached "+files.map(x=>x.name).join(", "));
@@ -469,9 +525,7 @@ $("esave").onclick=async()=>{
   busy=false;$("esave").disabled=false;
 };
 
-$("board").onclick=e=>{const ed=e.target.closest("[data-edit]");if(ed){showItem(ed.dataset.edit);return}
-  if(e.target.closest(".more"))return;const c=e.target.closest(".card");if(!c)return;const id=c.dataset.id;
-  expanded.has(id)?expanded.delete(id):expanded.add(id);render();if(expanded.has(id))loadAtt(id)};
+$("board").onclick=e=>{const c=e.target.closest(".card");if(c)showItem(c.dataset.id)};
 $("board").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){e.preventDefault();e.target.click()}};
 $("chips").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="__all")who.clear();else who.has(p)?who.delete(p):who.add(p);document.querySelectorAll("#chips [data-p]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==="__all"?!who.size:who.has(c.dataset.p)));render()};
 $("showdone").onclick=()=>{showDone=!showDone;$("showdone").setAttribute("aria-pressed",showDone);$("showdone").textContent=showDone?"Back to open requests":"Show completed";render()};
