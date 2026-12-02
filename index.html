@@ -88,9 +88,8 @@ label small{font-weight:400;color:var(--mute)}
   </div>
   <div class="bar">
     <input id="q" type="search" placeholder="Search property, owner #, WO, text" aria-label="Search">
-    <select id="fcat" aria-label="Category"><option value="">All categories</option></select>
     <div id="chips" class="seg" aria-label="Requested by"></div>
-    <button id="showdone" class="chip" aria-pressed="false">Show done</button>
+    <button id="showdone" class="chip" aria-pressed="false">Show completed</button>
     <button id="newbtn" class="pri">+ New request</button>
   </div>
   <p class="status" id="msg">Loading requests...</p>
@@ -103,7 +102,7 @@ label small{font-weight:400;color:var(--mute)}
       <li><b>Keep it in chat</b> for quick questions, FYIs and "bills are paid" updates.</li>
       <li><b>One item per problem.</b> If the property already has an open item on the same thing, add a note to it instead of a new one.</li>
       <li><b>Urgent</b> only when money is due today, a vendor or owner is waiting on a payment, or a check bounced.</li>
-      <li><b>Done</b> means the bill is entered or paid in AppFolio, not just filed. Anything open over 5 business days turns red.</li>
+      <li><b>Completed</b> means the bill is entered or paid in AppFolio, not just filed. Anything open over 5 business days turns red.</li>
     </ul>
   </div>
   <p class="note" id="who"></p>
@@ -129,7 +128,6 @@ label small{font-weight:400;color:var(--mute)}
     <label for="ntitle">What needs to happen</label>
     <input id="ntitle" maxlength="120" placeholder="Pay the cleaner $250 for WO-100">
     <div class="row2">
-      <div><label for="ncat">Category</label><select id="ncat"></select></div>
       <div><label for="nby">Requested by</label><select id="nby"></select></div>
     </div>
     <div class="row2">
@@ -152,7 +150,6 @@ label small{font-weight:400;color:var(--mute)}
   <div class="seg" id="estatus"></div>
   <div class="row2">
     <div class="f"><label for="eassign">Ball is with</label><select id="eassign"></select></div>
-    <div class="f"><label for="ecat">Category</label><select id="ecat"></select></div>
   </div>
   <label class="opt"><input type="checkbox" id="eurg"> Urgent</label>
   <label class="opt"><input type="checkbox" id="erec"> Recurring</label>
@@ -186,10 +183,10 @@ const CFG={
 const SCOPES=["Sites.ReadWrite.All"];
 const MODE=/\.sharepoint\.com$/.test(location.hostname)?"sp":"graph";
 const NOTES="Notes_x0020_log";
-const STATUSES=["New","In progress","Waiting on PM","Done"];
+const STATUSES=["New","In progress","Waiting on PM","Completed"];const DONE="Completed";
 const CATS=["Bills not entered, paid twice or handled wrong","Filing, labeling and unclear invoices","Setup gaps in AppFolio","Unidentified or misrouted deposits","Distributions wrong or late","AppFolio system failures","Owner funds short or not collected","Security deposit handling","Corporate accounts not reconciled","Policy not set or not communicated"];
-const PEOPLE=["Brian","Matt Nelson","David","Eric","Biquiana"];
-const ASSIGN=["Emily","Brian","Matt Nelson","David","Eric","Biquiana"];
+const PEOPLE=["Brian","Matt","David","Eric","Biquiana"];
+const ASSIGN=["Emily","Brian","Matt","David","Eric","Biquiana"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -267,28 +264,27 @@ async function load(){
 
 /* ===== Rendering ===== */
 const opt=(arr,sel)=>arr.map(v=>`<option${v===sel?" selected":""}>${esc(v)}</option>`).join("");
-$("fcat").innerHTML+=opt(CATS);$("ncat").innerHTML=opt(CATS);$("ecat").innerHTML=opt(CATS);
+
 $("nby").innerHTML=opt(PEOPLE);$("eassign").innerHTML=opt(ASSIGN);
-$("chips").innerHTML=PEOPLE.map(p=>`<button class="chip" aria-pressed="false" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+$("chips").innerHTML=`<button class="chip" aria-pressed="true" data-p="__all">All</button>`+PEOPLE.map(p=>`<button class="chip" aria-pressed="false" data-p="${esc(p)}">${esc(p)}</button>`).join("");
 function visible(){
-  const q=$("q").value.trim().toLowerCase(),c=$("fcat").value;
+  const q=$("q").value.trim().toLowerCase();
   return items.filter(i=>{
-    if(c&&i.category!==c)return false;
     if(who.size&&!who.has(i.requestedBy))return false;
     if(q&&![i.title,i.property,i.owner,i.wo,i.details,i.id].join(" ").toLowerCase().includes(q))return false;
     return true});
 }
-const late=i=>i.status!=="Done"&&bdays(i.created)>5;
+const late=i=>i.status!==DONE&&bdays(i.created)>5;
 function render(){
-  const open=items.filter(i=>i.status!=="Done");
-  const wk=items.filter(i=>i.status==="Done"&&i.closed&&bdays(i.closed)<=5).length;
-  $("stats").innerHTML=[["Open",open.length],["Over 5 days",open.filter(late).length,"hot"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length],["Urgent",open.filter(i=>i.urgent).length,"hot"],["Done this week",wk]]
+  const open=items.filter(i=>i.status!==DONE);
+  const done=items.filter(i=>i.status===DONE).length;
+  $("stats").innerHTML=[["Open",open.length],["Over 5 days",open.filter(late).length,"hot"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length],["Urgent",open.filter(i=>i.urgent).length,"hot"],["Completed",done]]
     .map(([l,n,h])=>`<div class="stat ${h&&n?h:""}"><b>${n}</b><span>${l}</span></div>`).join("");
   const v=visible();
-  $("board").innerHTML=STATUSES.filter(s=>s!=="Done"||showDone).map(s=>{
+  $("board").innerHTML=STATUSES.filter(s=>s!==DONE||showDone).map(s=>{
     let list=v.filter(i=>i.status===s);
     list.sort((a,b)=>(b.urgent-a.urgent)||(a.created<b.created?-1:1));
-    if(s==="Done")list=list.filter(i=>i.closed&&bdays(i.closed)<=10);
+    if(s===DONE)list.sort((a,b)=>(a.closed<b.closed?1:-1));
     return `<section class="col"><h2>${esc(s)} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
   $("board").style.gridTemplateColumns=(showDone||window.innerWidth<=900)?"":"repeat(3,minmax(0,1fr))";
   $("props").innerHTML=[...new Set(items.map(i=>i.property).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
@@ -298,7 +294,7 @@ function card(i){
   return `<button class="card ${late(i)?"late":""}" data-id="${esc(i.id)}">
     <div class="meta"><span>#${esc(i.id)}</span><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(i.owner)}</span>`:""}</div>
     <div class="t">${esc(i.title)}</div>
-    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.recurring?`<span class="tag r">Recurring</span>`:""}${late(i)?`<span class="tag l">${age} business days</span>`:`<span>${i.status==="Done"?"Closed "+esc(fmtD(i.closed)):age+"d old"}</span>`}<span>${esc(i.requestedBy)} → ${esc(i.assignedTo)}</span>${i.amount?`<span>$${esc(i.amount)}</span>`:""}</div>
+    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.recurring?`<span class="tag r">Recurring</span>`:""}${late(i)?`<span class="tag l">${age} business days</span>`:`<span>${i.status===DONE?"Closed "+esc(fmtD(i.closed)):age+"d old"}</span>`}<span>${esc(i.requestedBy)} → ${esc(i.assignedTo)}</span>${i.amount?`<span>$${esc(i.amount)}</span>`:""}</div>
   </button>`;
 }
 
@@ -313,7 +309,7 @@ function gate(){const q=document.querySelector('input[name=kind]:checked').value
 document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=gate);
 function dupCheck(){
   const p=$("nprop").value.trim().toLowerCase(),num=p.match(/^\d+/);
-  const hits=p.length<3?[]:items.filter(i=>i.status!=="Done"&&i.property&&(i.property.toLowerCase().includes(p)||(num&&i.property.startsWith(num[0]+" "))));
+  const hits=p.length<3?[]:items.filter(i=>i.status!==DONE&&i.property&&(i.property.toLowerCase().includes(p)||(num&&i.property.startsWith(num[0]+" "))));
   $("dup").hidden=!hits.length;
   $("dup").innerHTML=hits.length?`<b>Already open for this property:</b>`+hits.map(h=>`<div>#${esc(h.id)} ${esc(h.title)}<br><button data-open="${esc(h.id)}">Add a note there instead</button></div>`).join(""):"";
 }
@@ -324,7 +320,7 @@ $("nsave").onclick=async()=>{
   const title=$("ntitle").value.trim(),prop=$("nprop").value.trim();
   if(!prop||!title){$("nmsg").textContent="Property and what needs to happen are required.";return}
   const amt=parseFloat($("namt").value.replace(/[$,]/g,""));
-  const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),Category:$("ncat").value,RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Recurring:$("nrec").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z"};
+  const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Recurring:$("nrec").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z"};
   f[NOTES]=logLine("Added");
   if(!isNaN(amt))f.Amount=amt;
   $("nsave").disabled=true;$("nmsg").textContent="Saving...";
@@ -337,13 +333,13 @@ function showItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;cur=i;editStatus=i.status;
   $("etitle").textContent=i.title;
   $("emeta").textContent=[`#${i.id}`,i.property,i.owner&&"Owner "+i.owner,i.wo,i.amount&&"$"+i.amount,i.category,`Added ${fmtD(i.created)} by ${i.requestedBy}`].filter(Boolean).join(" · ");
-  $("eassign").value=i.assignedTo;$("ecat").value=i.category;$("eurg").checked=i.urgent;$("erec").checked=i.recurring;
-  $("edet").textContent=i.details;$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status==="Done";$("emsg").textContent="";
+  $("eassign").value=i.assignedTo;$("eurg").checked=i.urgent;$("erec").checked=i.recurring;
+  $("edet").textContent=i.details;$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";
   segs();
   $("elog").innerHTML=i.notes.split("\n").filter(Boolean).reverse().map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtD(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join("");
   openDrawer("dedit");
 }
-function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!=="Done"}
+function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!==DONE}
 $("estatus").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;editStatus=b.dataset.s;
   if(editStatus==="Waiting on PM"&&$("eassign").value==="Emily")$("eassign").value=cur.requestedBy;
   if((editStatus==="New"||editStatus==="In progress")&&$("eassign").value!=="Emily")$("eassign").value="Emily";
@@ -352,14 +348,13 @@ $("eclose").onclick=closeDrawer;
 $("esave").onclick=async()=>{
   if(!cur)return;
   const i=cur,f={},lines=[],note=$("enote").value.trim();
-  if(editStatus==="Done"&&i.status!=="Done"){
+  if(editStatus===DONE&&i.status!==DONE){
     if(!$("epaid").checked||!$("eres").value.trim()){$("emsg").textContent="To close it, confirm it's entered or paid and say how it was resolved.";return}
     f.DateClosed=today()+"T12:00:00Z";f.Resolution=$("eres").value.trim();lines.push("Closed: "+f.Resolution);
   }
-  if(editStatus!=="Done"&&i.status==="Done"){f.DateClosed=null;lines.push("Reopened")}
-  if(editStatus!==i.status){f.Status=editStatus;if(editStatus!=="Done")lines.push("Status: "+editStatus)}
+  if(editStatus!==DONE&&i.status===DONE){f.DateClosed=null;lines.push("Reopened")}
+  if(editStatus!==i.status){f.Status=editStatus;if(editStatus!==DONE)lines.push("Status: "+editStatus)}
   if($("eassign").value!==i.assignedTo){f.BallWith=$("eassign").value;lines.push("Ball with "+f.BallWith)}
-  if($("ecat").value!==i.category)f.Category=$("ecat").value;
   if($("eurg").checked!==i.urgent)f.Urgent=$("eurg").checked;
   if($("erec").checked!==i.recurring)f.Recurring=$("erec").checked;
   if(note)lines.push(note);
@@ -378,9 +373,9 @@ $("esave").onclick=async()=>{
 };
 
 $("board").onclick=e=>{const c=e.target.closest(".card");if(c)showItem(c.dataset.id)};
-$("chips").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;who.has(p)?who.delete(p):who.add(p);b.setAttribute("aria-pressed",who.has(p));render()};
+$("chips").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="__all")who.clear();else who.has(p)?who.delete(p):who.add(p);document.querySelectorAll("#chips [data-p]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==="__all"?!who.size:who.has(c.dataset.p)));render()};
 $("showdone").onclick=()=>{showDone=!showDone;$("showdone").setAttribute("aria-pressed",showDone);render()};
-$("q").oninput=render;$("fcat").onchange=render;
+$("q").oninput=render;
 window.addEventListener("resize",render);
 render();
 
