@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-weight:700}
 .sub{color:#c9cfdb;margin:8px 0 0;font-size:15px;max-width:760px}
 .wrap{max-width:1320px;margin:-52px auto 0;padding:0 max(4vw,14px) 40px}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .stat{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);display:flex;gap:12px;align-items:center}
 .stat svg{width:30px;height:30px;flex:none;color:var(--navy)}
 .stat b{display:block;font-size:28px;line-height:1}.stat span{font-size:14px;color:var(--mute)}
@@ -326,7 +326,7 @@ function visible(){
     if(q&&![i.title,i.property,i.owner,i.wo,i.details,i.id].join(" ").toLowerCase().includes(q))return false;
     return true});
 }
-const ageCls=i=>{if(i.status===DONE)return "";const a=bdays(i.created);return a>7?"red":a>3?"yel":""};const late=i=>ageCls(i)==="red";
+const ageCls=i=>{if(i.status===DONE)return "";const a=bdays(i.created);return a>7?"red":a>3?"yel":""};const late=i=>ageCls(i)==="red";const resDays=i=>(i.created&&i.closed)?Math.max(0,Math.round((parse(i.closed)-parse(i.created))/864e5)):0;
 const IC=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON={
  clip:IC('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/>'),
@@ -341,7 +341,7 @@ const COLICON={"New":"tray","Waiting on Emily":"hour","Waiting on PM":"person","
 function render(){
   const open=items.filter(i=>i.status!==DONE);
   const done=items.filter(i=>i.status===DONE).length;
-  $("stats").innerHTML=[["Open requests",open.length,"first","clip"],["Over 7 days",open.filter(late).length,"hot","cal"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length,"","clock"],["Urgent",open.filter(i=>i.urgent).length,"hot","warn"],["Completed",done,"","check"]]
+  $("stats").innerHTML=[["Open requests",open.length,"first","clip"],["Over 7 days",open.filter(late).length,"hot","cal"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length,"","clock"],["Urgent",open.filter(i=>i.urgent).length,"hot","warn"],["Completed",done,"","check"],["Avg days to resolve",(()=>{const c=items.filter(i=>i.status===DONE&&i.closed);return c.length?Math.round(c.reduce((a,i)=>a+resDays(i),0)/c.length*10)/10:"-"})(),"","clock"]]
     .map(([l,n,h,ic])=>`<div class="stat ${h==="first"||(h&&n)?h:""}">${ICON[ic]}<div><b>${n}</b><span>${l}</span></div></div>`).join("");
   const v=visible();
   $("board").innerHTML=STATUSES.filter(s=>showDone?s===DONE:s!==DONE).map(s=>{
@@ -357,7 +357,7 @@ function card(i){
   return `<div class="card ${ageCls(i)}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
     <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(i.owner)}</span>`:""}</div>
     <div class="t">${esc(i.title)}</div>
-    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}</div>
+    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span class="tag">${ICON.check}Resolved in ${resDays(i)} ${resDays(i)===1?"day":"days"}</span><span>Closed ${esc(fmtD(i.closed))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}</div>
     ${open?`<div class="more">${esc(i.details||"No details written.")}${i.resolution?`\n\nResolved: ${esc(i.resolution)}`:""}<div class="att" data-att="${esc(i.id)}">${attHtml(i.id)}</div><button class="pri" data-edit="${esc(i.id)}">Update</button></div>`:""}
   </div>`;
 }
