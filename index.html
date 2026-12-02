@@ -466,11 +466,11 @@ function ballFor(st,i){return st==="Waiting on PM"?(i.requestedBy||"PM"):st===DO
 function timeline(i){
   const ev=[];i.notes.split("\n").filter(Boolean).forEach(l=>{const p=l.split(" | ");const t=p.slice(2).join(" | ");const d=new Date(p[0]);if(isNaN(d))return;
     let m=t.match(/^Status: (.+)$/);if(m)ev.push([d,m[1]]);else if(/^Closed/.test(t))ev.push([d,DONE]);else if(t==="Reopened")ev.push([d,"Reopened"])});
-  const start=parse(i.created);const segs=[];let curS="New",curT=start;
+  const start=parse(i.created);const segs=[];let curS=ev.some(e=>e[1]!=="Reopened")?"New":(i.status===DONE?"Waiting on Emily":i.status),curT=start;
   ev.forEach(([d,st])=>{if(st==="Reopened")return;if(d>=curT){segs.push([curS,curT,d]);curS=st;curT=d}});
   const end=i.status===DONE&&i.closed?parse(i.closed):new Date();if(curS!==DONE)segs.push([curS,curT,end]);
   const tot={};segs.forEach(([st,a,b])=>{tot[st]=(tot[st]||0)+Math.max(0,(b-a)/864e5)});
-  const days=n=>{const v=Math.round(n*10)/10;return (v<1&&v>0?"<1":Math.round(v))+(Math.round(v)===1?" day":" days")};
+  const days=n=>{const v=Math.floor(n);return n>0&&n<1?"Under 1 day":v+(v===1?" day":" days")};
   const age=i.status===DONE?resDays(i):bdays(i.created);
   return `<div class="tsum"><div><b>${age}</b><span>${i.status===DONE?"days to resolve":"days open"}</span></div><div><b>${fmtD(i.created)}</b><span>submitted</span></div><div><b>${i.closed?fmtD(i.closed):"Open"}</b><span>closed</span></div></div>
   <ul class="tl">${["New","Waiting on Emily","Waiting on PM"].filter(k=>tot[k]).map(k=>`<li><span>${esc(k)}</span><span>${days(tot[k])}</span></li>`).join("")||"<li><span>No status changes yet</span><span></span></li>"}</ul>`}
