@@ -43,7 +43,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .col h2 span{color:var(--mute);font-weight:500}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;display:block;min-height:0}
 .card:hover{border-color:var(--ink)}
-.card.late{border-left:4px solid var(--brick)}
+.card.yel{border-left:4px solid #d9a400;background:light-dark(#fff8e1,#2e2814)}.card.red{border-left:4px solid var(--brick);background:light-dark(#fdeeea,#33201b)}.tag.ayel{background:#f2c94c;color:#2b2100}.tag.ared{background:var(--brick);color:#fff}
 .card .t{font-weight:700;line-height:1.3;margin:2px 0 4px}
 .card .more{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:15px;white-space:pre-wrap;cursor:default}
 .att a{display:inline-block;margin:4px 8px 0 0;font-size:14px;color:var(--ink)}.att{font-size:14px;color:var(--mute)}
@@ -115,7 +115,7 @@ label small{font-weight:400;color:var(--mute)}
     <p class="sub" id="pmhint" style="margin:4px 0 0"></p>
     <div class="alert" id="dup" hidden></div>
     <label for="ntitle">Issue <small>a few words</small></label>
-    <input id="ntitle" maxlength="80" placeholder="Check deposited into the wrong account">
+    <input id="ntitle" maxlength="80" placeholder="Deposit in wrong account">
     <div class="row2">
       <div><label for="nby">Requested by</label><select id="nby"></select></div>
     </div>
@@ -128,7 +128,6 @@ label small{font-weight:400;color:var(--mute)}
     <label for="nfiles">Photos or documents <small>optional</small></label>
     <input id="nfiles" type="file" multiple>
     <label class="opt"><input type="checkbox" id="nurg"> Urgent: money due today, someone waiting on payment, or a bounced check</label>
-    <label class="opt"><input type="checkbox" id="nrec"> Recurring: keep open and add notes each week (e.g. an owner on the no-funds list)</label>
     <p class="status" id="nmsg"></p>
     <div class="btns"><button class="pri" id="nsave">Add to board</button><button id="ncancel">Cancel</button></div>
   </div>
@@ -143,7 +142,6 @@ label small{font-weight:400;color:var(--mute)}
     <div class="f"><label for="eassign">Ball is with</label><select id="eassign"></select></div>
   </div>
   <label class="opt"><input type="checkbox" id="eurg"> Urgent</label>
-  <label class="opt"><input type="checkbox" id="erec"> Recurring</label>
   <p id="edet" style="white-space:pre-wrap;font-size:15px"></p>
   <div id="donebox" class="gate" hidden>
     <p><b>Close it out</b></p>
@@ -196,7 +194,7 @@ const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const dOnly=v=>{if(!v)return "";const d=new Date(v);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const parse=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
-const bdays=s=>{if(!s)return 0;let d=parse(s),t=parse(today()),n=0;while(d<t){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)n++}return n};
+const bdays=s=>{if(!s)return 0;return Math.max(0,Math.round((parse(today())-parse(s))/864e5))};
 const fmtD=s=>s?parse(s).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
 let pms=[],pmFilter="",expanded=new Set(),attCache={},items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
 const logLine=t=>new Date().toISOString()+" | "+(account?.name||"Someone")+" | "+t;
@@ -323,11 +321,11 @@ function visible(){
     if(q&&![i.title,i.property,i.owner,i.wo,i.details,i.id].join(" ").toLowerCase().includes(q))return false;
     return true});
 }
-const late=i=>i.status!==DONE&&bdays(i.created)>5;
+const ageCls=i=>{if(i.status===DONE)return "";const a=bdays(i.created);return a>7?"red":a>3?"yel":""};const late=i=>ageCls(i)==="red";
 function render(){
   const open=items.filter(i=>i.status!==DONE);
   const done=items.filter(i=>i.status===DONE).length;
-  $("stats").innerHTML=[["Open",open.length],["Over 5 days",open.filter(late).length,"hot"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length],["Urgent",open.filter(i=>i.urgent).length,"hot"],["Completed",done]]
+  $("stats").innerHTML=[["Open",open.length],["Over 7 days",open.filter(late).length,"hot"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length],["Urgent",open.filter(i=>i.urgent).length,"hot"],["Completed",done]]
     .map(([l,n,h])=>`<div class="stat ${h&&n?h:""}"><b>${n}</b><span>${l}</span></div>`).join("");
   const v=visible();
   $("board").innerHTML=STATUSES.filter(s=>showDone?s===DONE:s!==DONE).map(s=>{
@@ -340,10 +338,10 @@ function render(){
 }
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
-  return `<div class="card ${late(i)?"late":""}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
-    <div class="meta"><span>#${esc(i.id)}</span><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(i.owner)}</span>`:""}</div>
+  return `<div class="card ${ageCls(i)}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
+    <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(i.owner)}</span>`:""}</div>
     <div class="t">${esc(i.title)}</div>
-    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.recurring?`<span class="tag r">Recurring</span>`:""}${late(i)?`<span class="tag l">${age} business days</span>`:`<span>${i.status===DONE?"Closed "+esc(fmtD(i.closed)):age+"d old"}</span>`}<span>${esc(i.requestedBy)} → ${esc(i.assignedTo)}</span>${i.amount?`<span>$${esc(i.amount)}</span>`:""}</div>
+    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${age} ${age===1?"day":"days"}</span>`}${i.amount?`<span>$${esc(i.amount)}</span>`:""}</div>
     ${open?`<div class="more">${esc(i.details||"No details written.")}${i.resolution?`\n\nResolved: ${esc(i.resolution)}`:""}<div class="att" data-att="${esc(i.id)}">${attHtml(i.id)}</div><button class="pri" data-edit="${esc(i.id)}">Update</button></div>`:""}
   </div>`;
 }
@@ -352,7 +350,7 @@ function openDrawer(id){document.body.classList.add("open");["dnew","dedit","dpm
 function closeDrawer(){document.body.classList.remove("open");["dnew","dedit","dpm"].forEach(d=>$(d).classList.remove("on"));cur=null;if(location.hash==="#managers")history.replaceState(null,"",location.pathname)}
 $("scrim").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
-$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("pmhint").textContent="";$("nown").dataset.auto="";{const me=meName();if(me)$("nby").value=me}$("nurg").checked=$("nrec").checked=false;$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
+$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("pmhint").textContent="";$("nown").dataset.auto="";{const me=meName();if(me)$("nby").value=me}$("nurg").checked=false;$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
 $("ncancel").onclick=closeDrawer;
 
 function dupCheck(){
@@ -370,7 +368,7 @@ $("nsave").onclick=async()=>{
   const title=$("ntitle").value.trim(),prop=$("nprop").value.trim();
   if(!prop||!title||!$("ndet").value.trim()){$("nmsg").textContent="Property, issue and what happened are required.";return}
   const amt=parseFloat($("namt").value.replace(/[$,]/g,""));
-  const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Recurring:$("nrec").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z"};
+  const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z"};
   f[NOTES]=logLine("Added");
   if(!isNaN(amt))f.Amount=amt;
   $("nsave").disabled=true;$("nmsg").textContent="Saving...";
@@ -385,7 +383,7 @@ function showItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;cur=i;editStatus=i.status;
   $("etitle").textContent=i.title;
   $("emeta").textContent=[`#${i.id}`,i.property,i.owner&&"Owner "+i.owner,i.wo,i.amount&&"$"+i.amount,i.category,`Added ${fmtD(i.created)} by ${i.requestedBy}`].filter(Boolean).join(" · ");
-  $("eassign").value=i.assignedTo;$("eurg").checked=i.urgent;$("erec").checked=i.recurring;
+  $("eassign").value=i.assignedTo;$("eurg").checked=i.urgent;
   $("edet").textContent=i.details;$("efiles").value="";$("eatt").innerHTML=attHtml(i.id);loadAtt(i.id);$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";
   segs();
   $("elog").innerHTML=i.notes.split("\n").filter(Boolean).reverse().map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtStamp(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join("");
@@ -408,7 +406,6 @@ $("esave").onclick=async()=>{
   if(editStatus!==i.status){f.Status=editStatus;if(editStatus!==DONE)lines.push("Status: "+editStatus)}
   if($("eassign").value!==i.assignedTo){f.BallWith=$("eassign").value;lines.push("Ball with "+f.BallWith)}
   if($("eurg").checked!==i.urgent)f.Urgent=$("eurg").checked;
-  if($("erec").checked!==i.recurring)f.Recurring=$("erec").checked;
   if(note)lines.push(note);
   const files=[...$("efiles").files];
   if(files.length)lines.push("Attached "+files.map(x=>x.name).join(", "));
