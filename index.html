@@ -281,14 +281,15 @@ async function uploadFiles(id,files,msgEl){let n=0;for(const f of files){msgEl.t
 
 /* ===== Property managers (SharePoint list "Property Managers") ===== */
 const norm2=a=>String(a||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
-function pmOf(addr){const n=norm2(addr);if(!n)return "";const num=(n.match(/^\d+[a-z0-9-]*/)||[""])[0];
+function pmRec(addr){const n=norm2(addr);if(!n)return "";const num=(n.match(/^\d+[a-z0-9-]*/)||[""])[0];
   const hit=pms.find(p=>norm2(p.property)===n)||pms.find(p=>norm2(p.property).startsWith(n))||(num&&pms.find(p=>{const q=norm2(p.property);return q.startsWith(num+" ")&&n.split(" ")[1]&&q.includes(n.split(" ")[1])}));
-  return hit?hit.manager:""}
+  return hit||null}
+function pmOf(a){const h=pmRec(a);return h?h.manager:""}
 async function loadPms(){try{
-  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State}))}
-  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State)&$top=999"),all=page.value;
+  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State,OwnerNum",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State,owner:x.OwnerNum||""}))}
+  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State,OwnerNum)&$top=999"),all=page.value;
     while(page["@odata.nextLink"]){page=await gapi(page["@odata.nextLink"]);all=all.concat(page.value)}
-    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State}))}
+    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State,owner:x.fields.OwnerNum||""}))}
   pms.sort((a,b)=>a.property.localeCompare(b.property,undefined,{numeric:true}));render();renderPms()}catch(e){}}
 function renderPms(){
   const q=norm2($("pmq").value);
@@ -329,12 +330,12 @@ function render(){
   $("stats").innerHTML=[["Open",open.length],["Over 5 days",open.filter(late).length,"hot"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length],["Urgent",open.filter(i=>i.urgent).length,"hot"],["Completed",done]]
     .map(([l,n,h])=>`<div class="stat ${h&&n?h:""}"><b>${n}</b><span>${l}</span></div>`).join("");
   const v=visible();
-  $("board").innerHTML=STATUSES.filter(s=>s!==DONE||showDone).map(s=>{
+  $("board").innerHTML=STATUSES.filter(s=>showDone?s===DONE:s!==DONE).map(s=>{
     let list=v.filter(i=>i.status===s);
     list.sort((a,b)=>(b.urgent-a.urgent)||(a.created<b.created?-1:1));
     if(s===DONE)list.sort((a,b)=>(a.closed<b.closed?1:-1));
     return `<section class="col"><h2>${esc(s)} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
-  $("board").style.gridTemplateColumns=(showDone||window.innerWidth<=900)?"":"repeat(3,minmax(0,1fr))";
+  $("board").style.gridTemplateColumns=showDone?"minmax(0,1fr)":(window.innerWidth<=900?"":"repeat(3,minmax(0,1fr))");
   $("props").innerHTML=[...new Set([...pms.map(p=>p.property),...items.map(i=>i.property)].filter(Boolean))].map(p=>{const m=pmOf(p);return `<option value="${esc(p)}">${m?esc(m):""}</option>`}).join("");
 }
 function card(i){
@@ -351,7 +352,7 @@ function openDrawer(id){document.body.classList.add("open");["dnew","dedit","dpm
 function closeDrawer(){document.body.classList.remove("open");["dnew","dedit","dpm"].forEach(d=>$(d).classList.remove("on"));cur=null;if(location.hash==="#managers")history.replaceState(null,"",location.pathname)}
 $("scrim").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
-$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("pmhint").textContent="";$("nurg").checked=$("nrec").checked=false;$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
+$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("pmhint").textContent="";$("nown").dataset.auto="";{const me=meName();if(me)$("nby").value=me}$("nurg").checked=$("nrec").checked=false;$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
 $("ncancel").onclick=closeDrawer;
 
 function dupCheck(){
@@ -360,7 +361,9 @@ function dupCheck(){
   $("dup").hidden=!hits.length;
   $("dup").innerHTML=hits.length?`<b>Already open for this property:</b>`+hits.map(h=>`<div>#${esc(h.id)} ${esc(h.title)}<br><button data-open="${esc(h.id)}">Add a note there instead</button></div>`).join(""):"";
 }
-$("nprop").oninput=()=>{dupCheck();const m=pmOf($("nprop").value);$("pmhint").textContent=m?"Property manager: "+m:""};
+$("nprop").oninput=()=>{dupCheck();const h=pmRec($("nprop").value),m=h?h.manager:"";$("pmhint").textContent=m?"Property manager: "+m:"";if(h&&h.owner&&(!$("nown").value||$("nown").dataset.auto==="1")){$("nown").value=h.owner;$("nown").dataset.auto="1"}else if(!h&&$("nown").dataset.auto==="1"){$("nown").value="";$("nown").dataset.auto=""}};
+$("nown").addEventListener("input",()=>{$("nown").dataset.auto=""});
+function meName(){const f=((account&&(account.name||account.username))||"").trim().split(/[\s@.]+/)[0].toLowerCase();const map={matthew:"Matt",matt:"Matt",david:"David",brian:"Brian",eric:"Eric",biquiana:"Biquiana"};return map[f]||""}
 $("dup").onclick=e=>{const b=e.target.closest("[data-open]");if(b)showItem(b.dataset.open)};
 
 $("nsave").onclick=async()=>{
@@ -430,7 +433,7 @@ $("board").onclick=e=>{const ed=e.target.closest("[data-edit]");if(ed){showItem(
   expanded.has(id)?expanded.delete(id):expanded.add(id);render();if(expanded.has(id))loadAtt(id)};
 $("board").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){e.preventDefault();e.target.click()}};
 $("chips").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="__all")who.clear();else who.has(p)?who.delete(p):who.add(p);document.querySelectorAll("#chips [data-p]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==="__all"?!who.size:who.has(c.dataset.p)));render()};
-$("showdone").onclick=()=>{showDone=!showDone;$("showdone").setAttribute("aria-pressed",showDone);render()};
+$("showdone").onclick=()=>{showDone=!showDone;$("showdone").setAttribute("aria-pressed",showDone);$("showdone").textContent=showDone?"Back to open requests":"Show completed";render()};
 $("q").oninput=render;
 window.addEventListener("resize",render);
 render();
