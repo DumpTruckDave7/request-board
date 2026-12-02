@@ -50,7 +50,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .col.done h2 svg{color:var(--ok)}
 .card{background:var(--card);border:0;border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;display:block;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgb(22 35 58/.08),0 8px 20px rgb(22 35 58/.1)}
-.card.yel{border-left-color:var(--amber);background:var(--amberbg)}.card.red{border-left-color:var(--brick);background:var(--brickbg)}
+.card.urg-card{border-left-color:var(--brick);background:#f9dcd5;box-shadow:0 0 0 1px #efb3a6,var(--sh)}
 .col.done .card{border-left-color:var(--ok)}
 .card .t{font-weight:700;font-size:16px;line-height:1.3;margin:3px 0 8px}
 .card .more{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:15px;white-space:pre-wrap;cursor:default}
@@ -114,6 +114,51 @@ label small{font-weight:400;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .logtog{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:0;min-height:32px;font-size:16px;font-weight:700;cursor:pointer}
 .logtog span{color:var(--gold2);font-size:14px}
+
+.eyebrow2{letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--gold2);margin:0 0 4px}
+#dedit .dhead h3{font-size:30px}
+#dedit .chips span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:14px}
+#dedit .chips svg{width:16px;height:16px;color:var(--gold2)}
+#dedit .panel{border-radius:16px;padding:18px 20px}
+#dedit .panel h4{display:flex;align-items:center;gap:10px;font-size:18px;margin:0 0 12px}
+.hi{width:34px;height:34px;border-radius:10px;background:var(--goldbg);display:grid;place-items:center;flex:none}.hi svg{width:18px;height:18px;color:var(--gold2)}
+.obtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;border-radius:10px;padding:0 12px;font-size:14px}.obtn svg{width:15px;height:15px}
+.stepper{display:flex;align-items:center;flex-wrap:nowrap;gap:0}
+.stepper button{border-radius:99px;min-height:40px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:1 1 auto;justify-content:center}
+.stepper button svg{width:17px;height:17px}
+.stepper button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.stepper i{width:8px;height:1px;background:var(--line);flex:none}
+@media(max-width:560px){.stepper{flex-wrap:wrap;gap:6px}.stepper i{display:none}}
+.assign{display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.who2{display:flex;align-items:center;gap:12px;flex:1}.who2 b{display:block;font-size:17px}.who2 small{color:var(--mute);font-size:14px}
+.av{width:40px;height:40px;border-radius:99px;background:var(--goldbg);display:grid;place-items:center}.av svg{width:20px;height:20px;color:var(--gold2)}
+.urg{display:flex;align-items:center;gap:6px;margin:0;padding-left:16px;border-left:1px solid var(--line);font-size:16px;font-weight:500;cursor:pointer}
+.urg svg{width:18px;height:18px;color:var(--brick)}.urg .sw{margin-left:8px}.urg input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{width:44px;height:24px;border-radius:99px;background:#d5dae3;position:relative;transition:background .15s}.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.2);transition:left .15s}
+.urg input:checked+.sw{background:var(--brick)}.urg input:checked+.sw:after{left:23px}.urg input:focus-visible+.sw{outline:3px solid var(--gold);outline-offset:2px}
+.cnt{color:var(--mute);font-weight:500}
+.att .frow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;position:relative}
+.ficon{width:40px;height:46px;flex:none;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800;position:relative}
+.ficon svg{width:22px;height:22px}
+.ficon.pdf{background:#e5484d}.ficon.doc{background:#2b6cd9}.ficon.xls{background:#1f8a4c}.ficon.img{background:#8b5cf6}.ficon.oth{background:#6b7280}
+.finfo{flex:1;min-width:0}.finfo b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.finfo small{color:var(--mute);font-size:13px}
+.ib{width:38px;height:38px;min-height:38px;padding:0;border-radius:10px;display:grid;place-items:center}.ib svg{width:18px;height:18px}
+.fmenu{position:absolute;right:12px;top:54px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);z-index:5;display:flex;flex-direction:column;min-width:140px;overflow:hidden}
+.fmenu button{border:0;border-radius:0;text-align:left;min-height:40px}.fmenu button:hover{background:var(--bg)}.fmenu .del{color:var(--brick)}
+.drop{justify-content:center;border-color:#cfd6e2;padding:18px}.drop .up svg{width:30px;height:30px;color:var(--gold2)}.drop b{display:inline;font-size:16px}.drop small{display:block}
+.drop.over{border-color:var(--gold);background:var(--goldbg)}
+.btns.right{justify-content:flex-end}
+button.gold{background:linear-gradient(180deg,#d4b06a,var(--gold2));border:0;color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px;padding:0 20px;box-shadow:0 4px 12px rgb(180 138 62/.3)}button.gold svg{width:17px;height:17px}
+#enote{min-height:110px}
+.tiles2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles2 div{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px}
+.tiles2 svg{width:22px;height:22px;color:var(--gold2);flex:none}.tiles2 b{display:block;font-size:20px;line-height:1.1}.tiles2 small{color:var(--mute);font-size:13px}
+.logtog .lt{display:flex;align-items:center;gap:10px;font-size:18px}.logtog .tg{color:var(--gold2);font-size:14px}
+.tlog{list-style:none;margin:14px 0 0;padding:0 0 0 18px;border-left:2px solid var(--goldbg)}
+.tlog li{position:relative;display:flex;gap:12px;padding:8px 0 10px;border-bottom:1px solid var(--line)}.tlog li:last-child{border-bottom:0}
+.tlog li:before{content:"";position:absolute;left:-24px;top:16px;width:9px;height:9px;border-radius:99px;background:#fff;border:2px solid var(--gold)}
+.tlog .li{width:20px;flex:none;color:var(--mute);padding-top:2px}.tlog .li svg{width:18px;height:18px}
+.tlog small{display:block;color:var(--mute);font-size:13px}.tlog p{margin:2px 0 0;font-size:15px;white-space:pre-wrap}
+.stag{display:inline-block;background:var(--goldbg);color:#7a5a1c;border-radius:6px;padding:0 7px;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -171,49 +216,52 @@ label small{font-weight:400;color:var(--mute)}
 
 <aside class="drawer wide" id="dedit" aria-label="Request detail">
   <div class="dhead">
-    <div><h3 id="etitle"></h3><div class="chips" id="emeta"></div></div>
+    <div><p class="eyebrow2">Accounting request</p><h3 id="etitle"></h3><div class="chips" id="emeta"></div></div>
     <button class="x" id="eclose2" aria-label="Close">&times;</button>
   </div>
   <div class="dgrid">
     <div>
       <section class="panel">
-        <div class="ph"><h4>What happened</h4><button class="link" id="edetbtn">Edit</button></div>
+        <div class="ph"><h4><span class="hi" data-ic="doc"></span>Issue summary</h4><button class="obtn" id="edetbtn"><span data-ic="pencil"></span><b>Edit</b></button></div>
         <p id="edet" class="det"></p>
-        <textarea id="edetin" rows="5" hidden></textarea>
+        <div id="edetwrap" hidden><textarea id="edetin" rows="5"></textarea><div class="btns"><button class="pri" id="edetsave">Save summary</button><button id="edetcancel">Cancel</button></div></div>
       </section>
       <section class="panel">
-        <h4>Status</h4>
-        <div class="seg" id="estatus"></div>
-        <p class="ball" id="eball"></p>
+        <h4><span class="hi" data-ic="layers"></span>Workflow and assignment</h4>
+        <div class="stepper" id="estatus"></div>
+        <div class="assign">
+          <div class="who2"><span class="av" data-ic="person"></span><div><b id="eball"></b><small>Current assignee</small></div></div>
+          <label class="urg"><span data-ic="flag"></span>Urgent<input type="checkbox" id="eurg"><span class="sw"></span></label>
+        </div>
         <select id="eassign" hidden></select>
-        <label class="opt"><input type="checkbox" id="eurg"> Urgent</label>
         <div id="donebox" class="gate" hidden>
           <p><b>Close it out</b></p>
           <label class="opt"><input type="checkbox" id="epaid"> The bill is entered or paid in AppFolio (not just filed)</label>
           <label for="eres">How it was resolved</label>
           <textarea id="eres" placeholder="Paid by eCheck, ref 2026010101"></textarea>
+          <div class="btns"><button class="pri" id="edone">Mark completed</button><button id="edonecancel">Cancel</button></div>
         </div>
       </section>
       <section class="panel">
-        <h4>Photos and documents</h4>
+        <h4><span class="hi" data-ic="clip"></span>Attachments <span class="cnt" id="eattn"></span></h4>
         <div class="att" id="eatt"></div>
-        <label class="drop" for="efiles"><span class="plus">+</span><span><b>Add photos or documents</b><small id="efilesn">Click to choose files. They upload when you Save.</small></span></label><input id="efiles" class="vh" type="file" multiple>
+        <label class="drop" id="edrop" for="efiles"><span data-ic="upload" class="up"></span><span><b>Add files</b> or drag and drop<small id="efilesn">PDF, Word, Excel or photos</small></span></label><input id="efiles" class="vh" type="file" multiple>
       </section>
       <section class="panel">
-        <h4>Add a note</h4>
-        <textarea id="enote" placeholder="What changed, who you're waiting on"></textarea>
+        <h4><span class="hi" data-ic="chat"></span>Add update</h4>
+        <textarea id="enote" rows="4" placeholder="What changed, who you're waiting on, or next steps..."></textarea>
         <p class="status" id="emsg"></p>
-        <div class="btns"><button class="pri" id="esave">Save</button><button id="eclose">Close</button></div>
+        <div class="btns right"><button id="eclose">Cancel</button><button class="gold" id="esave"><span data-ic="send"></span>Add update</button></div>
       </section>
     </div>
     <div>
       <section class="panel">
-        <h4>Timeline</h4>
+        <h4><span class="hi" data-ic="chart"></span>Timeline</h4>
         <div id="etime"></div>
       </section>
       <section class="panel">
-        <button class="logtog" id="elogtog" aria-expanded="false">Notes and activity <span id="elogn">Show</span></button>
-        <ul class="log" id="elog" hidden></ul>
+        <button class="logtog" id="elogtog" aria-expanded="false"><span class="lt"><span class="hi" data-ic="history"></span>Activity and history</span><span class="tg" id="elogn">Show</span></button>
+        <ul class="tlog" id="elog" hidden></ul>
       </section>
     </div>
   </div>
@@ -328,20 +376,32 @@ const ATT="Claude Tools/Accounting/Request Board/Attachments";
 const DRIVE="https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/drive/root:/";
 const encPath=p=>p.split("/").map(encodeURIComponent).join("/");
 const attGraph={
-  async list(id){const t=await token();const r=await fetch(DRIVE+encPath(ATT+"/"+id)+":/children?$select=name,webUrl,size",{headers:{Authorization:"Bearer "+t}});if(r.status===404)return[];if(!r.ok)throw fail(r);return (await r.json()).value.map(f=>({name:f.name,url:f.webUrl}))},
-  async upload(id,file){const t=await token();const r=await fetch(DRIVE+encPath(ATT+"/"+id+"/"+file.name)+":/content",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":file.type||"application/octet-stream"},body:file});if(!r.ok)throw fail(r)}
+  async list(id){const t=await token();const r=await fetch(DRIVE+encPath(ATT+"/"+id)+":/children?$select=id,name,webUrl,size,createdDateTime,createdBy",{headers:{Authorization:"Bearer "+t}});if(r.status===404)return[];if(!r.ok)throw fail(r);
+    return (await r.json()).value.map(f=>({id:f.id,name:f.name,url:f.webUrl,size:f.size,at:f.createdDateTime,by:f.createdBy?.user?.displayName||""}))},
+  async upload(id,file){const t=await token();const r=await fetch(DRIVE+encPath(ATT+"/"+id+"/"+file.name)+":/content",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":file.type||"application/octet-stream"},body:file});if(!r.ok)throw fail(r)},
+  async download(f){const t=await token();const r=await fetch("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/drive/items/"+f.id+"?$select=@microsoft.graph.downloadUrl",{headers:{Authorization:"Bearer "+t}});const j=await r.json();return j["@microsoft.graph.downloadUrl"]},
+  async rename(f,name){const t=await token();const r=await fetch("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/drive/items/"+f.id,{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({name})});if(!r.ok)throw fail(r)},
+  async remove(f){const t=await token();const r=await fetch("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/drive/items/"+f.id,{method:"DELETE",headers:{Authorization:"Bearer "+t}});if(!r.ok)throw fail(r)}
 };
 const SPLIB=CFG.SITE_PATH+"/Shared Documents/";
 const attSp={
-  async list(id){const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFolderByServerRelativeUrl('"+encodeURIComponent(SPLIB+ATT+"/"+id).replace(/'/g,"''")+"')/Files?$select=Name,ServerRelativeUrl",{headers:J});if(r.status===404||r.status===500)return[];if(!r.ok)throw fail(r);return (await r.json()).value.map(f=>({name:f.Name,url:location.origin+f.ServerRelativeUrl}))},
+  async list(id){const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFolderByServerRelativeUrl('"+encodeURIComponent(SPLIB+ATT+"/"+id).replace(/'/g,"''")+"')/Files?$select=Name,ServerRelativeUrl,Length,TimeCreated,Author/Title&$expand=Author",{headers:J});if(r.status===404||r.status===500)return[];if(!r.ok)throw fail(r);
+    return (await r.json()).value.map(f=>({id:f.ServerRelativeUrl,name:f.Name,url:location.origin+f.ServerRelativeUrl,size:+f.Length,at:f.TimeCreated,by:f.Author?.Title||""}))},
   async upload(id,file){const d=await spDigest();const folder=SPLIB+ATT+"/"+id;
     await fetch(CFG.SITE_PATH+"/_api/web/folders/add('"+encodeURIComponent(folder)+"')",{method:"POST",headers:{...J,"X-RequestDigest":d}});
-    const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFolderByServerRelativeUrl('"+encodeURIComponent(folder)+"')/Files/add(url='"+encodeURIComponent(file.name.replace(/'/g,"''"))+"',overwrite=true)",{method:"POST",headers:{...J,"X-RequestDigest":d},body:await file.arrayBuffer()});if(!r.ok)throw fail(r)}
+    const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFolderByServerRelativeUrl('"+encodeURIComponent(folder)+"')/Files/add(url='"+encodeURIComponent(file.name.replace(/'/g,"''"))+"',overwrite=true)",{method:"POST",headers:{...J,"X-RequestDigest":d},body:await file.arrayBuffer()});if(!r.ok)throw fail(r)},
+  async download(f){return f.url+"?download=1"},
+  async rename(f,name){const d=await spDigest();const to=f.id.replace(/[^/]+$/,name);const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFileByServerRelativeUrl('"+encodeURIComponent(f.id).replace(/'/g,"''")+"')/moveTo(newurl='"+encodeURIComponent(to).replace(/'/g,"''")+"',flags=1)",{method:"POST",headers:{...J,"X-RequestDigest":d}});if(!r.ok)throw fail(r)},
+  async remove(f){const d=await spDigest();const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFileByServerRelativeUrl('"+encodeURIComponent(f.id).replace(/'/g,"''")+"')/recycle()",{method:"POST",headers:{...J,"X-RequestDigest":d}});if(!r.ok)throw fail(r)}
 };
-function attHtml(id){const a=attCache[id];if(a===undefined)return "Loading files...";if(a===null)return "Couldn't load files.";if(!a.length)return "No files attached.";
-  return a.map(f=>{const ext=(f.name.split(".").pop()||"").toUpperCase().slice(0,4);return `<a class="file" href="${esc(f.url)}" target="_blank" rel="noopener"><span class="ext">${esc(ext)}</span><span class="fn">${esc(f.name)}</span><span class="open">Open</span></a>`}).join("")}
+const ftype=n=>{const e=(n.split(".").pop()||"").toLowerCase();return /^pdf$/.test(e)?"pdf":/^(docx?|rtf|odt|txt)$/.test(e)?"doc":/^(xlsx?|csv|ods)$/.test(e)?"xls":/^(jpe?g|png|gif|heic|webp|bmp|tiff?)$/.test(e)?"img":"oth"};
+const fsize=b=>!b&&b!==0?"":b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1)+" MB";
+function attHtml(id){const a=attCache[id];if(a===undefined)return `<p class="sub">Loading files...</p>`;if(a===null)return `<p class="sub">Couldn't load files.</p>`;if(!a.length)return `<p class="sub">No files yet.</p>`;
+  return a.map((f,k)=>{const t=ftype(f.name);const lbl={pdf:"PDF",doc:"DOC",xls:"XLS",oth:(f.name.split(".").pop()||"FILE").toUpperCase().slice(0,4)}[t];
+    return `<div class="frow" data-k="${k}"><span class="ficon ${t}">${t==="img"?ICON.image:esc(lbl)}</span><div class="finfo"><b title="${esc(f.name)}">${esc(f.name)}</b><small>${[fsize(f.size),f.at?"Added "+fmtStamp(f.at):"",f.by?"by "+esc(f.by):""].filter(Boolean).join(" · ")}</small></div>
+    <button class="ib" data-fa="open" title="Open">${ICON.eye}</button><button class="ib" data-fa="dl" title="Download">${ICON.download}</button><button class="ib" data-fa="menu" title="More">${ICON.dots}</button></div>`}).join("")}
 async function loadAtt(id){try{attCache[id]=await atts.list(id)}catch(e){attCache[id]=null}
-  document.querySelectorAll(`[data-att="${CSS.escape(id)}"]`).forEach(el=>el.innerHTML=attHtml(id));if(cur&&cur.id===id)$("eatt").innerHTML=attHtml(id)}
+  if(cur&&cur.id===id){$("eatt").innerHTML=attHtml(id);const a=attCache[id];$("eattn").textContent=a&&a.length?"("+a.length+")":""}}
 async function uploadFiles(id,files,msgEl){let n=0;for(const f of files){msgEl.textContent="Uploading "+f.name+"...";await atts.upload(id,f);n++}if(n)await loadAtt(id);return n}
 
 /* ===== Property managers (SharePoint list "Property Managers") ===== */
@@ -402,7 +462,25 @@ const ICON={
  tray:IC('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>'),
  hour:IC('<path d="M6 2h12M6 22h12"/><path d="M7 2v4a5 5 0 0 0 10 0V2"/><path d="M7 22v-4a5 5 0 0 1 10 0v4"/>'),
  scale:IC('<path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>'),
- person:IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')};
+ person:IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
+ doc:IC('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
+ pencil:IC('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
+ layers:IC('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
+ flag:IC('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'),
+ clip:IC('<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>'),
+ upload:IC('<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8"/><path d="M12 12v9M9 15l3-3 3 3"/>'),
+ chat:IC('<path d="M4 5h16v11H9l-5 4z"/>'),
+ send:IC('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>'),
+ chart:IC('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
+ history:IC('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'),
+ pin:IC('<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'),
+ brief:IC('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>'),
+ download:IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+ dots:IC('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
+ eye:IC('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+ image:IC('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>'),
+ owner:IC('<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1M9 15l3 3 3-3"/>')};
+document.querySelectorAll("[data-ic]").forEach(e=>{if(ICON[e.dataset.ic])e.innerHTML=ICON[e.dataset.ic]+e.innerHTML});
 const COLICON={"New":"tray","Waiting on Emily":"hour","Waiting on PM":"person","Completed":"check"};
 function render(){
   if($("mystats"))$("mystats").hidden=true;
@@ -428,7 +506,7 @@ function render(){
 }
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
-  return `<div class="card ${ageCls(i)}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
+  return `<div class="card${i.urgent&&i.status!==DONE?" urg-card":""}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
     <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(ownerLabel(i))}</span>`:""}</div>
     <div class="t">${esc(i.title)}</div>
     <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:(i.type==="recon"?`<span class="tag">${ICON.clock}Updated ${updAgo(i)}</span><span>Opened ${esc(fmtD(i.created))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`)}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}<span class="who">${esc(i.requestedBy||"")}</span></div>
@@ -466,7 +544,7 @@ $("mystats").onclick=()=>{renderStats();openDrawer("dstats")};$("sclose").onclic
 $("scsv").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const head=["ID","Issue","Property","Owner #","Requested by","Ball with","Status","Urgent","Amount","Date submitted","Date closed","Days to resolve","Days open","What happened","Resolution","Notes log"];
   const lines=[head.map(q).join(",")].concat(items.map(i=>[i.id,i.title,i.property,i.owner,i.requestedBy,i.assignedTo,i.status,i.urgent?"Yes":"No",i.amount,i.created,i.closed,i.closed?resDays(i):"",i.closed?"":bdays(i.created),i.details,i.resolution,i.notes].map(q).join(",")));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv"}));a.download="accounting-requests-"+today()+".csv";a.click()};
-function meName(){const f=((account&&(account.name||account.username))||"").trim().split(/[\s@.]+/)[0].toLowerCase();const map={matthew:"Matt",matt:"Matt",david:"David",brian:"Brian",eric:"Eric",biquiana:"Biquiana"};return map[f]||""}
+function meName(){if(/asher/i.test((account&&account.name)||""))return "";const f=((account&&(account.name||account.username))||"").trim().split(/[\s@.]+/)[0].toLowerCase();const map={matthew:"Matt",matt:"Matt",david:"David",brian:"Brian",eric:"Eric",biquiana:"Biquiana"};return map[f]||""}
 $("dup").onclick=e=>{const b=e.target.closest("[data-open]");if(b)showItem(b.dataset.open)};
 
 $("nsave").onclick=async()=>{
@@ -486,70 +564,77 @@ $("nsave").onclick=async()=>{
 
 function ballFor(st,i){return st==="Waiting on PM"?(i.requestedBy||"PM"):st===DONE?"Nobody, it's done":"Emily"}
 function timeline(i){
-  const ev=[];i.notes.split("\n").filter(Boolean).forEach(l=>{const p=l.split(" | ");const t=p.slice(2).join(" | ");const d=new Date(p[0]);if(isNaN(d))return;
-    let m=t.match(/^Status: (.+)$/);if(m)ev.push([d,m[1]]);else if(/^Closed/.test(t))ev.push([d,DONE]);else if(t==="Reopened")ev.push([d,"Reopened"])});
-  const start=parse(i.created);const segs=[];let curS=ev.some(e=>e[1]!=="Reopened")?"New":(i.status===DONE?"Waiting on Emily":i.status),curT=start;
-  ev.forEach(([d,st])=>{if(st==="Reopened")return;if(d>=curT){segs.push([curS,curT,d]);curS=st;curT=d}});
-  const end=i.status===DONE&&i.closed?parse(i.closed):new Date();if(curS!==DONE)segs.push([curS,curT,end]);
-  const tot={};segs.forEach(([st,a,b])=>{tot[st]=(tot[st]||0)+Math.max(0,(b-a)/864e5)});
-  const days=n=>{const v=Math.floor(n);return n>0&&n<1?"Under 1 day":v+(v===1?" day":" days")};
-  const age=i.status===DONE?resDays(i):bdays(i.created);
-  return `<div class="tsum"><div><b>${age}</b><span>${i.status===DONE?"days to resolve":"days open"}</span></div><div><b>${fmtD(i.created)}</b><span>submitted</span></div><div><b>${i.closed?fmtD(i.closed):"Open"}</b><span>closed</span></div></div>
-  <ul class="tl">${["New","Waiting on Emily","Waiting on PM"].filter(k=>tot[k]).map(k=>`<li><span>${esc(k)}</span><span>${days(tot[k])}</span></li>`).join("")||"<li><span>No status changes yet</span><span></span></li>"}</ul>`}
+  const age=i.status===DONE?resDays(i):bdays(i.created);const full=d=>d?parse(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
+  return `<div class="tiles2"><div>${ICON.cal}<span><b>${age}</b><small>${i.status===DONE?(age===1?"Day to resolve":"Days to resolve"):(age===1?"Day open":"Days open")}</small></span></div><div>${ICON.cal}<span><b>${full(i.created)}</b><small>Submitted</small></span></div>${i.closed?`<div>${ICON.check}<span><b>${full(i.closed)}</b><small>Closed</small></span></div>`:""}</div>`}
+function logIcon(t){return /^Status: |^Reopened/.test(t)?ICON.layers:/^Closed/.test(t)?ICON.check:/^Attached|^Renamed|^Deleted file/.test(t)?ICON.clip:/^Edited/.test(t)?ICON.pencil:/^Ball with/.test(t)?ICON.person:/^Marked urgent|^Removed urgent/.test(t)?ICON.flag:ICON.chat}
+function logText(t){const m=t.match(/^Status: (.+)$/);if(m)return `Status: <span class="stag">${esc(m[1])}</span>`;return esc(t)}
 function showItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;cur=i;editStatus=i.status;
   $("etitle").textContent=i.title;
   const pm=pmOf(i.property);
-  $("emeta").innerHTML=[[i.property,""],[ownerLabel(i),"Owner"],[pm,"PM"],[i.wo,"WO"],[i.amount&&"$"+Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2}),""],[i.requestedBy,"Requested by"]].filter(x=>x[0]).map(([v,l])=>`<span>${l?`<b>${esc(l)}</b> `:""}${esc(v)}</span>`).join("");
+  $("emeta").innerHTML=[[i.property,"","pin"],[ownerLabel(i),"Owner","owner"],[pm,"PM","brief"],[i.wo,"WO","doc"],[i.amount&&"$"+Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2}),"","doc"],[i.requestedBy,"Requested by","person"]].filter(x=>x[0]).map(([v,l,ic])=>`<span>${ICON[ic]}${l?`<b>${esc(l)}:</b> `:""}${esc(v)}</span>`).join("");
   $("eassign").value=i.assignedTo;$("eurg").checked=i.urgent;
-  $("edet").textContent=i.details||"No details written.";$("edet").hidden=false;$("edetin").hidden=true;$("edetin").value=i.details;$("edetbtn").textContent="Edit";
-  $("efiles").value="";$("eatt").innerHTML=attHtml(i.id);loadAtt(i.id);$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";
+  $("edet").textContent=i.details||"No details written.";$("edet").hidden=false;$("edetwrap").hidden=true;$("edetin").value=i.details;
+  $("efiles").value="";$("eattn").textContent="";$("eatt").innerHTML=attHtml(i.id);loadAtt(i.id);$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";$("donebox").hidden=true;
   segs();$("etime").innerHTML=timeline(i);
   const lines=i.notes.split("\n").filter(Boolean).reverse();
-  $("elog").innerHTML=lines.length?lines.map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtStamp(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join(""):"<li>No notes yet.</li>";
-  $("elog").hidden=true;$("elogtog").setAttribute("aria-expanded","false");$("elogn").textContent=`Show (${lines.length})`;$("efilesn").textContent="Click to choose files. They upload when you Save.";
+  $("elog").innerHTML=lines.length?lines.map(l=>{const p=l.split(" | ");const t=p.slice(2).join(" | ")||l;return `<li><span class="li">${logIcon(t)}</span><div><small>${esc(fmtStamp(p[0]))}${p[1]?" · "+esc(p[1]):""}</small><p>${logText(t)}</p></div></li>`}).join(""):"<li><div><p>No activity yet.</p></div></li>";
+  const open=$("elog").dataset.open==="1";$("elog").hidden=!open;$("elogtog").setAttribute("aria-expanded",String(open));$("elogn").textContent=open?"Hide":`Show (${lines.length})`;$("efilesn").textContent="PDF, Word, Excel or photos";
   openDrawer("dedit");
 }
-$("elogtog").onclick=()=>{const h=$("elog").hidden;$("elog").hidden=!h;$("elogtog").setAttribute("aria-expanded",String(h));$("elogn").textContent=h?"Hide":`Show (${$("elog").children.length})`};
-$("efiles").onchange=()=>{const n=$("efiles").files.length;$("efilesn").textContent=n?n+" file"+(n>1?"s":"")+" ready: "+[...$("efiles").files].map(f=>f.name).join(", ")+". Click Save to upload.":"Click to choose files. They upload when you Save."};
+$("elogtog").onclick=()=>{const h=$("elog").hidden;$("elog").hidden=!h;$("elog").dataset.open=h?"1":"";$("elogtog").setAttribute("aria-expanded",String(h));$("elogn").textContent=h?"Hide":`Show (${$("elog").children.length})`};
 $("nfiles").onchange=()=>{const n=$("nfiles").files.length;$("nfilesn").textContent=n?n+" file"+(n>1?"s":"")+" ready: "+[...$("nfiles").files].map(f=>f.name).join(", "):"Click to choose files"};
-$("edetbtn").onclick=()=>{const on=$("edetin").hidden;$("edetin").hidden=!on;$("edet").hidden=on;$("edetbtn").textContent=on?"Cancel":"Edit";if(on)$("edetin").focus();else $("edetin").value=cur.details};
-$("eclose2").onclick=()=>closeDrawer();
-function segs(){const rec=cur&&cur.type==="recon";$("estatus").innerHTML=(rec?[["Waiting on Emily","In progress"],["Waiting on PM","Waiting on PM"],[DONE,"Completed"]]:STATUSES.map(s=>[s,s])).map(([s,l])=>`<button aria-pressed="${s===editStatus||(rec&&s==="Waiting on Emily"&&editStatus==="New")}" data-s="${esc(s)}">${esc(l)}</button>`).join("");$("donebox").hidden=editStatus!==DONE;$("eball").innerHTML=`Ball is with: <b>${esc(editStatus===cur.status?(cur.assignedTo||ballFor(editStatus,cur)):ballFor(editStatus,cur))}</b>`}
-$("estatus").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;editStatus=b.dataset.s;
-  if(editStatus!==DONE)$("eassign").value=editStatus===cur.status?cur.assignedTo:ballFor(editStatus,cur);
-  segs()};
-$("eclose").onclick=closeDrawer;
-$("esave").onclick=async()=>{
-  if(!cur)return;
-  const i=cur,f={},lines=[],note=$("enote").value.trim();
-  if(editStatus===DONE&&i.status!==DONE){
-    if(!$("epaid").checked||!$("eres").value.trim()){$("emsg").textContent="To close it, confirm it's entered or paid and say how it was resolved.";return}
-    f.DateClosed=today()+"T12:00:00Z";f.Resolution=$("eres").value.trim();lines.push("Closed: "+f.Resolution);
-  }
-  if(editStatus!==DONE&&i.status===DONE){f.DateClosed=null;lines.push("Reopened")}
-  if(editStatus!==i.status){f.Status=editStatus;if(editStatus!==DONE)lines.push("Status: "+editStatus)}
-  if($("eassign").value!==i.assignedTo){f.BallWith=$("eassign").value;lines.push("Ball with "+f.BallWith)}
-  if($("eurg").checked!==i.urgent)f.Urgent=$("eurg").checked;
-  if(!$("edetin").hidden&&$("edetin").value.trim()!==i.details.trim()){f.Details=$("edetin").value.trim();lines.push("Edited what happened")}
-  if(note)lines.push(note);
-  const files=[...$("efiles").files];
-  if(files.length)lines.push("Attached "+files.map(x=>x.name).join(", "));
-  if(!Object.keys(f).length&&!lines.length){closeDrawer();return}
-  $("esave").disabled=true;$("emsg").textContent="Saving...";busy=true;
-  try{
-    const res=await store.update(i,f,lines);
-    busy=false;
-    if(res.conflict){
-      await load();const keep=$("enote").value;
-      if(items.find(x=>x.id===i.id)){showItem(i.id);$("enote").value=keep}
-      $("emsg").textContent=res.conflict+" updated this since you opened it. Showing the latest; check it and save again.";
-    }else{
-      try{await uploadFiles(i.id,files,$("emsg"))}catch(e){$("emsg").textContent="Saved, but a file didn't upload ("+(e.status||e.message)+").";busy=false;$("esave").disabled=false;await load();return}
-      closeDrawer();await load()}
-  }catch(e){$("emsg").textContent="Couldn't save ("+(e.status||e.message)+"). Nothing was changed."}
-  busy=false;$("esave").disabled=false;
-};
+$("eclose2").onclick=()=>closeDrawer();$("eclose").onclick=closeDrawer;
+/* save helper: writes fields + log lines right away, then refreshes the panel */
+async function quickSave(f,lines,msg){
+  if(!cur)return false;const id=cur.id;$("emsg").textContent=msg||"Saving...";busy=true;
+  try{const res=await store.update(cur,f,lines);busy=false;await load();
+    if(res.conflict){if(items.find(x=>x.id===id))showItem(id);$("emsg").textContent=res.conflict+" updated this a moment ago. Showing the latest; try again.";return false}
+    if(items.find(x=>x.id===id)){const keep=$("enote").value;showItem(id);$("enote").value=keep}$("emsg").textContent="Saved.";setTimeout(()=>{if($("emsg").textContent==="Saved.")$("emsg").textContent=""},2500);return true}
+  catch(e){busy=false;$("emsg").textContent="Couldn't save ("+(e.status||e.message)+"). Nothing was changed.";return false}}
+/* summary edit */
+$("edetbtn").onclick=()=>{$("edetwrap").hidden=false;$("edet").hidden=true;$("edetin").value=cur.details;$("edetin").focus()};
+$("edetcancel").onclick=()=>{$("edetwrap").hidden=true;$("edet").hidden=false};
+$("edetsave").onclick=async()=>{const v=$("edetin").value.trim();if(v===cur.details.trim()){$("edetcancel").click();return}await quickSave({Details:v},["Edited what happened"])};
+/* workflow stepper */
+function segs(){const rec=cur&&cur.type==="recon";const opts=rec?[["Waiting on Emily","In progress"],["Waiting on PM","Waiting on PM"],[DONE,"Completed"]]:STATUSES.map(s=>[s,s]);
+  $("estatus").innerHTML=opts.map(([s,l],k)=>{const on=s===editStatus||(rec&&s==="Waiting on Emily"&&editStatus==="New");return (k?"<i></i>":"")+`<button aria-pressed="${on}" data-s="${esc(s)}">${on?ICON.check:""}${esc(l)}</button>`}).join("");
+  $("eball").textContent=cur.status===DONE?"Completed":(cur.assignedTo==="Emily"?"Waiting on Emily":"Waiting on "+cur.assignedTo)}
+$("estatus").onclick=async e=>{const b=e.target.closest("[data-s]");if(!b||busy)return;const st=b.dataset.s;
+  if(st===cur.status&&st!==DONE)return;
+  if(st===DONE){if(cur.status===DONE)return;editStatus=DONE;segs();$("donebox").hidden=false;$("eres").focus();return}
+  $("donebox").hidden=true;editStatus=st;segs();
+  const f={Status:st},lines=[];if(cur.status===DONE){f.DateClosed=null;lines.push("Reopened")}lines.push("Status: "+st);
+  const ball=ballFor(st,cur);if(ball!==cur.assignedTo){f.BallWith=ball;lines.push("Ball with "+ball)}
+  await quickSave(f,lines,"Updating status...")};
+$("edonecancel").onclick=()=>{editStatus=cur.status;$("donebox").hidden=true;segs()};
+$("edone").onclick=async()=>{if(!$("epaid").checked||!$("eres").value.trim()){$("emsg").textContent="To close it, confirm it's entered or paid and say how it was resolved.";return}
+  const res=$("eres").value.trim();await quickSave({Status:DONE,DateClosed:today()+"T12:00:00Z",Resolution:res},["Closed: "+res],"Closing...")};
+/* urgent toggle */
+$("eurg").onchange=async()=>{const v=$("eurg").checked;if(v===cur.urgent)return;await quickSave({Urgent:v},[v?"Marked urgent":"Removed urgent"])};
+/* attachments: pick or drop uploads right away */
+async function addFiles(files){files=[...files];if(!files.length||!cur)return;const id=cur.id;
+  try{await uploadFiles(id,files,$("emsg"));await quickSave({},["Attached "+files.map(x=>x.name).join(", ")])}catch(e){$("emsg").textContent="A file didn't upload ("+(e.status||e.message)+").";await loadAtt(id)}
+  $("efiles").value=""}
+$("efiles").onchange=()=>addFiles($("efiles").files);
+const dz=$("edrop");["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("over")}));dz.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+const canDel=f=>isOwner()||(account&&f.by&&f.by.toLowerCase()===(account.name||"").toLowerCase());
+$("eatt").onclick=async e=>{const b=e.target.closest("[data-fa]");const row=e.target.closest(".frow");
+  if(!row){return}const f=(attCache[cur.id]||[])[+row.dataset.k];if(!f)return;
+  if(b&&b.dataset.fa==="open"){window.open(f.url,"_blank","noopener");return}
+  if(b&&b.dataset.fa==="dl"){const u=await atts.download(f);const a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();return}
+  if(b&&b.dataset.fa==="menu"){document.querySelectorAll(".fmenu").forEach(m=>m.remove());const m=document.createElement("div");m.className="fmenu";
+    m.innerHTML=`<button data-fm="ren">Rename</button>${canDel(f)?`<button data-fm="del" class="del">Delete</button>`:""}`;row.appendChild(m);return}
+  const mb=e.target.closest("[data-fm]");if(!mb)return;document.querySelectorAll(".fmenu").forEach(m=>m.remove());
+  if(mb.dataset.fm==="ren"){const ext=f.name.includes(".")?"."+f.name.split(".").pop():"";const base=f.name.slice(0,f.name.length-ext.length);const nn=prompt("New file name",base);if(!nn||nn.trim()===base)return;const name=nn.trim()+ext;
+    try{await atts.rename(f,name);await loadAtt(cur.id);await quickSave({},["Renamed "+f.name+" to "+name])}catch(err){$("emsg").textContent="Couldn't rename ("+(err.status||err.message)+")."}}
+  if(mb.dataset.fm==="del"){if(!confirm("Delete "+f.name+"? It goes to the SharePoint recycle bin."))return;
+    try{await atts.remove(f);await loadAtt(cur.id);await quickSave({},["Deleted file "+f.name])}catch(err){$("emsg").textContent="Couldn't delete ("+(err.status||err.message)+")."}}};
+document.addEventListener("click",e=>{if(!e.target.closest(".fmenu,[data-fa=menu]"))document.querySelectorAll(".fmenu").forEach(m=>m.remove())});
+/* add update = note */
+$("esave").onclick=async()=>{const note=$("enote").value.trim();if(!note){$("emsg").textContent="Type an update first.";$("enote").focus();return}
+  $("esave").disabled=true;const ok=await quickSave({},[note],"Posting update...");if(ok)$("enote").value="";$("esave").disabled=false};
 
 $("board").onclick=e=>{const c=e.target.closest(".card");if(c)showItem(c.dataset.id)};
 $("board").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){e.preventDefault();e.target.click()}};
