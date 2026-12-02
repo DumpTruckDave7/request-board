@@ -45,6 +45,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .col{background:#e2e8f1;border-radius:16px;padding:12px;min-height:220px}
 .col h2{font-size:17px;margin:2px 4px 12px;display:flex;align-items:center;gap:8px}
 .col h2 svg{width:20px;height:20px;color:var(--navy)}
+.col.recon .card{border-left-color:var(--navy)}
 .col h2 span{margin-left:auto;background:#d3dbe7;color:var(--ink);font-size:13px;font-weight:700;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;padding:0 8px}
 .col.done h2 svg{color:var(--ok)}
 .card{background:var(--card);border:0;border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;display:block;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
@@ -149,6 +150,7 @@ label small{font-weight:400;color:var(--mute)}
     <textarea id="ndet" rows="5" placeholder="Explain the situation: what happened, what you need Emily to do, and anything already tried."></textarea>
     <label for="nfiles">Photos or documents <small>optional</small></label>
     <input id="nfiles" type="file" multiple>
+    <label class="opt"><input type="checkbox" id="nrecon"> Reconciliation: a problem account to reconcile (tracked in its own section, not the main board)</label>
     <label class="opt"><input type="checkbox" id="nurg"> Urgent: money due today, someone waiting on payment, or a bounced check</label>
     <p class="status" id="nmsg"></p>
     <div class="btns"><button class="pri" id="nsave">Add to board</button><button id="ncancel">Cancel</button></div>
@@ -249,7 +251,7 @@ const dOnly=v=>{if(!v)return "";const d=new Date(v);return d.getFullYear()+"-"+p
 const parse=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
 const bdays=s=>{if(!s)return 0;return Math.max(0,Math.round((parse(today())-parse(s))/864e5))};
 const fmtD=s=>s?parse(s).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
-let tileF="",pms=[],pmFilter="",expanded=new Set(),attCache={},items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
+let mode="requests",tileF="",pms=[],pmFilter="",expanded=new Set(),attCache={},items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
 const logLine=t=>new Date().toISOString()+" | "+(account?.name||"Someone")+" | "+t;
 const fmtStamp=v=>{if(!/T/.test(v))return fmtD(v);const d=new Date(v);if(isNaN(d))return v;const o={timeZone:"America/Chicago"};const day=d.toLocaleString("en-US",{...o,day:"numeric"}),mon=d.toLocaleString("en-US",{...o,month:"short"}),tm=d.toLocaleString("en-US",{...o,hour:"numeric",minute:"2-digit",timeZoneName:"short"});return day+" "+mon+" at "+tm};
 const fail=r=>{const e=new Error("HTTP "+r.status);e.status=r.status;return e};
@@ -258,7 +260,7 @@ function norm(id,modified,editor,etag,f){return{
   id:String(id),modified,editor,etag,
   title:f.Title||"",property:f.Property||"",owner:f.OwnerNum||"",wo:f.WONum||"",amount:f.Amount!=null?String(f.Amount):"",
   category:f.Category||"",requestedBy:f.RequestedBy||"",assignedTo:f.BallWith||"Emily",status:f.Status||"New",
-  urgent:!!f.Urgent,recurring:!!f.Recurring,details:f.Details||"",created:dOnly(f.DateSubmitted||f.Created),
+  urgent:!!f.Urgent,recurring:!!f.Recurring,type:f.RequestType==="Reconciliation"?"recon":"request",details:f.Details||"",created:dOnly(f.DateSubmitted||f.Created),
   closed:dOnly(f.DateClosed),resolution:f.Resolution||"",notes:f[NOTES]||""}}
 
 /* ===== Data: Microsoft Graph (hosted page, Microsoft sign-in) ===== */
@@ -344,7 +346,7 @@ async function loadPms(){try{
   pms.sort((a,b)=>a.property.localeCompare(b.property,undefined,{numeric:true}));render();renderPms()}catch(e){}}
 function renderPms(){
   const q=norm2($("pmq").value);
-  $("pmf").innerHTML=["All","Brian","Matt","David","Biquiana","Unassigned","Prior properties"].map(m=>`<button class="chip" aria-pressed="${(pmFilter||"All")===m}" data-m="${m}">${m}</button>`).join("");
+  $("pmf").innerHTML=["All","Brian","Matt","David","Biquiana","Prior properties"].map(m=>`<button class="chip" aria-pressed="${(pmFilter||"All")===m}" data-m="${m}">${m}</button>`).join("");
   const rows=pms.filter(p=>(pmFilter==="Prior properties"?p.hidden:(!p.hidden&&(!pmFilter||p.manager===pmFilter)))&&(!q||norm2(p.property).includes(q)));
   $("pmrows").innerHTML=rows.length?rows.map(p=>`<tr><td>${p.hidden?p.tag+" ":""}${esc(p.property)}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="2">${pms.length?"No match.":"Loading..."}</td></tr>`;
 }
@@ -370,12 +372,13 @@ $("chips").innerHTML=`<button class="chip" aria-pressed="true" data-p="__all">Al
 function visible(){
   const q=$("q").value.trim().toLowerCase();
   return items.filter(i=>{
+    if((mode==="recon")!==(i.type==="recon"))return false;
     if(who.size&&!who.has(i.requestedBy))return false;
     if(tileF==="urgent"&&!i.urgent)return false;
     if(q&&![i.title,i.property,i.owner,i.wo,i.details,i.id].join(" ").toLowerCase().includes(q))return false;
     return true});
 }
-const ageCls=i=>{if(i.status===DONE)return "";const a=bdays(i.created);return a>7?"red":a>3?"yel":""};const late=i=>ageCls(i)==="red";const resDays=i=>(i.created&&i.closed)?Math.max(0,Math.round((parse(i.closed)-parse(i.created))/864e5)):0;
+const ageCls=i=>{if(i.status===DONE||i.type==="recon")return "";const a=bdays(i.created);return a>7?"red":a>3?"yel":""};const late=i=>ageCls(i)==="red";const updAgo=i=>{const d=Math.floor((Date.now()-new Date(i.modified))/864e5);return isNaN(d)?"recently":d<1?"today":d===1?"1 day ago":d+" days ago"};const resDays=i=>(i.created&&i.closed)?Math.max(0,Math.round((parse(i.closed)-parse(i.created))/864e5)):0;
 const IC=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON={
  clip:IC('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/>'),
@@ -384,25 +387,30 @@ const ICON={
  warn:IC('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'),
  check:IC('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),
  tray:IC('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>'),
- hour:IC('<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>'),
+ hour:IC('<path d="M6 2h12M6 22h12"/><path d="M7 2v4a5 5 0 0 0 10 0V2"/><path d="M7 22v-4a5 5 0 0 1 10 0v4"/>'),
+ scale:IC('<path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>'),
  person:IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')};
 const COLICON={"New":"tray","Waiting on Emily":"hour","Waiting on PM":"person","Completed":"check"};
 function render(){
   if($("mystats"))$("mystats").hidden=true;
-  const open=items.filter(i=>i.status!==DONE);
+  const reqs=items.filter(i=>i.type!=="recon"),open=reqs.filter(i=>i.status!==DONE),openRec=items.filter(i=>i.type==="recon"&&i.status!==DONE);
   const done=items.filter(i=>i.status===DONE).length;
   const dn=items.filter(i=>i.status===DONE&&i.closed);
-  const tiles=[["all","Open requests",open.length,"clip",""],["urgent","Urgent",open.filter(i=>i.urgent).length,"warn",open.some(i=>i.urgent)?"hot":""]];
+  const tiles=[["all","Open requests",open.length,"clip",""],["urgent","Urgent",open.filter(i=>i.urgent).length,"warn",open.some(i=>i.urgent)?"hot":""],["recon","Reconciliations",openRec.length,"scale",""]];
   if(isOwner())tiles.push(["avg","Avg days to resolve",avg(dn.map(resDays)),"clock",""]);
-  $("stats").innerHTML=tiles.map(([f,l,n,ic,h])=>`<button class="stat ${h} ${(f==="all"&&!tileF&&!showDone)||(f===tileF)?"on":""}" data-tile="${f}">${ICON[ic]}<div><b>${n}</b><span>${l}</span></div></button>`).join("")
+  $("stats").innerHTML=tiles.map(([f,l,n,ic,h])=>`<button class="stat ${h} ${(f==="recon"&&mode==="recon")||(mode==="requests"&&((f==="all"&&!tileF&&!showDone)||(f===tileF)))?"on":""}" data-tile="${f}">${ICON[ic]}<div><b>${n}</b><span>${l}</span></div></button>`).join("")
     +`<button class="stat pmtile" data-tile="pm">${ICON.person}<div><b>Who manages</b><span>a property?</span></div></button>`;
   const v=visible();
+  if(mode==="recon"){const list=v.filter(i=>showDone?i.status===DONE:i.status!==DONE).sort((a,b)=>(b.urgent-a.urgent)||(a.created<b.created?-1:1));
+    $("board").innerHTML=`<section class="col recon"><h2>${ICON.scale}${showDone?"Completed reconciliations":"Reconciliations"} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">No ${showDone?"completed ":""}reconciliations.</div>`}</section>`;
+    $("board").style.gridTemplateColumns="minmax(0,1fr)";
+  }else{
   $("board").innerHTML=STATUSES.filter(s=>showDone?s===DONE:s!==DONE).map(s=>{
     let list=v.filter(i=>i.status===s);
     list.sort((a,b)=>(b.urgent-a.urgent)||(a.created<b.created?-1:1));
     if(s===DONE)list.sort((a,b)=>(a.closed<b.closed?1:-1));
     return `<section class="col${s===DONE?" done":""}"><h2>${ICON[COLICON[s]]}${esc(s)} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
-  $("board").style.gridTemplateColumns=showDone?"minmax(0,1fr)":(window.innerWidth<=900?"":"repeat(3,minmax(0,1fr))");
+  $("board").style.gridTemplateColumns=showDone?"minmax(0,1fr)":(window.innerWidth<=900?"":"repeat(3,minmax(0,1fr))");}
   {const tagOf={};pms.filter(p=>p.hidden).forEach(p=>tagOf[p.property]=p.tag);const hid=new Set(Object.keys(tagOf));$("props").innerHTML=[...new Set([...pms.filter(p=>!p.hidden).map(p=>p.property),...items.map(i=>i.property).filter(p=>!hid.has(p))].filter(Boolean)),...hid].map(p=>{const m=pmOf(p);return `<option value="${hid.has(p)?tagOf[p]+" ":""}${esc(p)}">${m?esc(m):""}</option>`}).join("")}
 }
 function card(i){
@@ -410,7 +418,7 @@ function card(i){
   return `<div class="card ${ageCls(i)}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
     <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(i.owner)}</span>`:""}</div>
     <div class="t">${esc(i.title)}</div>
-    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}</div>
+    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:(i.type==="recon"?`<span class="tag">${ICON.clock}Updated ${updAgo(i)}</span><span>Opened ${esc(fmtD(i.created))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`)}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}</div>
     ${open?`<div class="more">${esc(i.details||"No details written.")}${i.resolution?`\n\nResolved: ${esc(i.resolution)}`:""}<div class="att" data-att="${esc(i.id)}">${attHtml(i.id)}</div><button class="pri" data-edit="${esc(i.id)}">Update</button></div>`:""}
   </div>`;
 }
@@ -419,7 +427,7 @@ function openDrawer(id){document.body.classList.add("open");["dnew","dedit","dpm
 function closeDrawer(){document.body.classList.remove("open");["dnew","dedit","dpm","dstats"].forEach(d=>$(d).classList.remove("on"));cur=null;if(location.hash==="#managers")history.replaceState(null,"",location.pathname)}
 $("scrim").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
-$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("pmhint").textContent="";$("nown").dataset.auto="";{const me=meName();if(me)$("nby").value=me}$("nurg").checked=false;$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
+$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("pmhint").textContent="";$("nown").dataset.auto="";{const me=meName();if(me)$("nby").value=me}$("nurg").checked=false;$("nrecon").checked=mode==="recon";$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
 $("ncancel").onclick=closeDrawer;
 
 function dupCheck(){
@@ -437,6 +445,7 @@ function renderStats(){const rows=[...PEOPLE,"Other"].map(p=>{const l=items.filt
   const d=items.filter(i=>i.status===DONE&&i.closed);$("stot").textContent=`All requests: ${items.length} total, ${items.length-d.length} open, ${d.length} done, average ${avg(d.map(resDays))} days to resolve.`}
 $("stats").onclick=e=>{const b=e.target.closest("[data-tile]");if(!b)return;const f=b.dataset.tile;
   if(f==="pm"){$("pmbtn").click();return}if(f==="avg"){$("mystats").click();return}
+  if(f==="recon"){mode="recon";tileF=""}else mode="requests";
   if(f==="all"){tileF="";who.clear();$("q").value="";document.querySelectorAll("#chips [data-p]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==="__all"))}
   if(f==="urgent")tileF=tileF==="urgent"?"":"urgent";
   if(showDone){showDone=false;$("showdone").setAttribute("aria-pressed",false);$("showdone").textContent="Show completed"}render()};
@@ -451,7 +460,7 @@ $("nsave").onclick=async()=>{
   const title=$("ntitle").value.trim(),prop=unhide($("nprop").value.trim());
   if(!prop||!title||!$("ndet").value.trim()){$("nmsg").textContent="Property, issue and what happened are required.";return}
   const amt=parseFloat($("namt").value.replace(/[$,]/g,""));
-  const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z"};
+  const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z",RequestType:$("nrecon").checked?"Reconciliation":"Request"};
   f[NOTES]=logLine("Added");
   if(!isNaN(amt))f.Amount=amt;
   $("nsave").disabled=true;$("nmsg").textContent="Saving...";
@@ -489,7 +498,7 @@ function showItem(id){
 }
 $("edetbtn").onclick=()=>{const on=$("edetin").hidden;$("edetin").hidden=!on;$("edet").hidden=on;$("edetbtn").textContent=on?"Cancel":"Edit";if(on)$("edetin").focus();else $("edetin").value=cur.details};
 $("eclose2").onclick=()=>closeDrawer();
-function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!==DONE;$("eball").innerHTML=`Ball is with: <b>${esc(editStatus===cur.status?(cur.assignedTo||ballFor(editStatus,cur)):ballFor(editStatus,cur))}</b>`}
+function segs(){const rec=cur&&cur.type==="recon";$("estatus").innerHTML=(rec?[["Waiting on Emily","In progress"],["Waiting on PM","Waiting on PM"],[DONE,"Completed"]]:STATUSES.map(s=>[s,s])).map(([s,l])=>`<button aria-pressed="${s===editStatus||(rec&&s==="Waiting on Emily"&&editStatus==="New")}" data-s="${esc(s)}">${esc(l)}</button>`).join("");$("donebox").hidden=editStatus!==DONE;$("eball").innerHTML=`Ball is with: <b>${esc(editStatus===cur.status?(cur.assignedTo||ballFor(editStatus,cur)):ballFor(editStatus,cur))}</b>`}
 $("estatus").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;editStatus=b.dataset.s;
   if(editStatus!==DONE)$("eassign").value=editStatus===cur.status?cur.assignedTo:ballFor(editStatus,cur);
   segs()};
