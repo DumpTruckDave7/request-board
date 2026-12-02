@@ -57,6 +57,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .att a{display:inline-block;margin:4px 8px 0 0;font-size:14px;color:var(--navy)}.att{font-size:14px;color:var(--mute)}
 .card .more button{min-height:36px;font-size:14px;margin-top:10px;border-radius:99px;padding:0 16px}
 .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.meta .who{margin-left:auto;font-weight:600;color:var(--ink);font-size:14px}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:6px;padding:2px 8px;background:#f1eee8;color:var(--ink);white-space:nowrap}
 .tag svg{width:13px;height:13px}
 .tag.u{background:var(--brick);color:#fff}.tag.ayel{background:#f6d56b;color:#3a2c00}.tag.ared{background:var(--brick);color:#fff}
@@ -102,6 +103,17 @@ label small{font-weight:400;color:var(--mute)}
 .tsum{display:flex;gap:10px;margin-bottom:10px}.tsum div{flex:1;background:var(--bg);border-radius:10px;padding:8px 10px}.tsum b{display:block;font-size:22px}.tsum span{font-size:13px;color:var(--mute)}
 .panel .log{margin:0}.panel .log li:first-child{border-top:0}
 @media(max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.att{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;font-size:15px;color:var(--mute)}
+.att a.file{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:#fafbfd;font-size:16px}
+.att a.file:hover{border-color:var(--gold);background:#fff}
+.att .ext{flex:none;width:44px;height:44px;border-radius:10px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.att .fn{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att .open{color:var(--gold2);font-weight:700;font-size:14px}
+.drop{display:flex;align-items:center;gap:12px;margin:0;padding:14px;border:2px dashed #c9d2df;border-radius:12px;cursor:pointer;background:#f6f8fb}
+.drop:hover{border-color:var(--gold)}.drop .plus{width:44px;height:44px;border-radius:10px;background:var(--goldbg);color:var(--gold2);font-size:26px;display:grid;place-items:center;flex:none}
+.drop b{display:block;font-size:16px}.drop small{color:var(--mute);font-size:14px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.logtog{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:0;min-height:32px;font-size:16px;font-weight:700;cursor:pointer}
+.logtog span{color:var(--gold2);font-size:14px}
 </style>
 </head>
 <body>
@@ -133,7 +145,7 @@ label small{font-weight:400;color:var(--mute)}
   <div class="f" id="nform">
     <div class="row2">
       <div><label for="nprop">Property</label><input id="nprop" list="props" placeholder="e.g. 123 Maple St"></div>
-      <div><label for="nown">Owner # <small>optional</small></label><input id="nown" inputmode="numeric" placeholder="1001"></div>
+      <div><label for="nown">Owner #</label><input id="nown" inputmode="numeric" placeholder="1001"></div>
     </div>
     <p class="sub" id="pmhint" style="margin:4px 0 0"></p>
     <div class="alert" id="dup" hidden></div>
@@ -149,7 +161,7 @@ label small{font-weight:400;color:var(--mute)}
     <label for="ndet">What happened</label>
     <textarea id="ndet" rows="5" placeholder="Explain the situation: what happened, what you need Emily to do, and anything already tried."></textarea>
     <label for="nfiles">Photos or documents <small>optional</small></label>
-    <input id="nfiles" type="file" multiple>
+    <label class="drop" for="nfiles"><span class="plus">+</span><span><b>Add photos or documents</b><small id="nfilesn">Click to choose files</small></span></label><input id="nfiles" class="vh" type="file" multiple>
     <label class="opt"><input type="checkbox" id="nrecon"> Reconciliation: a problem account to reconcile (tracked in its own section, not the main board)</label>
     <label class="opt"><input type="checkbox" id="nurg"> Urgent: money due today, someone waiting on payment, or a bounced check</label>
     <p class="status" id="nmsg"></p>
@@ -185,7 +197,7 @@ label small{font-weight:400;color:var(--mute)}
       <section class="panel">
         <h4>Photos and documents</h4>
         <div class="att" id="eatt"></div>
-        <input id="efiles" type="file" multiple>
+        <label class="drop" for="efiles"><span class="plus">+</span><span><b>Add photos or documents</b><small id="efilesn">Click to choose files. They upload when you Save.</small></span></label><input id="efiles" class="vh" type="file" multiple>
       </section>
       <section class="panel">
         <h4>Add a note</h4>
@@ -200,8 +212,8 @@ label small{font-weight:400;color:var(--mute)}
         <div id="etime"></div>
       </section>
       <section class="panel">
-        <h4>Notes and activity</h4>
-        <ul class="log" id="elog"></ul>
+        <button class="logtog" id="elogtog" aria-expanded="false">Notes and activity <span id="elogn">Show</span></button>
+        <ul class="log" id="elog" hidden></ul>
       </section>
     </div>
   </div>
@@ -327,7 +339,7 @@ const attSp={
     const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFolderByServerRelativeUrl('"+encodeURIComponent(folder)+"')/Files/add(url='"+encodeURIComponent(file.name.replace(/'/g,"''"))+"',overwrite=true)",{method:"POST",headers:{...J,"X-RequestDigest":d},body:await file.arrayBuffer()});if(!r.ok)throw fail(r)}
 };
 function attHtml(id){const a=attCache[id];if(a===undefined)return "Loading files...";if(a===null)return "Couldn't load files.";if(!a.length)return "No files attached.";
-  return a.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join("")}
+  return a.map(f=>{const ext=(f.name.split(".").pop()||"").toUpperCase().slice(0,4);return `<a class="file" href="${esc(f.url)}" target="_blank" rel="noopener"><span class="ext">${esc(ext)}</span><span class="fn">${esc(f.name)}</span><span class="open">Open</span></a>`}).join("")}
 async function loadAtt(id){try{attCache[id]=await atts.list(id)}catch(e){attCache[id]=null}
   document.querySelectorAll(`[data-att="${CSS.escape(id)}"]`).forEach(el=>el.innerHTML=attHtml(id));if(cur&&cur.id===id)$("eatt").innerHTML=attHtml(id)}
 async function uploadFiles(id,files,msgEl){let n=0;for(const f of files){msgEl.textContent="Uploading "+f.name+"...";await atts.upload(id,f);n++}if(n)await loadAtt(id);return n}
@@ -337,12 +349,13 @@ const unhide=a=>String(a||"").replace(/^\((hidden|old)\)\s*/i,"");const norm2=a=
 function pmRec(addr){const n=norm2(addr);if(!n)return "";const num=(n.match(/^\d+[a-z0-9-]*/)||[""])[0];
   const hit=pms.find(p=>norm2(p.property)===n)||pms.find(p=>norm2(p.property).startsWith(n))||(num&&pms.find(p=>{const q=norm2(p.property);return q.startsWith(num+" ")&&n.split(" ")[1]&&q.includes(n.split(" ")[1])}));
   return hit||null}
+function ownerLabel(i){if(!i.owner)return "";const p=pms.find(p=>p.owner===i.owner&&p.ownerName);return p?p.ownerName:i.owner}
 function pmOf(a){const h=pmRec(a);return h?h.manager:""}
 async function loadPms(){try{
-  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State,OwnerNum,Hidden,PriorType",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State,owner:x.OwnerNum||"",hidden:!!x.Hidden,tag:x.PriorType==="old"?"(old)":"(hidden)"}))}
-  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State,OwnerNum,Hidden,PriorType)&$top=999"),all=page.value;
+  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State,OwnerNum,OwnerName,Hidden,PriorType",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State,owner:x.OwnerNum||"",ownerName:x.OwnerName||"",hidden:!!x.Hidden,tag:x.PriorType==="old"?"(old)":"(hidden)"}))}
+  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State,OwnerNum,OwnerName,Hidden,PriorType)&$top=999"),all=page.value;
     while(page["@odata.nextLink"]){page=await gapi(page["@odata.nextLink"]);all=all.concat(page.value)}
-    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State,owner:x.fields.OwnerNum||"",hidden:!!x.fields.Hidden,tag:x.fields.PriorType==="old"?"(old)":"(hidden)"}))}
+    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State,owner:x.fields.OwnerNum||"",ownerName:x.fields.OwnerName||"",hidden:!!x.fields.Hidden,tag:x.fields.PriorType==="old"?"(old)":"(hidden)"}))}
   pms.sort((a,b)=>a.property.localeCompare(b.property,undefined,{numeric:true}));render();renderPms()}catch(e){}}
 function renderPms(){
   const q=norm2($("pmq").value);
@@ -416,9 +429,9 @@ function render(){
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
   return `<div class="card ${ageCls(i)}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
-    <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(i.owner)}</span>`:""}</div>
+    <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(ownerLabel(i))}</span>`:""}</div>
     <div class="t">${esc(i.title)}</div>
-    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:(i.type==="recon"?`<span class="tag">${ICON.clock}Updated ${updAgo(i)}</span><span>Opened ${esc(fmtD(i.created))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`)}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}</div>
+    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:(i.type==="recon"?`<span class="tag">${ICON.clock}Updated ${updAgo(i)}</span><span>Opened ${esc(fmtD(i.created))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`)}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}<span class="who">${esc(i.requestedBy||"")}</span></div>
     ${open?`<div class="more">${esc(i.details||"No details written.")}${i.resolution?`\n\nResolved: ${esc(i.resolution)}`:""}<div class="att" data-att="${esc(i.id)}">${attHtml(i.id)}</div><button class="pri" data-edit="${esc(i.id)}">Update</button></div>`:""}
   </div>`;
 }
@@ -436,7 +449,7 @@ function dupCheck(){
   $("dup").hidden=!hits.length;
   $("dup").innerHTML=hits.length?`<b>Already open for this property:</b>`+hits.map(h=>`<div>#${esc(h.id)} ${esc(h.title)}<br><button data-open="${esc(h.id)}">Add a note there instead</button></div>`).join(""):"";
 }
-$("nprop").oninput=()=>{dupCheck();const h=pmRec($("nprop").value),m=h?h.manager:"";$("pmhint").textContent=m?"Property manager: "+m:"";if(h&&h.owner&&(!$("nown").value||$("nown").dataset.auto==="1")){$("nown").value=h.owner;$("nown").dataset.auto="1"}else if(!h&&$("nown").dataset.auto==="1"){$("nown").value="";$("nown").dataset.auto=""}};
+$("nprop").oninput=()=>{dupCheck();const h=pmRec($("nprop").value),m=h?h.manager:"";$("pmhint").textContent=[m&&"Property manager: "+m,h&&h.ownerName&&"Owner: "+h.ownerName].filter(Boolean).join("  ·  ");if(h&&h.owner&&(!$("nown").value||$("nown").dataset.auto==="1")){$("nown").value=h.owner;$("nown").dataset.auto="1"}else if(!h&&$("nown").dataset.auto==="1"){$("nown").value="";$("nown").dataset.auto=""}};
 $("nown").addEventListener("input",()=>{$("nown").dataset.auto=""});
 const isOwner=()=>{const n=((account&&account.name)||"").toLowerCase(),u=((account&&account.username)||"").toLowerCase();return n.includes("david tyree")||u.startsWith("david.tyree")||u.startsWith("dtyree")};
 const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:"-";
@@ -487,15 +500,19 @@ function showItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;cur=i;editStatus=i.status;
   $("etitle").textContent=i.title;
   const pm=pmOf(i.property);
-  $("emeta").innerHTML=[[i.property,""],[i.owner,"Owner"],[pm,"PM"],[i.wo,"WO"],[i.amount&&"$"+Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2}),""],[i.requestedBy,"Requested by"]].filter(x=>x[0]).map(([v,l])=>`<span>${l?`<b>${esc(l)}</b> `:""}${esc(v)}</span>`).join("");
+  $("emeta").innerHTML=[[i.property,""],[ownerLabel(i),"Owner"],[pm,"PM"],[i.wo,"WO"],[i.amount&&"$"+Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2}),""],[i.requestedBy,"Requested by"]].filter(x=>x[0]).map(([v,l])=>`<span>${l?`<b>${esc(l)}</b> `:""}${esc(v)}</span>`).join("");
   $("eassign").value=i.assignedTo;$("eurg").checked=i.urgent;
   $("edet").textContent=i.details||"No details written.";$("edet").hidden=false;$("edetin").hidden=true;$("edetin").value=i.details;$("edetbtn").textContent="Edit";
   $("efiles").value="";$("eatt").innerHTML=attHtml(i.id);loadAtt(i.id);$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";
   segs();$("etime").innerHTML=timeline(i);
   const lines=i.notes.split("\n").filter(Boolean).reverse();
   $("elog").innerHTML=lines.length?lines.map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtStamp(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join(""):"<li>No notes yet.</li>";
+  $("elog").hidden=true;$("elogtog").setAttribute("aria-expanded","false");$("elogn").textContent=`Show (${lines.length})`;$("efilesn").textContent="Click to choose files. They upload when you Save.";
   openDrawer("dedit");
 }
+$("elogtog").onclick=()=>{const h=$("elog").hidden;$("elog").hidden=!h;$("elogtog").setAttribute("aria-expanded",String(h));$("elogn").textContent=h?"Hide":`Show (${$("elog").children.length})`};
+$("efiles").onchange=()=>{const n=$("efiles").files.length;$("efilesn").textContent=n?n+" file"+(n>1?"s":"")+" ready: "+[...$("efiles").files].map(f=>f.name).join(", ")+". Click Save to upload.":"Click to choose files. They upload when you Save."};
+$("nfiles").onchange=()=>{const n=$("nfiles").files.length;$("nfilesn").textContent=n?n+" file"+(n>1?"s":"")+" ready: "+[...$("nfiles").files].map(f=>f.name).join(", "):"Click to choose files"};
 $("edetbtn").onclick=()=>{const on=$("edetin").hidden;$("edetin").hidden=!on;$("edet").hidden=on;$("edetbtn").textContent=on?"Cancel":"Edit";if(on)$("edetin").focus();else $("edetin").value=cur.details};
 $("eclose2").onclick=()=>closeDrawer();
 function segs(){const rec=cur&&cur.type==="recon";$("estatus").innerHTML=(rec?[["Waiting on Emily","In progress"],["Waiting on PM","Waiting on PM"],[DONE,"Completed"]]:STATUSES.map(s=>[s,s])).map(([s,l])=>`<button aria-pressed="${s===editStatus||(rec&&s==="Waiting on Emily"&&editStatus==="New")}" data-s="${esc(s)}">${esc(l)}</button>`).join("");$("donebox").hidden=editStatus!==DONE;$("eball").innerHTML=`Ball is with: <b>${esc(editStatus===cur.status?(cur.assignedTo||ballFor(editStatus,cur)):ballFor(editStatus,cur))}</b>`}
