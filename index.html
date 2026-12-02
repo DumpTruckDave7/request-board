@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accounting Request Board</title>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain office tool, calm, nothing decorative.
+   IDEA: the accounting desk's paper in-tray, sorted into four trays.
+   PICTURE: the four-column board itself, first thing under the title.
+   COLOUR and TYPE: stone ground, white cards, black ink, brick for overdue and urgent; Schibsted Grotesk.
+   LAYOUT: title row with counts, toolbar, board; drawers slide in for new and edit. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#151412,#ecebe8);--card:light-dark(#fff,#24211e);--line:light-dark(#d2cec7,#3a3632);--mute:light-dark(#6a655e,#a39e96);--brick:#c8371e;--brickbg:light-dark(#f7e1dc,#3d1f19);--ok:light-dark(#2f6b3a,#7fc28b);--wait:light-dark(#8a5a00,#e0b25a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:96px}
+.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.stat.hot b{color:var(--brick)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 14px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
+textarea{width:100%;min-height:84px;resize:vertical}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+button.warn{background:var(--brick);color:#fff;border-color:var(--brick);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+#q{flex:1 1 220px}
+.chip{border-radius:99px;font-size:14px;min-height:36px;padding:0 12px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:light-dark(#dcd8d1,#1f1c19);border-radius:12px;padding:10px;min-height:220px}
+.col h2{font-size:15px;margin:2px 4px 10px;display:flex;justify-content:space-between}
+.col h2 span{color:var(--mute);font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;display:block;min-height:0}
+.card:hover{border-color:var(--ink)}
+.card.late{border-left:4px solid var(--brick)}
+.card .t{font-weight:700;line-height:1.3;margin:2px 0 4px}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:1px 6px;background:light-dark(#efece7,#2f2b27);color:var(--ink);white-space:nowrap}
+.tag.u{background:var(--brick);color:#fff}.tag.r{background:light-dark(#e4ecf5,#22303f)}.tag.l{background:var(--brickbg);color:var(--brick)}
+.empty{color:var(--mute);font-size:14px;padding:8px 4px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.35);display:none;z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:10;transform:translateX(105%);transition:transform .2s;overflow-y:auto;padding:22px 22px 40px}
+.open .scrim{display:block}.open .drawer.on{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.drawer h3{font-size:24px;margin:0 0 4px;line-height:1.15}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+.f input,.f select{width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.gate{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.gate p{margin:0 0 8px;font-size:15px}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-weight:400;font-size:15px}
+.opt input{min-height:0;width:20px;height:20px;margin-top:2px}
+.alert{background:var(--brickbg);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
+.alert button{margin-top:6px;font-size:14px;min-height:36px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.log{margin:14px 0 0;padding:0;list-style:none;font-size:14px}
+.log li{border-top:1px solid var(--line);padding:8px 0}.log li span{color:var(--mute);font-size:13px;display:block}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:22px;font-size:15px}
+.rules h2{font-size:17px;margin:0 0 6px}.rules ul{margin:0;padding-left:20px}
+.status{font-size:14px;color:var(--brick);margin:8px 0 0;min-height:1em}
+@media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}.stat{min-width:0;flex:1 1 40%}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top">
+    <div>
+      <h1>Accounting request board</h1>
+      <p class="sub">One place for every ask that needs Emily to act. Questions and FYIs stay in the Accounting Chat. Saved live to the Accounting Requests list in SharePoint.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search property, owner #, WO, text" aria-label="Search">
+    <select id="fcat" aria-label="Category"><option value="">All categories</option></select>
+    <div id="chips" class="seg" aria-label="Requested by"></div>
+    <button id="showdone" class="chip" aria-pressed="false">Show done</button>
+    <button id="newbtn" class="pri">+ New request</button>
+  </div>
+  <p class="status" id="msg">Loading requests...</p>
+  <div class="gate" id="signin" hidden><p><b>Sign in with your Paragon Microsoft account to see the board.</b></p><button class="pri" id="signbtn">Sign in</button></div>
+  <div class="board" id="board"></div>
+  <div class="rules">
+    <h2>What goes on the board</h2>
+    <ul>
+      <li><b>Add it</b> when Emily has to do something: enter or pay a bill, move money, fix or explain a deposit, correct a distribution, release a security deposit.</li>
+      <li><b>Keep it in chat</b> for quick questions, FYIs and "bills are paid" updates.</li>
+      <li><b>One item per problem.</b> If the property already has an open item on the same thing, add a note to it instead of a new one.</li>
+      <li><b>Urgent</b> only when money is due today, a vendor or owner is waiting on a payment, or a check bounced.</li>
+      <li><b>Done</b> means the bill is entered or paid in AppFolio, not just filed. Anything open over 5 business days turns red.</li>
+    </ul>
+  </div>
+  <p class="note" id="who"></p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="dnew" aria-label="New request">
+  <h3>New request</h3>
+  <p class="sub">Takes about 30 seconds.</p>
+  <div class="gate">
+    <p><b>Does Emily need to do something?</b></p>
+    <label class="opt"><input type="radio" name="kind" value="task" checked> Yes, she needs to enter, pay, move, fix or release something</label>
+    <label class="opt"><input type="radio" name="kind" value="q"> No, it's a question or an FYI</label>
+    <div class="alert" id="qnote" hidden>Ask it in the Accounting Chat instead. If her answer turns into a task, add it here then.</div>
+  </div>
+  <div class="f" id="nform">
+    <div class="row2">
+      <div><label for="nprop">Property</label><input id="nprop" list="props" placeholder="e.g. 123 Maple St"></div>
+      <div><label for="nown">Owner # <small>optional</small></label><input id="nown" inputmode="numeric" placeholder="1001"></div>
+    </div>
+    <div class="alert" id="dup" hidden></div>
+    <label for="ntitle">What needs to happen</label>
+    <input id="ntitle" maxlength="120" placeholder="Pay the cleaner $250 for WO-100">
+    <div class="row2">
+      <div><label for="ncat">Category</label><select id="ncat"></select></div>
+      <div><label for="nby">Requested by</label><select id="nby"></select></div>
+    </div>
+    <div class="row2">
+      <div><label for="nwo">WO # <small>optional</small></label><input id="nwo" placeholder="WO-100"></div>
+      <div><label for="namt">Amount <small>optional</small></label><input id="namt" inputmode="decimal" placeholder="250.00"></div>
+    </div>
+    <label for="ndet">Details <small>optional</small></label>
+    <textarea id="ndet" placeholder="Where the invoice is filed, what's already been tried"></textarea>
+    <label class="opt"><input type="checkbox" id="nurg"> Urgent: money due today, someone waiting on payment, or a bounced check</label>
+    <label class="opt"><input type="checkbox" id="nrec"> Recurring: keep open and add notes each week (e.g. an owner on the no-funds list)</label>
+    <p class="status" id="nmsg"></p>
+    <div class="btns"><button class="pri" id="nsave">Add to board</button><button id="ncancel">Cancel</button></div>
+  </div>
+</aside>
+
+<aside class="drawer" id="dedit" aria-label="Request detail">
+  <h3 id="etitle"></h3>
+  <p class="sub" id="emeta"></p>
+  <label>Status</label>
+  <div class="seg" id="estatus"></div>
+  <div class="row2">
+    <div class="f"><label for="eassign">Ball is with</label><select id="eassign"></select></div>
+    <div class="f"><label for="ecat">Category</label><select id="ecat"></select></div>
+  </div>
+  <label class="opt"><input type="checkbox" id="eurg"> Urgent</label>
+  <label class="opt"><input type="checkbox" id="erec"> Recurring</label>
+  <p id="edet" style="white-space:pre-wrap;font-size:15px"></p>
+  <div id="donebox" class="gate" hidden>
+    <p><b>Close it out</b></p>
+    <label class="opt"><input type="checkbox" id="epaid"> The bill is entered or paid in AppFolio (not just filed)</label>
+    <label for="eres">How it was resolved</label>
+    <textarea id="eres" placeholder="Paid by eCheck, ref 2026010101"></textarea>
+  </div>
+  <label for="enote">Add a note</label>
+  <textarea id="enote" placeholder="What changed, who you're waiting on"></textarea>
+  <p class="status" id="emsg"></p>
+  <div class="btns"><button class="pri" id="esave">Save</button><button id="eclose">Close</button></div>
+  <ul class="log" id="elog"></ul>
+</aside>
+
+<datalist id="props"></datalist>
+
+<script>
+{
+/* ===== Settings: fill CLIENT_ID after the app registration is created ===== */
+const CFG={
+  CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",
+  TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
+  SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+  SITE_PATH:"/sites/ParagonManagement2",
+  LIST_ID:"9f1d046f-ce7f-46f0-990d-72b08a87dc8e",
+  REFRESH_MS:30000
+};
+const SCOPES=["Sites.ReadWrite.All"];
+const MODE=/\.sharepoint\.com$/.test(location.hostname)?"sp":"graph";
+const NOTES="Notes_x0020_log";
+const STATUSES=["New","In progress","Waiting on PM","Done"];
+const CATS=["Bills not entered, paid twice or handled wrong","Filing, labeling and unclear invoices","Setup gaps in AppFolio","Unidentified or misrouted deposits","Distributions wrong or late","AppFolio system failures","Owner funds short or not collected","Security deposit handling","Corporate accounts not reconciled","Policy not set or not communicated"];
+const PEOPLE=["Brian","Matt Nelson","David","Eric","Biquiana"];
+const ASSIGN=["Emily","Brian","Matt Nelson","David","Eric","Biquiana"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const dOnly=v=>{if(!v)return "";const d=new Date(v);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const parse=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
+const bdays=s=>{if(!s)return 0;let d=parse(s),t=parse(today()),n=0;while(d<t){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)n++}return n};
+const fmtD=s=>s?parse(s).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
+let items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
+const logLine=t=>today()+" | "+(account?.name||"Someone")+" | "+t;
+const fail=r=>{const e=new Error("HTTP "+r.status);e.status=r.status;return e};
+
+function norm(id,modified,editor,etag,f){return{
+  id:String(id),modified,editor,etag,
+  title:f.Title||"",property:f.Property||"",owner:f.OwnerNum||"",wo:f.WONum||"",amount:f.Amount!=null?String(f.Amount):"",
+  category:f.Category||"",requestedBy:f.RequestedBy||"",assignedTo:f.BallWith||"Emily",status:f.Status||"New",
+  urgent:!!f.Urgent,recurring:!!f.Recurring,details:f.Details||"",created:dOnly(f.DateSubmitted||f.Created),
+  closed:dOnly(f.DateClosed),resolution:f.Resolution||"",notes:f[NOTES]||""}}
+
+/* ===== Data: Microsoft Graph (hosted page, Microsoft sign-in) ===== */
+const G="https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.LIST_ID;
+async function token(){
+  try{return (await msal.acquireTokenSilent({scopes:SCOPES,account})).accessToken}
+  catch(e){await msal.acquireTokenRedirect({scopes:SCOPES,account});throw e}
+}
+async function gapi(url,opt={}){
+  const t=await token();
+  const r=await fetch(url.startsWith("http")?url:G+url,{...opt,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json",...(opt.headers||{})}});
+  if(!r.ok)throw fail(r);
+  return r.status===204?null:r.json();
+}
+const graphStore={
+  async all(){
+    let page=await gapi("/items?expand=fields&$top=500"),all=page.value;
+    while(page["@odata.nextLink"]){page=await gapi(page["@odata.nextLink"]);all=all.concat(page.value)}
+    return all.map(it=>norm(it.id,it.lastModifiedDateTime,it.lastModifiedBy?.user?.displayName||"",it.eTag,{...it.fields,Created:it.createdDateTime}))},
+  async create(f){await gapi("/items",{method:"POST",body:JSON.stringify({fields:f})})},
+  async update(i,f,lines){
+    const fresh=await gapi("/items/"+i.id+"?expand=fields");
+    if(fresh.lastModifiedDateTime!==i.modified)return{conflict:fresh.lastModifiedBy?.user?.displayName||"Someone"};
+    if(lines.length)f[NOTES]=[fresh.fields?.[NOTES]||"",...lines.map(logLine)].filter(Boolean).join("\n");
+    await gapi("/items/"+i.id+"/fields",{method:"PATCH",body:JSON.stringify(f)});return{}}
+};
+
+/* ===== Data: SharePoint session (page opened inside the Paragon SharePoint site) ===== */
+const SPL=CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.LIST_ID+"')";
+let spType=null;
+const J={Accept:"application/json;odata=nometadata"};
+async function spGet(p){const r=await fetch(SPL+p,{headers:J});if(!r.ok)throw fail(r);return r.json()}
+async function spDigest(){const r=await fetch(CFG.SITE_PATH+"/_api/contextinfo",{method:"POST",headers:J});if(!r.ok)throw fail(r);return (await r.json()).FormDigestValue}
+async function spTypeName(){if(!spType)spType=(await spGet("?$select=ListItemEntityTypeFullName")).ListItemEntityTypeFullName;return spType}
+const spSel="?$select=*,Editor/Title&$expand=Editor";
+const spStore={
+  async all(){const j=await spGet("/items"+spSel+"&$top=500");return j.value.map(x=>norm(x.Id,x.Modified,x.Editor?.Title||"",x["odata.etag"],x))},
+  async create(f){
+    const [d,t]=[await spDigest(),await spTypeName()];
+    const r=await fetch(SPL+"/items",{method:"POST",headers:{...J,"Content-Type":"application/json;odata=verbose","X-RequestDigest":d},body:JSON.stringify({__metadata:{type:t},...f})});
+    if(!r.ok)throw fail(r)},
+  async update(i,f,lines){
+    const x=await spGet("/items("+i.id+")"+spSel);
+    if(x.Modified!==i.modified)return{conflict:x.Editor?.Title||"Someone"};
+    if(lines.length)f[NOTES]=[x[NOTES]||"",...lines.map(logLine)].filter(Boolean).join("\n");
+    const [d,t]=[await spDigest(),await spTypeName()];
+    const r=await fetch(SPL+"/items("+i.id+")",{method:"POST",headers:{...J,"Content-Type":"application/json;odata=verbose","X-RequestDigest":d,"X-HTTP-Method":"MERGE","IF-MATCH":x["odata.etag"]},body:JSON.stringify({__metadata:{type:t},...f})});
+    if(r.status===412)return{conflict:"Someone"};
+    if(!r.ok)throw fail(r);return{}}
+};
+const store=MODE==="sp"?spStore:graphStore;
+
+async function load(){
+  if(busy)return;
+  try{items=await store.all();$("msg").textContent=items.length?"":"No requests yet. Add the first one.";render()}
+  catch(e){$("msg").textContent="Couldn't load the list ("+(e.status||e.message)+"). Check that your account has access to the Accounting Requests list."}
+}
+
+/* ===== Rendering ===== */
+const opt=(arr,sel)=>arr.map(v=>`<option${v===sel?" selected":""}>${esc(v)}</option>`).join("");
+$("fcat").innerHTML+=opt(CATS);$("ncat").innerHTML=opt(CATS);$("ecat").innerHTML=opt(CATS);
+$("nby").innerHTML=opt(PEOPLE);$("eassign").innerHTML=opt(ASSIGN);
+$("chips").innerHTML=PEOPLE.map(p=>`<button class="chip" aria-pressed="false" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+function visible(){
+  const q=$("q").value.trim().toLowerCase(),c=$("fcat").value;
+  return items.filter(i=>{
+    if(c&&i.category!==c)return false;
+    if(who.size&&!who.has(i.requestedBy))return false;
+    if(q&&![i.title,i.property,i.owner,i.wo,i.details,i.id].join(" ").toLowerCase().includes(q))return false;
+    return true});
+}
+const late=i=>i.status!=="Done"&&bdays(i.created)>5;
+function render(){
+  const open=items.filter(i=>i.status!=="Done");
+  const wk=items.filter(i=>i.status==="Done"&&i.closed&&bdays(i.closed)<=5).length;
+  $("stats").innerHTML=[["Open",open.length],["Over 5 days",open.filter(late).length,"hot"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length],["Urgent",open.filter(i=>i.urgent).length,"hot"],["Done this week",wk]]
+    .map(([l,n,h])=>`<div class="stat ${h&&n?h:""}"><b>${n}</b><span>${l}</span></div>`).join("");
+  const v=visible();
+  $("board").innerHTML=STATUSES.filter(s=>s!=="Done"||showDone).map(s=>{
+    let list=v.filter(i=>i.status===s);
+    list.sort((a,b)=>(b.urgent-a.urgent)||(a.created<b.created?-1:1));
+    if(s==="Done")list=list.filter(i=>i.closed&&bdays(i.closed)<=10);
+    return `<section class="col"><h2>${esc(s)} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
+  $("board").style.gridTemplateColumns=(showDone||window.innerWidth<=900)?"":"repeat(3,minmax(0,1fr))";
+  $("props").innerHTML=[...new Set(items.map(i=>i.property).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
+}
+function card(i){
+  const age=bdays(i.created);
+  return `<button class="card ${late(i)?"late":""}" data-id="${esc(i.id)}">
+    <div class="meta"><span>#${esc(i.id)}</span><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(i.owner)}</span>`:""}</div>
+    <div class="t">${esc(i.title)}</div>
+    <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.recurring?`<span class="tag r">Recurring</span>`:""}${late(i)?`<span class="tag l">${age} business days</span>`:`<span>${i.status==="Done"?"Closed "+esc(fmtD(i.closed)):age+"d old"}</span>`}<span>${esc(i.requestedBy)} → ${esc(i.assignedTo)}</span>${i.amount?`<span>$${esc(i.amount)}</span>`:""}</div>
+  </button>`;
+}
+
+/* ===== Drawers ===== */
+function openDrawer(id){document.body.classList.add("open");$("dnew").classList.toggle("on",id==="dnew");$("dedit").classList.toggle("on",id==="dedit")}
+function closeDrawer(){document.body.classList.remove("open");$("dnew").classList.remove("on");$("dedit").classList.remove("on");cur=null}
+$("scrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet"].forEach(k=>$(k).value="");$("nurg").checked=$("nrec").checked=false;$("dup").hidden=true;$("nmsg").textContent="";document.querySelector('input[name=kind][value=task]').checked=true;gate();openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
+$("ncancel").onclick=closeDrawer;
+function gate(){const q=document.querySelector('input[name=kind]:checked').value==="q";$("qnote").hidden=!q;$("nform").style.opacity=q?.4:1;$("nsave").disabled=q}
+document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=gate);
+function dupCheck(){
+  const p=$("nprop").value.trim().toLowerCase(),num=p.match(/^\d+/);
+  const hits=p.length<3?[]:items.filter(i=>i.status!=="Done"&&i.property&&(i.property.toLowerCase().includes(p)||(num&&i.property.startsWith(num[0]+" "))));
+  $("dup").hidden=!hits.length;
+  $("dup").innerHTML=hits.length?`<b>Already open for this property:</b>`+hits.map(h=>`<div>#${esc(h.id)} ${esc(h.title)}<br><button data-open="${esc(h.id)}">Add a note there instead</button></div>`).join(""):"";
+}
+$("nprop").oninput=dupCheck;
+$("dup").onclick=e=>{const b=e.target.closest("[data-open]");if(b)showItem(b.dataset.open)};
+
+$("nsave").onclick=async()=>{
+  const title=$("ntitle").value.trim(),prop=$("nprop").value.trim();
+  if(!prop||!title){$("nmsg").textContent="Property and what needs to happen are required.";return}
+  const amt=parseFloat($("namt").value.replace(/[$,]/g,""));
+  const f={Title:title,Property:prop,OwnerNum:$("nown").value.trim(),WONum:$("nwo").value.trim(),Category:$("ncat").value,RequestedBy:$("nby").value,BallWith:"Emily",Status:"New",Urgent:$("nurg").checked,Recurring:$("nrec").checked,Details:$("ndet").value.trim(),DateSubmitted:today()+"T12:00:00Z"};
+  f[NOTES]=logLine("Added");
+  if(!isNaN(amt))f.Amount=amt;
+  $("nsave").disabled=true;$("nmsg").textContent="Saving...";
+  try{await store.create(f);closeDrawer();await load()}
+  catch(e){$("nmsg").textContent="Couldn't save ("+(e.status||e.message)+"). Nothing was added."}
+  $("nsave").disabled=false;
+};
+
+function showItem(id){
+  const i=items.find(x=>x.id===id);if(!i)return;cur=i;editStatus=i.status;
+  $("etitle").textContent=i.title;
+  $("emeta").textContent=[`#${i.id}`,i.property,i.owner&&"Owner "+i.owner,i.wo,i.amount&&"$"+i.amount,i.category,`Added ${fmtD(i.created)} by ${i.requestedBy}`].filter(Boolean).join(" · ");
+  $("eassign").value=i.assignedTo;$("ecat").value=i.category;$("eurg").checked=i.urgent;$("erec").checked=i.recurring;
+  $("edet").textContent=i.details;$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status==="Done";$("emsg").textContent="";
+  segs();
+  $("elog").innerHTML=i.notes.split("\n").filter(Boolean).reverse().map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtD(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join("");
+  openDrawer("dedit");
+}
+function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!=="Done"}
+$("estatus").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;editStatus=b.dataset.s;
+  if(editStatus==="Waiting on PM"&&$("eassign").value==="Emily")$("eassign").value=cur.requestedBy;
+  if((editStatus==="New"||editStatus==="In progress")&&$("eassign").value!=="Emily")$("eassign").value="Emily";
+  segs()};
+$("eclose").onclick=closeDrawer;
+$("esave").onclick=async()=>{
+  if(!cur)return;
+  const i=cur,f={},lines=[],note=$("enote").value.trim();
+  if(editStatus==="Done"&&i.status!=="Done"){
+    if(!$("epaid").checked||!$("eres").value.trim()){$("emsg").textContent="To close it, confirm it's entered or paid and say how it was resolved.";return}
+    f.DateClosed=today()+"T12:00:00Z";f.Resolution=$("eres").value.trim();lines.push("Closed: "+f.Resolution);
+  }
+  if(editStatus!=="Done"&&i.status==="Done"){f.DateClosed=null;lines.push("Reopened")}
+  if(editStatus!==i.status){f.Status=editStatus;if(editStatus!=="Done")lines.push("Status: "+editStatus)}
+  if($("eassign").value!==i.assignedTo){f.BallWith=$("eassign").value;lines.push("Ball with "+f.BallWith)}
+  if($("ecat").value!==i.category)f.Category=$("ecat").value;
+  if($("eurg").checked!==i.urgent)f.Urgent=$("eurg").checked;
+  if($("erec").checked!==i.recurring)f.Recurring=$("erec").checked;
+  if(note)lines.push(note);
+  if(!Object.keys(f).length&&!lines.length){closeDrawer();return}
+  $("esave").disabled=true;$("emsg").textContent="Saving...";busy=true;
+  try{
+    const res=await store.update(i,f,lines);
+    busy=false;
+    if(res.conflict){
+      await load();const keep=$("enote").value;
+      if(items.find(x=>x.id===i.id)){showItem(i.id);$("enote").value=keep}
+      $("emsg").textContent=res.conflict+" updated this since you opened it. Showing the latest; check it and save again.";
+    }else{closeDrawer();await load()}
+  }catch(e){$("emsg").textContent="Couldn't save ("+(e.status||e.message)+"). Nothing was changed."}
+  busy=false;$("esave").disabled=false;
+};
+
+$("board").onclick=e=>{const c=e.target.closest(".card");if(c)showItem(c.dataset.id)};
+$("chips").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;who.has(p)?who.delete(p):who.add(p);b.setAttribute("aria-pressed",who.has(p));render()};
+$("showdone").onclick=()=>{showDone=!showDone;$("showdone").setAttribute("aria-pressed",showDone);render()};
+$("q").oninput=render;$("fcat").onchange=render;
+window.addEventListener("resize",render);
+render();
+
+/* ===== Start ===== */
+function startPolling(){
+  setInterval(()=>{if(!document.hidden&&!document.body.classList.contains("open"))load()},CFG.REFRESH_MS);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+}
+(async()=>{
+  if(MODE==="sp"){
+    const c=window.__spUser||window._spPageContextInfo||{};
+    account={name:c.userDisplayName||c.Title||"Paragon user"};
+    $("who").textContent="Signed in as "+account.name+" through SharePoint. Changes save straight to the Accounting Requests list; the board refreshes every 30 seconds.";
+    await load();startPolling();return;
+  }
+  if(!CFG.CLIENT_ID||!window.msal){$("msg").textContent="Setup not finished: this board still needs its Microsoft app registration.";return}
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage"}});
+  try{const res=await msal.handleRedirectPromise();if(res)account=res.account}catch(e){$("msg").textContent="Sign-in didn't finish: "+e.message}
+  account=account||msal.getAllAccounts()[0]||null;
+  $("signbtn").onclick=()=>msal.loginRedirect({scopes:SCOPES});
+  if(!account){$("msg").textContent="";$("signin").hidden=false;return}
+  $("who").textContent="Signed in as "+account.name+". Changes save straight to the Accounting Requests list; the board refreshes every 30 seconds.";
+  await load();startPolling();
+})();
+}
+</script>
+</body>
+</html>
