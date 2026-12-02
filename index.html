@@ -397,13 +397,20 @@ function startPolling(){
     await load();startPolling();return;
   }
   if(!CFG.CLIENT_ID||!window.msal){$("msg").textContent="Setup not finished: this board still needs its Microsoft app registration.";return}
-  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage"}});
-  try{const res=await msal.handleRedirectPromise();if(res)account=res.account}catch(e){$("msg").textContent="Sign-in didn't finish: "+e.message}
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:location.origin+location.pathname,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  try{const res=await msal.handleRedirectPromise();if(res&&res.account)account=res.account}catch(e){$("msg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}
   account=account||msal.getAllAccounts()[0]||null;
-  $("signbtn").onclick=()=>msal.loginRedirect({scopes:SCOPES});
-  if(!account){$("msg").textContent="";$("signin").hidden=false;return}
-  $("who").textContent="Signed in as "+account.name+". Changes save straight to the Accounting Requests list; the board refreshes every 30 seconds.";
-  await load();startPolling();
+  if(account)msal.setActiveAccount(account);
+  const go=async()=>{$("signin").hidden=true;$("msg").textContent="Loading requests...";
+    $("who").textContent="Signed in as "+account.name+". Changes save straight to the Accounting Requests list; the board refreshes every 30 seconds.";
+    await load();startPolling()};
+  $("signbtn").onclick=async()=>{
+    $("msg").textContent="Opening Microsoft sign-in...";
+    try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account"});account=r.account;msal.setActiveAccount(account);await go()}
+    catch(e){if(/popup|block/i.test(e.errorCode||e.message||"")){msal.loginRedirect({scopes:SCOPES})}else{$("msg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}}
+  };
+  if(!account){if(!$("msg").textContent.startsWith("Sign-in"))$("msg").textContent="";$("signin").hidden=false;return}
+  await go();
 })();
 }
 </script>
