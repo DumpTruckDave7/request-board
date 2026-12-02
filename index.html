@@ -19,11 +19,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-weight:700}
 .sub{color:#c9cfdb;margin:8px 0 0;font-size:15px;max-width:760px}
 .wrap{max-width:1320px;margin:-96px auto 0;padding:0 max(4vw,14px) 40px}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.stat{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);display:flex;gap:12px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 16px;box-shadow:var(--sh);display:flex;gap:12px;align-items:center;text-align:left;min-height:0;cursor:pointer;width:100%}
+.stat:hover{transform:translateY(-1px);border-color:var(--gold)}.stat.on{background:linear-gradient(120deg,#fbf5ea,#f1e3c6);border-color:var(--gold)}
+.stat.pmtile{background:linear-gradient(180deg,#d4b06a,var(--gold2));color:#fff;box-shadow:0 4px 12px rgb(180 138 62/.35)}.stat.pmtile svg,.stat.pmtile span{color:#fff}.stat.pmtile b{font-size:20px}
 .stat svg{width:30px;height:30px;flex:none;color:var(--navy)}
 .stat b{display:block;font-size:28px;line-height:1}.stat span{font-size:14px;color:var(--mute)}
-.stat.first{background:linear-gradient(120deg,#fbf5ea,#f1e3c6)}
 .stat.hot b,.stat.hot svg{color:var(--brick)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 16px}
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
@@ -83,9 +84,8 @@ label small{font-weight:400;color:var(--mute)}
 .log li{border-top:1px solid var(--line);padding:8px 0}.log li span{color:var(--mute);font-size:14px;display:block;margin-bottom:2px}
 .pmt{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}.pmt th,.pmt td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.pmt td:last-child{white-space:nowrap;font-weight:700}
 .status{font-size:14px;color:var(--brick);margin:8px 0 0;min-height:1em}
-@media(max-width:1000px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.board,.row2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.board,.row2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -100,7 +100,7 @@ label small{font-weight:400;color:var(--mute)}
     <input id="q" type="search" placeholder="Search property, owner #, WO, text" aria-label="Search">
     <div id="chips" class="seg" aria-label="Requested by"></div>
     <button id="showdone" class="chip" aria-pressed="false">Show completed</button>
-    <button id="pmbtn" class="chip">Who manages a property?</button>
+    <button id="pmbtn" class="chip" hidden>Who manages a property?</button>
     <button id="mystats" class="chip" hidden>My stats</button>
     <button id="newbtn">+ New Request</button>
   </div>
@@ -210,7 +210,7 @@ const dOnly=v=>{if(!v)return "";const d=new Date(v);return d.getFullYear()+"-"+p
 const parse=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
 const bdays=s=>{if(!s)return 0;return Math.max(0,Math.round((parse(today())-parse(s))/864e5))};
 const fmtD=s=>s?parse(s).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
-let pms=[],pmFilter="",expanded=new Set(),attCache={},items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
+let tileF="",pms=[],pmFilter="",expanded=new Set(),attCache={},items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
 const logLine=t=>new Date().toISOString()+" | "+(account?.name||"Someone")+" | "+t;
 const fmtStamp=v=>{if(!/T/.test(v))return fmtD(v);const d=new Date(v);if(isNaN(d))return v;const o={timeZone:"America/Chicago"};const day=d.toLocaleString("en-US",{...o,day:"numeric"}),mon=d.toLocaleString("en-US",{...o,month:"short"}),tm=d.toLocaleString("en-US",{...o,hour:"numeric",minute:"2-digit",timeZoneName:"short"});return day+" "+mon+" at "+tm};
 const fail=r=>{const e=new Error("HTTP "+r.status);e.status=r.status;return e};
@@ -332,6 +332,7 @@ function visible(){
   const q=$("q").value.trim().toLowerCase();
   return items.filter(i=>{
     if(who.size&&!who.has(i.requestedBy))return false;
+    if(tileF==="urgent"&&!i.urgent)return false;
     if(q&&![i.title,i.property,i.owner,i.wo,i.details,i.id].join(" ").toLowerCase().includes(q))return false;
     return true});
 }
@@ -348,11 +349,14 @@ const ICON={
  person:IC('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')};
 const COLICON={"New":"tray","Waiting on Emily":"hour","Waiting on PM":"person","Completed":"check"};
 function render(){
-  if($("mystats"))$("mystats").hidden=!isOwner();
+  if($("mystats"))$("mystats").hidden=true;
   const open=items.filter(i=>i.status!==DONE);
   const done=items.filter(i=>i.status===DONE).length;
-  $("stats").innerHTML=[["Open requests",open.length,"first","clip"],["Over 7 days",open.filter(late).length,"hot","cal"],["Waiting on PM",open.filter(i=>i.status==="Waiting on PM").length,"","clock"],["Urgent",open.filter(i=>i.urgent).length,"hot","warn"],["Completed",done,"","check"]]
-    .map(([l,n,h,ic])=>`<div class="stat ${h==="first"||(h&&n)?h:""}">${ICON[ic]}<div><b>${n}</b><span>${l}</span></div></div>`).join("");
+  const dn=items.filter(i=>i.status===DONE&&i.closed);
+  const tiles=[["all","Open requests",open.length,"clip",""],["urgent","Urgent",open.filter(i=>i.urgent).length,"warn",open.some(i=>i.urgent)?"hot":""]];
+  if(isOwner())tiles.push(["avg","Avg days to resolve",avg(dn.map(resDays)),"clock",""]);
+  $("stats").innerHTML=tiles.map(([f,l,n,ic,h])=>`<button class="stat ${h} ${(f==="all"&&!tileF&&!showDone)||(f===tileF)?"on":""}" data-tile="${f}">${ICON[ic]}<div><b>${n}</b><span>${l}</span></div></button>`).join("")
+    +`<button class="stat pmtile" data-tile="pm">${ICON.person}<div><b>Who manages</b><span>a property?</span></div></button>`;
   const v=visible();
   $("board").innerHTML=STATUSES.filter(s=>showDone?s===DONE:s!==DONE).map(s=>{
     let list=v.filter(i=>i.status===s);
@@ -392,6 +396,11 @@ const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:"-";
 function renderStats(){const rows=[...PEOPLE,"Other"].map(p=>{const l=items.filter(i=>p==="Other"?!PEOPLE.includes(i.requestedBy):i.requestedBy===p);const d=l.filter(i=>i.status===DONE&&i.closed);return [p,l.length,l.length-d.length,d.length,l.filter(late).length,avg(d.map(resDays))]}).filter(r=>r[0]!=="Other"||r[1]);
   $("srows").innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
   const d=items.filter(i=>i.status===DONE&&i.closed);$("stot").textContent=`All requests: ${items.length} total, ${items.length-d.length} open, ${d.length} done, average ${avg(d.map(resDays))} days to resolve.`}
+$("stats").onclick=e=>{const b=e.target.closest("[data-tile]");if(!b)return;const f=b.dataset.tile;
+  if(f==="pm"){$("pmbtn").click();return}if(f==="avg"){$("mystats").click();return}
+  if(f==="all"){tileF="";who.clear();$("q").value="";document.querySelectorAll("#chips [data-p]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p==="__all"))}
+  if(f==="urgent")tileF=tileF==="urgent"?"":"urgent";
+  if(showDone){showDone=false;$("showdone").setAttribute("aria-pressed",false);$("showdone").textContent="Show completed"}render()};
 $("mystats").onclick=()=>{renderStats();openDrawer("dstats")};$("sclose").onclick=closeDrawer;
 $("scsv").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const head=["ID","Issue","Property","Owner #","Requested by","Ball with","Status","Urgent","Amount","Date submitted","Date closed","Days to resolve","Days open","What happened","Resolution","Notes log"];
   const lines=[head.map(q).join(",")].concat(items.map(i=>[i.id,i.title,i.property,i.owner,i.requestedBy,i.assignedTo,i.status,i.urgent?"Yes":"No",i.amount,i.created,i.closed,i.closed?resDays(i):"",i.closed?"":bdays(i.created),i.details,i.resolution,i.notes].map(q).join(",")));
