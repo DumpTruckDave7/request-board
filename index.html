@@ -71,10 +71,11 @@ label small{font-weight:400;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.log{margin:14px 0 0;padding:0;list-style:none;font-size:14px}
-.log li{border-top:1px solid var(--line);padding:8px 0}.log li span{color:var(--mute);font-size:13px;display:block}
+.log{margin:18px 0 0;padding:0;list-style:none;font-size:16px}
+.log li{border-top:1px solid var(--line);padding:8px 0}.log li span{color:var(--mute);font-size:14px;display:block;margin-bottom:2px}
 .rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:22px;font-size:15px}
 .rules h2{font-size:17px;margin:0 0 6px}.rules ul{margin:0;padding-left:20px}
+.pmt{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}.pmt th,.pmt td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.pmt td:last-child{white-space:nowrap;font-weight:700}
 .status{font-size:14px;color:var(--brick);margin:8px 0 0;min-height:1em}
 @media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}.stat{min-width:0;flex:1 1 40%}}
@@ -93,21 +94,12 @@ label small{font-weight:400;color:var(--mute)}
     <input id="q" type="search" placeholder="Search property, owner #, WO, text" aria-label="Search">
     <div id="chips" class="seg" aria-label="Requested by"></div>
     <button id="showdone" class="chip" aria-pressed="false">Show completed</button>
+    <button id="pmbtn" class="chip">Who manages a property?</button>
     <button id="newbtn" class="pri">+ New request</button>
   </div>
   <p class="status" id="msg">Loading requests...</p>
   <div class="gate" id="signin" hidden><p><b>Sign in with your Paragon Microsoft account to see the board.</b></p><button class="pri" id="signbtn">Sign in</button></div>
   <div class="board" id="board"></div>
-  <div class="rules">
-    <h2>What goes on the board</h2>
-    <ul>
-      <li><b>Add it</b> when Emily has to do something: enter or pay a bill, move money, fix or explain a deposit, correct a distribution, release a security deposit.</li>
-      <li><b>Keep it in chat</b> for quick questions, FYIs and "bills are paid" updates.</li>
-      <li><b>One item per problem.</b> If the property already has an open item on the same thing, add a note to it instead of a new one.</li>
-      <li><b>Urgent</b> only when money is due today, a vendor or owner is waiting on a payment, or a check bounced.</li>
-      <li><b>Completed</b> means the bill is entered or paid in AppFolio, not just filed. Anything open over 5 business days turns red.</li>
-    </ul>
-  </div>
   <p class="note" id="who"></p>
 </div>
 
@@ -120,6 +112,7 @@ label small{font-weight:400;color:var(--mute)}
       <div><label for="nprop">Property</label><input id="nprop" list="props" placeholder="e.g. 123 Maple St"></div>
       <div><label for="nown">Owner # <small>optional</small></label><input id="nown" inputmode="numeric" placeholder="1001"></div>
     </div>
+    <p class="sub" id="pmhint" style="margin:4px 0 0"></p>
     <div class="alert" id="dup" hidden></div>
     <label for="ntitle">Issue <small>a few words</small></label>
     <input id="ntitle" maxlength="80" placeholder="Check deposited into the wrong account">
@@ -168,6 +161,14 @@ label small{font-weight:400;color:var(--mute)}
   <ul class="log" id="elog"></ul>
 </aside>
 
+<aside class="drawer" id="dpm" aria-label="Property managers">
+  <h3>Who manages a property?</h3>
+  <p class="sub">Start typing an address. Bookmark this view: add #managers to the board link.</p>
+  <input id="pmq" type="search" placeholder="e.g. 7407" style="width:100%;margin-top:10px" aria-label="Search properties">
+  <div class="seg" id="pmf" style="margin-top:10px"></div>
+  <table class="pmt"><thead><tr><th>Property</th><th>Property manager</th></tr></thead><tbody id="pmrows"></tbody></table>
+  <div class="btns"><button id="pmclose">Close</button></div>
+</aside>
 <datalist id="props"></datalist>
 
 <script>
@@ -179,6 +180,7 @@ const CFG={
   SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
   SITE_PATH:"/sites/ParagonManagement2",
   LIST_ID:"9f1d046f-ce7f-46f0-990d-72b08a87dc8e",
+  PM_LIST_ID:"1139e62e-213f-4874-acdc-52d6ad02d7d9",
   REFRESH_MS:30000
 };
 const SCOPES=["Sites.ReadWrite.All"];
@@ -196,8 +198,9 @@ const dOnly=v=>{if(!v)return "";const d=new Date(v);return d.getFullYear()+"-"+p
 const parse=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
 const bdays=s=>{if(!s)return 0;let d=parse(s),t=parse(today()),n=0;while(d<t){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)n++}return n};
 const fmtD=s=>s?parse(s).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
-let expanded=new Set(),attCache={},items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
-const logLine=t=>today()+" | "+(account?.name||"Someone")+" | "+t;
+let pms=[],pmFilter="",expanded=new Set(),attCache={},items=[],who=new Set(),showDone=false,cur=null,editStatus=null,msal=null,account=null,busy=false;
+const logLine=t=>new Date().toISOString()+" | "+(account?.name||"Someone")+" | "+t;
+const fmtStamp=v=>{if(!/T/.test(v))return fmtD(v);const d=new Date(v);if(isNaN(d))return v;const o={timeZone:"America/Chicago"};const day=d.toLocaleString("en-US",{...o,day:"numeric"}),mon=d.toLocaleString("en-US",{...o,month:"short"}),tm=d.toLocaleString("en-US",{...o,hour:"numeric",minute:"2-digit",timeZoneName:"short"});return day+" "+mon+" at "+tm};
 const fail=r=>{const e=new Error("HTTP "+r.status);e.status=r.status;return e};
 
 function norm(id,modified,editor,etag,f){return{
@@ -276,6 +279,28 @@ async function loadAtt(id){try{attCache[id]=await atts.list(id)}catch(e){attCach
   document.querySelectorAll(`[data-att="${CSS.escape(id)}"]`).forEach(el=>el.innerHTML=attHtml(id));if(cur&&cur.id===id)$("eatt").innerHTML=attHtml(id)}
 async function uploadFiles(id,files,msgEl){let n=0;for(const f of files){msgEl.textContent="Uploading "+f.name+"...";await atts.upload(id,f);n++}if(n)await loadAtt(id);return n}
 
+/* ===== Property managers (SharePoint list "Property Managers") ===== */
+const norm2=a=>String(a||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function pmOf(addr){const n=norm2(addr);if(!n)return "";const num=(n.match(/^\d+[a-z0-9-]*/)||[""])[0];
+  const hit=pms.find(p=>norm2(p.property)===n)||pms.find(p=>norm2(p.property).startsWith(n))||(num&&pms.find(p=>{const q=norm2(p.property);return q.startsWith(num+" ")&&n.split(" ")[1]&&q.includes(n.split(" ")[1])}));
+  return hit?hit.manager:""}
+async function loadPms(){try{
+  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State}))}
+  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State)&$top=999"),all=page.value;
+    while(page["@odata.nextLink"]){page=await gapi(page["@odata.nextLink"]);all=all.concat(page.value)}
+    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State}))}
+  pms.sort((a,b)=>a.property.localeCompare(b.property,undefined,{numeric:true}));render();renderPms()}catch(e){}}
+function renderPms(){
+  const q=norm2($("pmq").value);
+  $("pmf").innerHTML=["All","Brian","Matt","David","Unassigned"].map(m=>`<button class="chip" aria-pressed="${(pmFilter||"All")===m}" data-m="${m}">${m}</button>`).join("");
+  const rows=pms.filter(p=>(!pmFilter||p.manager===pmFilter)&&(!q||norm2(p.property).includes(q)));
+  $("pmrows").innerHTML=rows.length?rows.map(p=>`<tr><td>${esc(p.property)}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="2">${pms.length?"No match.":"Loading..."}</td></tr>`;
+}
+$("pmq").oninput=renderPms;
+$("pmf").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;pmFilter=b.dataset.m==="All"?"":b.dataset.m;renderPms()};
+$("pmbtn").onclick=()=>{openDrawer("dpm");renderPms();setTimeout(()=>$("pmq").focus(),50)};
+$("pmclose").onclick=closeDrawer;
+
 const store=MODE==="sp"?spStore:graphStore;
 const atts=MODE==="sp"?attSp:attGraph;
 
@@ -310,7 +335,7 @@ function render(){
     if(s===DONE)list.sort((a,b)=>(a.closed<b.closed?1:-1));
     return `<section class="col"><h2>${esc(s)} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
   $("board").style.gridTemplateColumns=(showDone||window.innerWidth<=900)?"":"repeat(3,minmax(0,1fr))";
-  $("props").innerHTML=[...new Set(items.map(i=>i.property).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
+  $("props").innerHTML=[...new Set([...pms.map(p=>p.property),...items.map(i=>i.property)].filter(Boolean))].map(p=>{const m=pmOf(p);return `<option value="${esc(p)}">${m?esc(m):""}</option>`}).join("");
 }
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
@@ -322,11 +347,11 @@ function card(i){
   </div>`;
 }
 /* ===== Drawers ===== */
-function openDrawer(id){document.body.classList.add("open");$("dnew").classList.toggle("on",id==="dnew");$("dedit").classList.toggle("on",id==="dedit")}
-function closeDrawer(){document.body.classList.remove("open");$("dnew").classList.remove("on");$("dedit").classList.remove("on");cur=null}
+function openDrawer(id){document.body.classList.add("open");["dnew","dedit","dpm"].forEach(d=>$(d).classList.toggle("on",d===id))}
+function closeDrawer(){document.body.classList.remove("open");["dnew","dedit","dpm"].forEach(d=>$(d).classList.remove("on"));cur=null;if(location.hash==="#managers")history.replaceState(null,"",location.pathname)}
 $("scrim").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
-$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("nurg").checked=$("nrec").checked=false;$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
+$("newbtn").onclick=()=>{if(!account)return;["nprop","nown","ntitle","nwo","namt","ndet","nfiles"].forEach(k=>$(k).value="");$("pmhint").textContent="";$("nurg").checked=$("nrec").checked=false;$("dup").hidden=true;$("nmsg").textContent="";openDrawer("dnew");setTimeout(()=>$("nprop").focus(),50)};
 $("ncancel").onclick=closeDrawer;
 
 function dupCheck(){
@@ -335,7 +360,7 @@ function dupCheck(){
   $("dup").hidden=!hits.length;
   $("dup").innerHTML=hits.length?`<b>Already open for this property:</b>`+hits.map(h=>`<div>#${esc(h.id)} ${esc(h.title)}<br><button data-open="${esc(h.id)}">Add a note there instead</button></div>`).join(""):"";
 }
-$("nprop").oninput=dupCheck;
+$("nprop").oninput=()=>{dupCheck();const m=pmOf($("nprop").value);$("pmhint").textContent=m?"Property manager: "+m:""};
 $("dup").onclick=e=>{const b=e.target.closest("[data-open]");if(b)showItem(b.dataset.open)};
 
 $("nsave").onclick=async()=>{
@@ -360,7 +385,7 @@ function showItem(id){
   $("eassign").value=i.assignedTo;$("eurg").checked=i.urgent;$("erec").checked=i.recurring;
   $("edet").textContent=i.details;$("efiles").value="";$("eatt").innerHTML=attHtml(i.id);loadAtt(i.id);$("enote").value="";$("eres").value=i.resolution;$("epaid").checked=i.status===DONE;$("emsg").textContent="";
   segs();
-  $("elog").innerHTML=i.notes.split("\n").filter(Boolean).reverse().map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtD(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join("");
+  $("elog").innerHTML=i.notes.split("\n").filter(Boolean).reverse().map(l=>{const p=l.split(" | ");return `<li><span>${esc(fmtStamp(p[0]))}${p[1]?" · "+esc(p[1]):""}</span>${esc(p.slice(2).join(" | ")||l)}</li>`}).join("");
   openDrawer("dedit");
 }
 function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!==DONE}
@@ -420,7 +445,7 @@ function startPolling(){
     const c=window.__spUser||window._spPageContextInfo||{};
     account={name:c.userDisplayName||c.Title||"Paragon user"};
     $("who").textContent="Signed in as "+account.name+" through SharePoint. Changes save straight to the Accounting Requests list; the board refreshes every 30 seconds.";
-    await load();startPolling();return;
+    await load();loadPms();startPolling();if(location.hash==="#managers")$("pmbtn").click();return;
   }
   if(window.opener&&window.opener!==window&&/code=|error=/.test(location.hash+location.search)){document.body.innerHTML="<p style=\"font:16px sans-serif;padding:20px\">Signing you in...</p>";return}
   if(!CFG.CLIENT_ID||!window.msal){$("msg").textContent="Setup not finished: this board still needs its Microsoft app registration.";return}
@@ -430,7 +455,7 @@ function startPolling(){
   if(account)msal.setActiveAccount(account);
   const go=async()=>{$("signin").hidden=true;$("msg").textContent="Loading requests...";
     $("who").textContent="Signed in as "+account.name+". Changes save straight to the Accounting Requests list; the board refreshes every 30 seconds.";
-    await load();startPolling()};
+    await load();loadPms();startPolling();if(location.hash==="#managers")$("pmbtn").click()};
   $("signbtn").onclick=async()=>{
     $("msg").textContent="Opening Microsoft sign-in...";
     try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account"});account=r.account;msal.setActiveAccount(account);await go()}
