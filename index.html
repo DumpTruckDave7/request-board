@@ -186,7 +186,7 @@ const CFG={
 const SCOPES=["Sites.ReadWrite.All"];
 const MODE=/\.sharepoint\.com$/.test(location.hostname)?"sp":"graph";
 const NOTES="Notes_x0020_log";
-const STATUSES=["New","In progress","Waiting on PM","Completed"];const DONE="Completed";
+const STATUSES=["New","Waiting on Emily","Waiting on PM","Completed"];const DONE="Completed";
 const CATS=["Bills not entered, paid twice or handled wrong","Filing, labeling and unclear invoices","Setup gaps in AppFolio","Unidentified or misrouted deposits","Distributions wrong or late","AppFolio system failures","Owner funds short or not collected","Security deposit handling","Corporate accounts not reconciled","Policy not set or not communicated"];
 const PEOPLE=["Brian","Matt","David","Eric","Biquiana"];
 const ASSIGN=["Emily","Brian","Matt","David","Eric","Biquiana"];
@@ -391,7 +391,7 @@ function showItem(id){
 function segs(){$("estatus").innerHTML=STATUSES.map(s=>`<button aria-pressed="${s===editStatus}" data-s="${esc(s)}">${esc(s)}</button>`).join("");$("donebox").hidden=editStatus!==DONE}
 $("estatus").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;editStatus=b.dataset.s;
   if(editStatus==="Waiting on PM"&&$("eassign").value==="Emily")$("eassign").value=cur.requestedBy;
-  if((editStatus==="New"||editStatus==="In progress")&&$("eassign").value!=="Emily")$("eassign").value="Emily";
+  if((editStatus==="New"||editStatus==="Waiting on Emily")&&$("eassign").value!=="Emily")$("eassign").value="Emily";
   segs()};
 $("eclose").onclick=closeDrawer;
 $("esave").onclick=async()=>{
