@@ -50,7 +50,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .col.done h2 svg{color:var(--ok)}
 .card{background:var(--card);border:0;border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;display:block;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgb(22 35 58/.08),0 8px 20px rgb(22 35 58/.1)}
-.card.yel{border-left-color:var(--amber);background:var(--amberbg)}.card.red{border-left-color:var(--brick);background:var(--brickbg)}
+.card.urg-card{border-left-color:var(--brick);background:#f9dcd5;box-shadow:0 0 0 1px #efb3a6,var(--sh)}
 .col.done .card{border-left-color:var(--ok)}
 .card .t{font-weight:700;font-size:16px;line-height:1.3;margin:3px 0 8px}
 .card .more{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:15px;white-space:pre-wrap;cursor:default}
@@ -123,16 +123,17 @@ label small{font-weight:400;color:var(--mute)}
 #dedit .panel h4{display:flex;align-items:center;gap:10px;font-size:18px;margin:0 0 12px}
 .hi{width:34px;height:34px;border-radius:10px;background:var(--goldbg);display:grid;place-items:center;flex:none}.hi svg{width:18px;height:18px;color:var(--gold2)}
 .obtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;border-radius:10px;padding:0 12px;font-size:14px}.obtn svg{width:15px;height:15px}
-.stepper{display:flex;align-items:center;flex-wrap:wrap;gap:0}
-.stepper button{border-radius:99px;min-height:42px;padding:0 16px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.stepper{display:flex;align-items:center;flex-wrap:nowrap;gap:0}
+.stepper button{border-radius:99px;min-height:40px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:1 1 auto;justify-content:center}
 .stepper button svg{width:17px;height:17px}
 .stepper button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
-.stepper i{width:14px;height:1px;background:var(--line);flex:none}
+.stepper i{width:8px;height:1px;background:var(--line);flex:none}
+@media(max-width:560px){.stepper{flex-wrap:wrap;gap:6px}.stepper i{display:none}}
 .assign{display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
 .who2{display:flex;align-items:center;gap:12px;flex:1}.who2 b{display:block;font-size:17px}.who2 small{color:var(--mute);font-size:14px}
 .av{width:40px;height:40px;border-radius:99px;background:var(--goldbg);display:grid;place-items:center}.av svg{width:20px;height:20px;color:var(--gold2)}
-.urg{display:flex;align-items:center;gap:10px;margin:0;padding-left:16px;border-left:1px solid var(--line);font-size:16px;font-weight:500;cursor:pointer}
-.urg svg{width:18px;height:18px}.urg input{position:absolute;opacity:0;width:1px;height:1px}
+.urg{display:flex;align-items:center;gap:6px;margin:0;padding-left:16px;border-left:1px solid var(--line);font-size:16px;font-weight:500;cursor:pointer}
+.urg svg{width:18px;height:18px;color:var(--brick)}.urg .sw{margin-left:8px}.urg input{position:absolute;opacity:0;width:1px;height:1px}
 .sw{width:44px;height:24px;border-radius:99px;background:#d5dae3;position:relative;transition:background .15s}.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.2);transition:left .15s}
 .urg input:checked+.sw{background:var(--brick)}.urg input:checked+.sw:after{left:23px}.urg input:focus-visible+.sw{outline:3px solid var(--gold);outline-offset:2px}
 .cnt{color:var(--mute);font-weight:500}
@@ -505,7 +506,7 @@ function render(){
 }
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
-  return `<div class="card ${ageCls(i)}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
+  return `<div class="card${i.urgent&&i.status!==DONE?" urg-card":""}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
     <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(ownerLabel(i))}</span>`:""}</div>
     <div class="t">${esc(i.title)}</div>
     <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:(i.type==="recon"?`<span class="tag">${ICON.clock}Updated ${updAgo(i)}</span><span>Opened ${esc(fmtD(i.created))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`)}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}<span class="who">${esc(i.requestedBy||"")}</span></div>
