@@ -207,8 +207,8 @@ body{font-family:Montserrat,system-ui,sans-serif}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}.legend span{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--softb);border-radius:99px;padding:6px 14px;color:#1b2333}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .g{background:#2f7a4a}.y{background:#d9a400}.r{background:#c8371e}
-.pms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0}
-.pm{background:var(--soft);border:1px solid var(--softb);border-radius:14px;padding:20px;box-shadow:var(--sh);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.pms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}@media(max-width:900px){.pms{grid-template-columns:1fr}}
+.pm{background:var(--soft);border:1px solid var(--softb);border-radius:14px;padding:22px;box-shadow:var(--sh);cursor:pointer;text-align:left;font:inherit;color:inherit}
 .pm.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),var(--sh)}
 .pm h3{margin:0 0 12px;font-size:20px;font-weight:800;color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}.pm h3 small{font-size:14px;font-weight:500;color:#2e3a4e}
 .cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cnt div{border-radius:10px;padding:10px;text-align:center}.cnt b{display:block;font-size:28px;font-weight:800}.cnt span{font-size:12px;font-weight:700}
@@ -236,10 +236,8 @@ body{font-family:Montserrat,system-ui,sans-serif}
 <nav class="hubnav" aria-label="Paragon Team Hub"><div class="in"><a href="https://claude.ai/artifact/HXdfVe7YvVspNqKcegs4pR#artboard-Main">Home</a><a href="https://claude.ai/artifact/HXdfVe7YvVspNqKcegs4pR#artboard-Apps">Apps</a><a href="https://claude.ai/artifact/HXdfVe7YvVspNqKcegs4pR#artboard-QuickInfo">Quick Info</a><a href="https://claude.ai/artifact/HXdfVe7YvVspNqKcegs4pR#artboard-SOPs">SOPs</a><a href="./">Accounting</a><a href="https://claude.ai/artifact/HXdfVe7YvVspNqKcegs4pR#artboard-Skills">Claude Skills</a><a href="https://claude.ai/artifact/HXdfVe7YvVspNqKcegs4pR#artboard-HowTo">How To</a><a class="on" aria-current="page" href="inspections.html">Inspections</a></div></nav>
 <div class="pagebg" aria-hidden="true"><img src="img/runway.jpg" alt=""></div>
 <section class="phead">
-  <p class="eb">INSPECTIONS</p>
-  <h1>Inspection Tracker</h1>
-  <p class="sub">Every property and when it was last inspected. Red and yellow need to get on the schedule.</p>
-  <div class="ul"></div>
+  <h1>Inspections</h1>
+  <p class="sub">Where every property stands, by property manager. Click a manager to see their properties.</p>
   <div class="legend"><span><i class="dot g"></i>Green: inspected in the last 5 months</span><span><i class="dot y"></i>Yellow: 5 to 7 months, get it scheduled</span><span><i class="dot r"></i>Red: over 7 months, or a move-in or initial inspection is missing</span></div>
   <div class="reslinks"><a href="https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Claude%20Tools/Inspection%20Tracker/Paragon%20Inspection%20Tracker.xlsx?web=1" target="_blank" rel="noopener">Open the tracker in Excel</a><a href="https://app.safetyculture.com" target="_blank" rel="noopener">Open Mitti</a></div>
 </section>
@@ -247,8 +245,8 @@ body{font-family:Montserrat,system-ui,sans-serif}
   <div id="msg" class="msg">Loading...</div>
   <div id="main" hidden>
     <div class="pms" id="pms"></div>
-    <div class="tools"><input id="q" type="search" placeholder="Search address or owner"><span id="sf"></span></div>
-    <div class="list" id="list"></div>
+    <div id="detail" hidden><div class="tools"><input id="q" type="search" placeholder="Search address or owner"><span id="sf"></span></div>
+    <div class="list" id="list"></div></div>
     <p class="asof" id="asof"></p>
   </div>
 </div>
@@ -257,7 +255,7 @@ body{font-family:Montserrat,system-ui,sans-serif}
 const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
 SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
 FILE:"Claude Tools/Inspection Tracker/Paragon Inspection Tracker.xlsx",SHEET:"Status",
-HIDE_PMS:["David Tyree"],REDIRECT:location.origin+"/request-board/"};
+HIDE_PMS:[],HIDE_PROPS:["14501 S 27th St"],REDIRECT:location.origin+"/request-board/"};
 const SCOPES=["Sites.ReadWrite.All"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -288,7 +286,7 @@ async function load(){
   runNote=String((v[1]||[])[0]||"").split(".")[0];
   const h=v.findIndex(r=>r[0]==="Property");
   rows=v.slice(h+1).filter(r=>r[0]).map(r=>fix({prop:r[0],state:r[1],unit:r[2],pm:r[3],owner:r[4],occ:r[5],movein:xd(r[7]),last:xd(r[8]),type:r[9],months:r[10],status:r[11],why:String(r[12]||""),notes:String(r[15]||"")}))
-    .filter(r=>!CFG.HIDE_PMS.includes(r.pm));
+    .filter(r=>!CFG.HIDE_PMS.includes(r.pm)&&!CFG.HIDE_PROPS.some(h=>String(r.prop).startsWith(h)));
   render();
 }
 function counts(list){const c={Red:0,Yellow:0,Green:0,routine:0,movein:0,initial:0};list.forEach(r=>{c[r.status]=(c[r.status]||0)+1;if(/move-in/i.test(r.why))c.movein++;else if(/initial/i.test(r.why))c.initial++;else if(r.status!=="Green")c.routine++});return c}
@@ -300,7 +298,7 @@ function render(){
   const l=rows.filter(r=>(!pmF||r.pm===pmF)&&(!stF||r.status===stF)&&(!q||(r.prop+" "+r.owner+" "+r.unit).toLowerCase().includes(q))).sort((a,b)=>(ord[a.status]-ord[b.status])||(Number(b.months)||99)-(Number(a.months)||99));
   $("list").innerHTML=l.map(r=>`<div class="u ${esc(r.status)}"><div class="a">${esc(r.prop)}${r.unit?" · "+esc(r.unit):""}</div><div class="st">${esc(r.status)}</div><div class="w">${esc(r.why)}</div><div class="m">${esc(r.pm)}</div><div class="m">Owner: ${esc(r.owner)} · Last inspection: ${r.last?esc(r.last)+" ("+esc(r.type)+")":"none on file"}</div><div class="m">${esc(r.occ)}</div>${r.notes?`<div class="n">${esc(r.notes)}</div>`:""}</div>`).join("")||'<div class="msg">Nothing matches.</div>';
   $("asof").textContent=runNote?runNote+". The tracker is rebuilt from Mitti every time someone runs the daily sync.":"";
-  $("msg").hidden=true;$("main").hidden=false;
+  $("detail").hidden=!pmF;$("msg").hidden=true;$("main").hidden=false;
 }
 document.addEventListener("click",e=>{const p=e.target.closest(".pm");if(p){pmF=pmF===p.dataset.pm?"":p.dataset.pm;render()}const s=e.target.closest("[data-s]");if(s){stF=s.dataset.s==="All"?"":s.dataset.s;render()}});
 $("q").addEventListener("input",()=>render());
