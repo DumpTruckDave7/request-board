@@ -242,7 +242,7 @@ body{font-family:Montserrat,system-ui,sans-serif}
   <div id="msg" class="msg">Loading...</div>
   <div id="main" hidden>
     <div class="grid"><div class="sl" id="sl"></div><div class="det" id="det"></div></div>
-    <section class="sug" id="sug" hidden><h2>Suggested skills to develop</h2><p>Ideas for future skills. Not built yet.</p><div class="sg" id="sg"></div></section>
+    <section class="sug" id="sug" hidden><h2>Future skills to develop</h2><p>Ideas for future skills. Not built yet.</p><div class="sg" id="sg"></div></section>
     <p class="asof" id="asof"></p>
   </div>
 </div>
@@ -271,7 +271,7 @@ async function load(){
   const v=(await a.json()).values.slice(1).filter(r=>r[1]);
   if(b.ok)(await b.json()).value.forEach(f=>{if(/\.zip$/i.test(f.name))zips[f.name.replace(/\.zip$/i,"").toLowerCase()]=f.lastModifiedDateTime});
   const all=v.map(r=>({file:String(r[0]||"").trim(),name:r[1],status:r[2],who:r[3],one:/^y/i.test(r[4]),does:r[5],say:r[6],ready:r[7]}));
-  skills=all.filter(s=>!/^sugg/i.test(s.status));sug=all.filter(s=>/^sugg/i.test(s.status));
+  skills=all.filter(s=>!/^(sugg|future)/i.test(s.status));sug=all.filter(s=>/^(sugg|future)/i.test(s.status));
   if(!pick&&skills[0])pick=skills[0].name;
   render();
 }
