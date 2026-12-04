@@ -192,6 +192,8 @@ async function boot(load,what){
 const FILE="Claude Tools/Team Hub/Paragon Vendor List.xlsx";
 const ORDER=["Handyman","Cleaners","Carpet Cleaning","Plumbing","HVAC","Electrical","Appliances","Pest Control","Landscaping and Snow","Flooring","Garage Doors","Gutters","Roofing","Painting","Doors and Windows","Fireplace and Chimney","General Contractor","Locksmith","Abatement and Remediation","Trash Removal","Inspections","Home Warranty","Supplies","Other"];
 const PTS={Up:10,Middle:5,Down:0};
+const GMAP={"Handyperson":"Handyman","Drywall Repair":"Handyman","Cleaning":"Cleaners","Window Cleaning":"Cleaners","Carpet/Flooring":"Flooring","Landscaping":"Landscaping and Snow","Snow Removal":"Landscaping and Snow","Gutter Cleaning":"Gutters","Doors/Windows":"Doors and Windows","Fireplace/Chimney":"Fireplace and Chimney","Keys/Locks":"Locksmith","Trash/Recycling":"Trash Removal","Abatement":"Abatement and Remediation"};
+const typesOf=x=>[...new Set([x.type,...String(x.trade).split(",").map(t=>t.trim()).filter(Boolean).map(t=>GMAP[t]||t)].filter(t=>t&&t!=="None"))];
 let V=[],N=[],R=[],me="",open=new Set(),state=localStorage.getItem("vstate")||"Nebraska";
 const norm=s=>String(s||"").replace(/\s+/g," ").trim();
 const xd=v=>typeof v==="number"?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||"").slice(0,10);
@@ -202,7 +204,7 @@ async function load(){
   V=v.slice(1).filter(x=>x[0]).map(x=>({name:x[0],trade:x[1]||"",area:x[2]||"",phone:x[3]||"",jobs:+x[4]||0,done:+x[5]||0,last:xd(x[6]),upd:xd(x[7]),type:x[8]||"Other"}));
   N=n.slice(1).filter(x=>x[0]&&x[2]).map(x=>({v:x[0],verdict:x[1]||"",note:x[2],by:x[3]||"",date:xd(x[4])}));
   R=r.slice(1).filter(x=>x[0]&&x[1]).map(x=>({v:x[0],vote:x[1],pts:+x[2]||0,by:x[3]||"",date:xd(x[4])}));
-  const types=[...new Set(V.map(x=>x.type))].sort((a,b)=>(ORDER.indexOf(a)+99)%999-(ORDER.indexOf(b)+99)%999||a.localeCompare(b));
+  const types=[...new Set(V.flatMap(typesOf))].sort((a,b)=>a.localeCompare(b));
   $("type").innerHTML='<option value="">All vendor types</option>'+types.map(t=>'<option>'+esc(t)+'</option>').join("");
   const upd=V.map(x=>x.upd).sort().pop();$("asof").textContent=upd?"Job counts updated "+us(upd):"";
   $("tools").style.display="";draw();
@@ -212,18 +214,18 @@ function badge(s){if(s.avg==null)return '<span class="rbadge x">Not rated</span>
 function draw(){
   document.querySelectorAll(".vstate button").forEach(b=>b.classList.toggle("on",b.dataset.st===state));
   const q=$("q").value.toLowerCase(),t=$("type").value;
-  const L=V.filter(x=>x.area===state&&(!t||x.type===t)&&(!q||(x.name+" "+x.trade+" "+x.type+" "+x.phone).toLowerCase().includes(q)));
-  const groups={};L.forEach(x=>(groups[x.type]=groups[x.type]||[]).push(x));
+  const L=V.filter(x=>x.area===state&&(!q||(x.name+" "+x.trade+" "+x.type+" "+x.phone).toLowerCase().includes(q)));
+  const groups={};L.forEach(x=>typesOf(x).forEach(k=>{if(!t||k===t)(groups[k]=groups[k]||[]).push(x)}));
   const keys=Object.keys(groups).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
   if(!keys.length){$("list").innerHTML='<div class="dv-card msg">No '+esc(state)+' vendors match.</div>';return}
   $("list").innerHTML=keys.map(k=>{
     const g=groups[k].map(x=>({x,s:score(x.name)})).sort((a,b)=>(b.s.avg??-1)-(a.s.avg??-1)||b.s.tot-a.s.tot||b.x.jobs-a.x.jobs||a.x.name.localeCompare(b.x.name));
-    return '<div class="vgrp"><h2>'+esc(k)+'</h2><span>'+g.length+' vendor'+(g.length>1?'s':'')+'</span></div>'+g.map(({x,s})=>card(x,s)).join("");
+    return '<div class="vgrp"><h2>'+esc(k)+'</h2><span>'+g.length+' vendor'+(g.length>1?'s':'')+'</span></div>'+g.map(({x,s})=>card(x,s,k)).join("");
   }).join("");
 }
-function card(x,s){
+function card(x,s,k){
   const ns=N.filter(n=>n.v===x.name).sort((p,q)=>q.date.localeCompare(p.date));
-  const id="v"+V.indexOf(x);const tel=x.phone.split(",")[0].replace(/[^\d]/g,"");
+  const id="v"+V.indexOf(x)+"_"+String(k).replace(/\W/g,"");const tel=x.phone.split(",")[0].replace(/[^\d]/g,"");
   return '<div class="dv-card vd'+(open.has(id)?" open":"")+'" id="'+id+'">'+
     '<div><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.trade||x.type)+'<br>'+(x.phone?'<a href="tel:'+tel+'">'+esc(x.phone)+'</a>':'No phone on file')+'</div></div>'+
     '<div><div class="big">'+x.jobs+'</div><div class="small">jobs in the last 12 months'+(x.last?' · last used '+us(x.last):'')+'</div></div>'+
@@ -237,12 +239,12 @@ async function append(sh,cols,vals){const fresh=await sheet(FILE,sh);const row=M
 document.addEventListener("click",async e=>{
   const st=e.target.closest("[data-st]");if(st){state=st.dataset.st;localStorage.setItem("vstate",state);draw();return}
   const t=e.target.closest("[data-t]");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);draw();return}
-  const vb=e.target.closest("[data-vote]");if(vb){const x=V[+vb.dataset.id.slice(1)],vote=vb.dataset.vote,today=new Date().toISOString().slice(0,10);
+  const vb=e.target.closest("[data-vote]");if(vb){const x=V[parseInt(vb.dataset.id.slice(1))],vote=vb.dataset.vote,today=new Date().toISOString().slice(0,10);
     vb.parentElement.querySelectorAll("button").forEach(b=>b.disabled=true);
     try{await append("Ratings","E",[x.name,vote,PTS[vote],me,today]);R.push({v:x.name,vote,pts:PTS[vote],by:me,date:today});draw()}catch(err){alert(err.message);draw()}return}
   const s=e.target.closest("[data-s]");if(!s)return;
-  const id=s.dataset.s,x=V[+id.slice(1)];const note=norm(document.querySelector('[data-n="'+id+'"]').value);
-  if(!note){document.querySelector('[data-n="'+id+'"]').focus();return}
+  const id=s.dataset.s,x=V[parseInt(id.slice(1))];const inp=s.parentElement.querySelector('input');const note=norm(inp.value);
+  if(!note){inp.focus();return}
   s.disabled=true;s.textContent="Saving...";
   try{const today=new Date().toISOString().slice(0,10);await append("Notes","E",[x.name,"",note,me,today]);N.push({v:x.name,verdict:"",note,by:me,date:today});open.add(id);draw()}
   catch(err){s.disabled=false;s.textContent="Add note";alert(err.message)}
