@@ -89,7 +89,29 @@ main a{cursor:pointer}
 .pj-st{flex:none}
 .pj-next{font-size:14px;color:#0C1C34;background:#F5F8FC;border-radius:10px;padding:8px 12px}
 .pj-more{display:none;flex-direction:column;gap:8px}
-.pj.open .pj-more{display:flex}
+.open > .pj-more{display:flex}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:600 13px Montserrat,system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #D6DEE9;background:rgba(255,255,255,.85);color:#0C1C34;cursor:pointer}
+.tab span{color:#8A94A6;margin-left:4px}
+.tab.on{background:#0C1C34;color:#fff;border-color:#0C1C34}.tab.on span{color:#C9A24A}
+.topgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tp{padding:18px 20px;display:flex;flex-direction:column;gap:10px;border-top:3px solid #C9A24A}
+.tp-head{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(169,130,47,.3)}
+.tp-title{flex:1;cursor:pointer;min-width:0}
+.tp-title h3{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+.tp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.area{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4E5869}
+.mv{display:flex;gap:4px;flex:none}
+.mv button{width:28px;height:28px;border-radius:8px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;font-size:12px;line-height:1}
+.mv button:disabled{opacity:.3;cursor:default}
+.rw{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.rw-line{display:flex;align-items:center;gap:12px}
+.rnum{flex:none;width:30px;font-weight:800;color:#8A6A22;text-align:center}
+.rw-name{flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.rw-name b{font-size:15px}
+.rw-next{font-size:13px;color:#4E5869;padding-left:42px}
+@media (max-width:900px){.topgrid{grid-template-columns:1fr}.rw-next{padding-left:0}.rw-line{flex-wrap:wrap}}
 .asof{font-size:13px;color:#4E5869}
 @media (max-width:900px){.dv-wrap{padding:24px 16px 32px}.dv-h1{font-size:30px}.dv-grid{grid-template-columns:1fr}.vd{grid-template-columns:1fr;gap:10px}}
 </style>
@@ -118,15 +140,26 @@ main a{cursor:pointer}
 <img src="img/runway.jpg" alt="" style="position: absolute; left: 0; top: -90px; width: 100%; height: auto; min-width: 1200px">
 </div>
 
-<main class="dv-wrap">
+<main class="dv-wrap"><style>
+.vstate{display:inline-flex;background:#fff;border:1px solid #D6DEE9;border-radius:999px;padding:3px;gap:2px}
+.vstate button{border:none;background:none;font:600 14px Montserrat,system-ui,sans-serif;padding:7px 16px;border-radius:999px;color:#4E5869;cursor:pointer}
+.vstate button.on{background:#0C1C34;color:#fff}
+.vgrp{margin:18px 0 4px;display:flex;align-items:baseline;gap:10px}.vgrp h2{margin:0;font-size:22px;font-weight:800}.vgrp span{font-size:13px;color:#4E5869}
+.vd{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.3fr)}
+.rate{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rbadge{font-size:13px;font-weight:800;border-radius:10px;padding:6px 10px;min-width:64px;text-align:center}
+.rbadge.g{background:#E3F3E8;color:#1E6B3A}.rbadge.o{background:#FFF3D6;color:#8A6A22}.rbadge.b{background:#FBE5E2;color:#9B2C1F}.rbadge.x{background:#EEF2F7;color:#4E5869}
+.votes{display:flex;gap:6px}.votes button{border:1px solid #D6DEE9;background:#fff;border-radius:10px;padding:6px 10px;font-size:17px;cursor:pointer;line-height:1}
+.votes button:hover{background:#F5F8FC}.votes button[disabled]{opacity:.5}
+.votes small{display:block;font-size:10px;color:#4E5869;margin-top:2px}
+</style>
 <div class="dv-eyebrow"><a href="dev.html" style="color:inherit;text-decoration:none">Ideas in development</a></div>
 <h1 class="dv-h1">Vendor List</h1>
-<p class="dv-sub">Every vendor on a work order in the last 12 months, from AppFolio. Open a vendor to read what the team thinks or add your own note.</p>
+<p class="dv-sub">Pick a state, then find vendors by type. Rate a vendor any time you work with them: 👍 good (10), 😐 okay (5), 👎 bad (0). The rating is the average of every vote, best first.</p>
 <div class="dv-tools" id="tools" style="display:none">
-  <input id="q" placeholder="Search vendor, trade or phone">
-  <select id="trade"></select>
-  <select id="area"><option value="">All areas</option><option>Nebraska</option><option>Colorado</option><option>New Mexico</option><option>Other</option></select>
-  <select id="sort"><option value="jobs">Most used</option><option value="last">Recently used</option><option value="name">A to Z</option></select>
+  <div class="vstate"><button data-st="Nebraska">Nebraska</button><button data-st="Colorado">Colorado</button><button data-st="New Mexico">New Mexico</button></div>
+  <select id="type"></select>
+  <input id="q" placeholder="Search vendor, type or phone">
 </div>
 <div id="list" style="display:flex;flex-direction:column;gap:12px"><div class="dv-card msg" id="msg">Loading...</div></div>
 <div class="asof" id="asof"></div>
@@ -157,55 +190,64 @@ async function boot(load,what){
 
 
 const FILE="Claude Tools/Team Hub/Paragon Vendor List.xlsx";
-let V=[],N=[],me="",open=new Set();
+const ORDER=["Handyman","Cleaners","Carpet Cleaning","Plumbing","HVAC","Electrical","Appliances","Pest Control","Landscaping and Snow","Flooring","Garage Doors","Gutters","Roofing","Painting","Doors and Windows","Fireplace and Chimney","General Contractor","Locksmith","Abatement and Remediation","Trash Removal","Inspections","Home Warranty","Supplies","Other"];
+const PTS={Up:10,Middle:5,Down:0};
+let V=[],N=[],R=[],me="",open=new Set(),state=localStorage.getItem("vstate")||"Nebraska";
 const norm=s=>String(s||"").replace(/\s+/g," ").trim();
 const xd=v=>typeof v==="number"?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||"").slice(0,10);
 const us=d=>d?d.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3/$1"):"";
 async function load(){
   me=norm(account.name);
-  const [v,n]=await Promise.all([sheet(FILE,"Vendors"),sheet(FILE,"Notes")]);
-  V=v.slice(1).filter(r=>r[0]).map(r=>({name:r[0],trade:r[1]||"",area:r[2]||"",phone:r[3]||"",jobs:+r[4]||0,done:+r[5]||0,last:xd(r[6]),upd:xd(r[7])}));
-  N=n.slice(1).filter(r=>r[0]&&r[2]).map(r=>({v:r[0],verdict:r[1]||"",note:r[2],by:r[3]||"",date:xd(r[4])}));
-  window._notesRows=n.length;
-  const trades=[...new Set(V.flatMap(x=>x.trade.split(",").map(t=>t.trim()).filter(Boolean)))].sort();
-  $("trade").innerHTML='<option value="">All trades</option>'+trades.map(t=>'<option>'+esc(t)+'</option>').join("");
-  const upd=V.map(x=>x.upd).sort().pop();$("asof").textContent=upd?"Updated "+us(upd):"";
+  const [v,n,r]=await Promise.all([sheet(FILE,"Vendors"),sheet(FILE,"Notes"),sheet(FILE,"Ratings")]);
+  V=v.slice(1).filter(x=>x[0]).map(x=>({name:x[0],trade:x[1]||"",area:x[2]||"",phone:x[3]||"",jobs:+x[4]||0,done:+x[5]||0,last:xd(x[6]),upd:xd(x[7]),type:x[8]||"Other"}));
+  N=n.slice(1).filter(x=>x[0]&&x[2]).map(x=>({v:x[0],verdict:x[1]||"",note:x[2],by:x[3]||"",date:xd(x[4])}));
+  R=r.slice(1).filter(x=>x[0]&&x[1]).map(x=>({v:x[0],vote:x[1],pts:+x[2]||0,by:x[3]||"",date:xd(x[4])}));
+  const types=[...new Set(V.map(x=>x.type))].sort((a,b)=>(ORDER.indexOf(a)+99)%999-(ORDER.indexOf(b)+99)%999||a.localeCompare(b));
+  $("type").innerHTML='<option value="">All vendor types</option>'+types.map(t=>'<option>'+esc(t)+'</option>').join("");
+  const upd=V.map(x=>x.upd).sort().pop();$("asof").textContent=upd?"Job counts updated "+us(upd):"";
   $("tools").style.display="";draw();
 }
+function score(name){const rs=R.filter(x=>x.v===name);const tot=rs.reduce((a,x)=>a+x.pts,0);const c={Up:0,Middle:0,Down:0};rs.forEach(x=>c[x.vote]!==undefined&&c[x.vote]++);return{n:rs.length,tot,avg:rs.length?tot/rs.length:null,c}}
+function badge(s){if(s.avg==null)return '<span class="rbadge x">Not rated</span>';const a=s.avg,cl=a>=8?"g":a>=5?"o":"b",lbl=a>=8?"Great":a>=5?"OK":"Avoid";return '<span class="rbadge '+cl+'">'+lbl+' '+(Math.round(a*10)/10)+'/10</span>'}
 function draw(){
-  const q=$("q").value.toLowerCase(),t=$("trade").value,a=$("area").value,s=$("sort").value;
-  let L=V.filter(x=>(!q||(x.name+" "+x.trade+" "+x.phone).toLowerCase().includes(q))&&(!t||x.trade.split(",").map(y=>y.trim()).includes(t))&&(!a||x.area===a));
-  L.sort(s==="name"?(x,y)=>x.name.localeCompare(y.name):s==="last"?(x,y)=>y.last.localeCompare(x.last):(x,y)=>y.jobs-x.jobs||x.name.localeCompare(y.name));
-  const max=Math.max(1,...V.map(x=>x.jobs));
-  $("list").innerHTML=L.length?L.map((x,i)=>{
-    const ns=N.filter(n=>n.v===x.name).sort((p,q)=>q.date.localeCompare(p.date));
-    const c={Yes:0,No:0,Maybe:0};ns.forEach(n=>{if(c[n.verdict]!==undefined)c[n.verdict]++});
-    const id="v"+V.indexOf(x);
-    const tel=x.phone.split(",")[0].replace(/[^\d]/g,"");
-    return '<div class="dv-card vd'+(open.has(id)?" open":"")+'" id="'+id+'">'+
-      '<div><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.trade||"Trade not listed")+(x.area?' · '+esc(x.area):'')+'<br>'+(x.phone?'<a href="tel:'+tel+'">'+esc(x.phone)+'</a>':'No phone on file')+'</div></div>'+
-      '<div><div class="big">'+x.jobs+'</div><div class="small">jobs in the last 12 months · last used '+us(x.last)+'</div><div class="bar"><i style="width:'+Math.round(x.jobs/max*100)+'%"></i></div></div>'+
-      '<div><div class="small">Would the team use them again?</div><div class="verdict">'+(ns.length?(c.Yes?'<span class="pill y">Yes '+c.Yes+'</span>':'')+(c.Maybe?'<span class="pill m">Maybe '+c.Maybe+'</span>':'')+(c.No?'<span class="pill n">No '+c.No+'</span>':''):'<span class="small">No notes yet</span>')+'</div>'+
-      '<button class="toggle" data-t="'+id+'">'+(ns.length?ns.length+' note'+(ns.length>1?'s':''):'Add a note')+' ›</button></div>'+
-      '<div class="notes">'+ns.map(n=>'<div class="note">'+(n.verdict?'<span class="pill '+({Yes:"y",No:"n",Maybe:"m"}[n.verdict]||"m")+'">'+esc(n.verdict)+'</span> ':'')+esc(n.note)+'<div class="who">'+esc(n.by)+(n.date?' · '+us(n.date):'')+'</div></div>').join("")+
-      '<div class="addn"><select data-k="'+id+'"><option value="">Use again?</option><option>Yes</option><option>Maybe</option><option>No</option></select><input data-n="'+id+'" placeholder="What should the team know? Price, quality, speed, no-shows..."><button class="btn gold" data-s="'+id+'">Add note</button></div></div></div>';
-  }).join(""):'<div class="dv-card msg">No vendors match.</div>';
+  document.querySelectorAll(".vstate button").forEach(b=>b.classList.toggle("on",b.dataset.st===state));
+  const q=$("q").value.toLowerCase(),t=$("type").value;
+  const L=V.filter(x=>x.area===state&&(!t||x.type===t)&&(!q||(x.name+" "+x.trade+" "+x.type+" "+x.phone).toLowerCase().includes(q)));
+  const groups={};L.forEach(x=>(groups[x.type]=groups[x.type]||[]).push(x));
+  const keys=Object.keys(groups).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  if(!keys.length){$("list").innerHTML='<div class="dv-card msg">No '+esc(state)+' vendors match.</div>';return}
+  $("list").innerHTML=keys.map(k=>{
+    const g=groups[k].map(x=>({x,s:score(x.name)})).sort((a,b)=>(b.s.avg??-1)-(a.s.avg??-1)||b.s.tot-a.s.tot||b.x.jobs-a.x.jobs||a.x.name.localeCompare(b.x.name));
+    return '<div class="vgrp"><h2>'+esc(k)+'</h2><span>'+g.length+' vendor'+(g.length>1?'s':'')+'</span></div>'+g.map(({x,s})=>card(x,s)).join("");
+  }).join("");
 }
+function card(x,s){
+  const ns=N.filter(n=>n.v===x.name).sort((p,q)=>q.date.localeCompare(p.date));
+  const id="v"+V.indexOf(x);const tel=x.phone.split(",")[0].replace(/[^\d]/g,"");
+  return '<div class="dv-card vd'+(open.has(id)?" open":"")+'" id="'+id+'">'+
+    '<div><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.trade||x.type)+'<br>'+(x.phone?'<a href="tel:'+tel+'">'+esc(x.phone)+'</a>':'No phone on file')+'</div></div>'+
+    '<div><div class="big">'+x.jobs+'</div><div class="small">jobs in the last 12 months'+(x.last?' · last used '+us(x.last):'')+'</div></div>'+
+    '<div><div class="rate">'+badge(s)+'<span class="small">'+(s.n?'Score '+s.tot+' · '+s.n+' vote'+(s.n>1?'s':'')+' (👍'+s.c.Up+' 😐'+s.c.Middle+' 👎'+s.c.Down+')':'Be the first to rate')+'</span></div>'+
+    '<div class="votes" style="margin-top:8px"><button data-vote="Up" data-id="'+id+'" title="Good experience (10)">👍</button><button data-vote="Middle" data-id="'+id+'" title="Okay (5)">😐</button><button data-vote="Down" data-id="'+id+'" title="Bad experience (0)">👎</button></div>'+
+    '<button class="toggle" data-t="'+id+'">'+(ns.length?ns.length+' note'+(ns.length>1?'s':''):'Add a note')+' ›</button></div>'+
+    '<div class="notes">'+ns.map(n=>'<div class="note">'+esc(n.note)+'<div class="who">'+esc(n.by)+(n.date?' · '+us(n.date):'')+'</div></div>').join("")+
+    '<div class="addn"><input data-n="'+id+'" placeholder="What should the team know? Price, quality, speed, no-shows..."><button class="btn gold" data-s="'+id+'">Add note</button></div></div></div>';
+}
+async function append(sh,cols,vals){const fresh=await sheet(FILE,sh);const row=Math.max(fresh.length,1)+1;await gsend("PATCH",fileUrl(FILE)+"/workbook/worksheets('"+sh+"')/range(address='A"+row+":"+cols+row+"')",{values:[vals]})}
 document.addEventListener("click",async e=>{
+  const st=e.target.closest("[data-st]");if(st){state=st.dataset.st;localStorage.setItem("vstate",state);draw();return}
   const t=e.target.closest("[data-t]");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);draw();return}
+  const vb=e.target.closest("[data-vote]");if(vb){const x=V[+vb.dataset.id.slice(1)],vote=vb.dataset.vote,today=new Date().toISOString().slice(0,10);
+    vb.parentElement.querySelectorAll("button").forEach(b=>b.disabled=true);
+    try{await append("Ratings","E",[x.name,vote,PTS[vote],me,today]);R.push({v:x.name,vote,pts:PTS[vote],by:me,date:today});draw()}catch(err){alert(err.message);draw()}return}
   const s=e.target.closest("[data-s]");if(!s)return;
-  const id=s.dataset.s,x=V[+id.slice(1)];
-  const verdict=document.querySelector('[data-k="'+id+'"]').value,note=norm(document.querySelector('[data-n="'+id+'"]').value);
+  const id=s.dataset.s,x=V[+id.slice(1)];const note=norm(document.querySelector('[data-n="'+id+'"]').value);
   if(!note){document.querySelector('[data-n="'+id+'"]').focus();return}
   s.disabled=true;s.textContent="Saving...";
-  try{
-    const fresh=await sheet(FILE,"Notes");const row=Math.max(fresh.length,1)+1;
-    const today=new Date().toISOString().slice(0,10);
-    await gsend("PATCH",fileUrl(FILE)+"/workbook/worksheets('Notes')/range(address='A"+row+":E"+row+"')",{values:[[x.name,verdict,note,me,today]]});
-    N.push({v:x.name,verdict,note,by:me,date:today});open.add(id);draw();
-  }catch(err){s.disabled=false;s.textContent="Add note";alert(err.message)}
+  try{const today=new Date().toISOString().slice(0,10);await append("Notes","E",[x.name,"",note,me,today]);N.push({v:x.name,verdict:"",note,by:me,date:today});open.add(id);draw()}
+  catch(err){s.disabled=false;s.textContent="Add note";alert(err.message)}
 });
-["q","trade","area","sort"].forEach(k=>$(k).addEventListener("input",draw));
+["q","type"].forEach(k=>$(k).addEventListener("input",draw));
 boot(load,"the vendor list");
 
 </script>
