@@ -222,6 +222,7 @@ body{font-family:Montserrat,system-ui,sans-serif}
 .sg div{background:#fff;border:1px solid var(--softb);border-radius:12px;padding:16px 18px}.sg b{display:block;font-size:16px;margin-bottom:6px;color:#0c1c34}.sg span{font-size:14px;line-height:1.5;color:#2e3a4e}
 .msg{background:#fff;border:1px solid var(--softb);border-radius:12px;padding:16px;margin:20px 0;font-size:15px}
 .btn{font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
+.grp{margin:10px 0 2px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a9822f}.grp:first-child{margin-top:0}.grpn{margin:0 0 4px;font-size:13px;color:#2e3a4e}
 .asof{font-size:13px;color:#2e3a4e;margin-top:24px}
 </style>
 </head>
@@ -276,13 +277,15 @@ async function load(){
   render();
 }
 function render(){
-  $("sl").innerHTML=skills.map(s=>`<button class="sk${s.name===pick?" on":""}" data-n="${esc(s.name)}"><b>${esc(s.name)}</b><span class="tg">${s.one?'<span class="pill p1">ONE CLICK</span>':""}${/team/i.test(s.who)?'<span class="pill pt">TEAM</span>':s.who?'<span class="pill pd">'+esc(String(s.who).toUpperCase())+'</span>':""}</span></button>`).join("");
+  const btn=s=>`<button class="sk${s.name===pick?" on":""}" data-n="${esc(s.name)}"><b>${esc(s.name)}</b><span class="tg">${s.one?'<span class="pill p1">ONE CLICK</span>':""}</span></button>`;
+  const team=skills.filter(s=>/team/i.test(s.who)),beta=skills.filter(s=>!/team/i.test(s.who));
+  $("sl").innerHTML='<h3 class="grp">Team skills</h3>'+team.map(btn).join("")+(beta.length?'<h3 class="grp">Beta skills in development</h3><p class="grpn">Being built and tested. Not on the team plan yet.</p>'+beta.map(btn).join(""):"");
   const s=skills.find(x=>x.name===pick);
   if(s){const z=zips[s.file.toLowerCase()];
     $("det").innerHTML=`<h2>${esc(s.name)}</h2><p>${esc(s.does)}</p>
 <div><span class="lab">SAY THIS TO CLAUDE</span><span class="say">${esc(s.say)}</span></div>
 <div><span class="lab">HAVE READY</span><p style="font-size:15px">${esc(s.ready)}</p></div>
-<div class="meta2">${z?"Latest version: "+fmt(z):"No zip in the Skills folder yet"}${s.who?" · "+(/team/i.test(s.who)?"Installed for the whole team":"Not shared with the team yet"):""}</div>
+<div class="meta2">${z?"Latest version: "+fmt(z):"No zip in the Skills folder yet"}${/team/i.test(s.who)?" · Installed for the whole team":" · Beta: still being developed"}</div>
 <div class="acts">${s.say?`<a class="run" href="https://claude.ai/new?q=${encodeURIComponent(s.say)}" target="_blank" rel="noopener">Run in Claude</a>`:""}${z?`<a class="dl" href="${CFG.ZIPBASE+encodeURIComponent(s.file)}.zip?download=1">Download skill</a>`:""}</div>`}
   $("sg").innerHTML=sug.map(s=>`<div><b>${esc(s.name)}</b><span>${esc(s.does)}</span></div>`).join("");
   $("sug").hidden=!sug.length;
