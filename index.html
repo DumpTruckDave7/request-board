@@ -202,6 +202,7 @@ button.pri{background:var(--navy);border-color:var(--navy)}
 @media(max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.brand .nm{font-size:22px}.phead h1{font-size:32px}}
 .card .addr{font-weight:800;font-size:18px;line-height:1.25;color:#0C1C34;margin:2px 0 2px}.card .own{font-size:14px;font-weight:600;color:#1b2333}.card .prob{font-size:15px;line-height:1.4;color:#1b2333;margin:6px 0 8px}.card .meta,.card .meta span{color:#1b2333}.card .tag{color:#1b2333}
+.card.moved{box-shadow:0 0 0 2px #f5b301,0 0 14px 3px rgba(245,179,1,.55);animation:movedglow 2.4s ease-in-out infinite}@keyframes movedglow{0%,100%{box-shadow:0 0 0 2px #f5b301,0 0 10px 2px rgba(245,179,1,.35)}50%{box-shadow:0 0 0 2px #f5b301,0 0 18px 5px rgba(245,179,1,.7)}}.movedtag{display:inline-block;font-size:11px;font-weight:600;color:#7a5600;background:#fff3c4;border-radius:999px;padding:2px 8px;margin-bottom:4px}@media (prefers-reduced-motion:reduce){.card.moved{animation:none}}
 </style>
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Paragon Hub">
@@ -360,7 +361,7 @@ const CFG={
 const SCOPES=["Sites.ReadWrite.All"];
 const MODE=/\.sharepoint\.com$/.test(location.hostname)?"sp":"graph";
 const NOTES="Notes_x0020_log";
-const WAIT="Waiting on Action";const STATUSES=["New","Waiting on Emily","Waiting on PM",WAIT,"Completed"];const DONE="Completed";
+const WAIT="Waiting on Action";const STATUSES=["New","Waiting on Emily","Waiting on PM",WAIT,"Completed"];const DONE="Completed";const LBL=s=>s==="New"?"New - Not Started":s;
 const CATS=["Bills not entered, paid twice or handled wrong","Filing, labeling and unclear invoices","Setup gaps in AppFolio","Unidentified or misrouted deposits","Distributions wrong or late","AppFolio system failures","Owner funds short or not collected","Security deposit handling","Corporate accounts not reconciled","Policy not set or not communicated"];
 const PEOPLE=["Brian","Matt","David","Eric","Biquiana"];
 const ASSIGN=["Emily","Brian","Matt","David","Eric","Biquiana"];
@@ -562,13 +563,17 @@ function render(){
     let list=v.filter(i=>i.status===s);
     list.sort((a,b)=>(b.urgent-a.urgent)||(a.created<b.created?-1:1));
     if(s===DONE)list.sort((a,b)=>(a.closed<b.closed?1:-1));
-    return `<section class="col${s===DONE?" done":""}${s===WAIT?" wait":""}"><h2>${ICON[COLICON[s]]}${esc(s)} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
+    return `<section class="col${s===DONE?" done":""}${s===WAIT?" wait":""}"><h2>${ICON[COLICON[s]]}${esc(LBL(s))} <span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<div class="empty">Nothing here.</div>`}</section>`}).join("");
   $("board").style.gridTemplateColumns=showDone?"minmax(0,1fr)":(window.innerWidth<=1100?"":"repeat(4,minmax(0,1fr))");}
   {const tagOf={};pms.filter(p=>p.hidden).forEach(p=>tagOf[p.property]=p.tag);const hid=new Set(Object.keys(tagOf));$("props").innerHTML=[...new Set([...pms.filter(p=>!p.hidden).map(p=>p.property),...items.map(i=>i.property).filter(p=>!hid.has(p))].filter(Boolean)),...hid].map(p=>{const m=pmOf(p);return `<option value="${hid.has(p)?tagOf[p]+" ":""}${esc(p)}">${m?esc(m):""}</option>`}).join("")}
 }
+function movedAt(i){const ls=String(i.notes||"").split("\n");for(let k=ls.length-1;k>=0;k--){const p=ls[k].split(" | ");const t=p.slice(2).join(" | ");if(/^Status: |^Closed|^Reopened/.test(t)){const d=new Date(p[0]);return isNaN(d)?null:{at:d,by:p[1]||""}}}return null}
+function movedRecent(i){const m=movedAt(i);return m&&(Date.now()-m.at)<864e5?m:null}
+const agoTxt=d=>{const h=Math.floor((Date.now()-d)/36e5);return h<1?"just now":h+"h ago"};
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
-  return `<div class="card${i.urgent&&i.status!==DONE?" urg-card":""}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
+  return `<div class="card${i.urgent&&i.status!==DONE?" urg-card":""}${movedRecent(i)?" moved":""}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
+    ${(()=>{const m=movedRecent(i);return m?`<div class="movedtag">Moved to ${esc(LBL(i.status))} ${agoTxt(m.at)}${m.by?" by "+esc(m.by.split(" ")[0]):""}</div>`:""})()}
     <div class="addr">${esc(i.property||"No property")}</div>
     ${i.owner?`<div class="own">Owner: ${esc(ownerLabel(i))}</div>`:""}
     <div class="prob">${esc(i.title)}</div>
@@ -661,7 +666,7 @@ $("edetbtn").onclick=()=>{$("edetwrap").hidden=false;$("edet").hidden=true;$("ed
 $("edetcancel").onclick=()=>{$("edetwrap").hidden=true;$("edet").hidden=false};
 $("edetsave").onclick=async()=>{const v=$("edetin").value.trim();if(v===cur.details.trim()){$("edetcancel").click();return}await quickSave({Details:v},["Edited what happened"])};
 /* workflow stepper */
-function segs(){const rec=cur&&cur.type==="recon";const opts=rec?[["Waiting on Emily","In progress"],["Waiting on PM","Waiting on PM"],[DONE,"Completed"]]:STATUSES.map(s=>[s,s]);
+function segs(){const rec=cur&&cur.type==="recon";const opts=rec?[["Waiting on Emily","In progress"],["Waiting on PM","Waiting on PM"],[DONE,"Completed"]]:STATUSES.map(s=>[s,LBL(s)]);
   $("estatus").innerHTML=opts.map(([s,l],k)=>{const on=s===editStatus||(rec&&s==="Waiting on Emily"&&editStatus==="New");return (k?"<i></i>":"")+`<button aria-pressed="${on}" data-s="${esc(s)}">${on?ICON.check:""}${esc(l)}</button>`}).join("");
   {const sm=$("eball").nextElementSibling;if(sm)sm.textContent=cur.status===WAIT?"What it is waiting on":"Current assignee"}$("eball").textContent=cur.status===DONE?"Completed":cur.status===WAIT?("Waiting on: "+(cur.waitOn||"not filled in yet")):(cur.assignedTo==="Emily"?"Waiting on Emily":"Waiting on "+cur.assignedTo)}
 $("estatus").onclick=async e=>{const b=e.target.closest("[data-s]");if(!b||busy)return;const st=b.dataset.s;
