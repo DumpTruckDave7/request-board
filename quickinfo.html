@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quick Info - Paragon Team Hub</title>
 <link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
 
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -16,6 +19,29 @@ main a{cursor:pointer}
 </style>
 
 <style>#dc-root div[aria-hidden="true"][style*="z-index: -1"] > img{height:calc(100% + 90px)!important;object-fit:cover;object-position:center top}</style>
+<style>
+@media (max-width: 900px){
+  #dc-root main{padding:24px 16px 32px !important;gap:16px !important}
+  #dc-root [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  #dc-root [style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #dc-root h1{font-size:32px !important;line-height:1.15 !important}
+  #dc-root header span[style*="font-size: 28px"]{font-size:19px !important}
+  #dc-root header > div{padding:0 14px !important;gap:12px !important}
+  #dc-root header a > span:first-child{transform:scale(.8);transform-origin:left center}
+  #dc-root nav > div{padding:0 8px !important}
+  #dc-root span[style*="font-size: 30px"]{font-size:17px !important;letter-spacing:.03em !important;white-space:normal !important;text-align:center}
+  #dc-root a[style*="width: 300px"]{width:100% !important}
+  #dc-root span[style*="padding-left: 78px"]{padding-left:0 !important}
+  #dc-root a[style*="min-height: 152px"]{min-height:0 !important}
+  #dc-root [style*="grid-template-columns"] > *{min-width:0 !important}
+  #dc-root button, #dc-root span{overflow-wrap:anywhere}
+  #dc-root span[style*="white-space: nowrap"]{white-space:normal !important}
+  #dc-root header > img{opacity:.45}
+  html, body{overflow-x:hidden}
+  #dc-root div[style*="justify-content: space-between; gap: 12px; padding: 12px 0"]{flex-direction:column !important;align-items:flex-start !important;gap:4px !important}
+  #dc-root div[style*="align-items: flex-end; text-align: right"]{align-items:flex-start !important;text-align:left !important}
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
 <script src="dc-lite.js"></script>
 </head>

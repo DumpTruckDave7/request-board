@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apps - Paragon Team Hub</title>
 <link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
 
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -17,6 +20,29 @@ main a{cursor:pointer}
 </style>
 
 <style>#dc-root div[aria-hidden="true"][style*="z-index: -1"] > img{height:calc(100% + 90px)!important;object-fit:cover;object-position:center top}</style>
+<style>
+@media (max-width: 900px){
+  #dc-root main{padding:24px 16px 32px !important;gap:16px !important}
+  #dc-root [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  #dc-root [style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #dc-root h1{font-size:32px !important;line-height:1.15 !important}
+  #dc-root header span[style*="font-size: 28px"]{font-size:19px !important}
+  #dc-root header > div{padding:0 14px !important;gap:12px !important}
+  #dc-root header a > span:first-child{transform:scale(.8);transform-origin:left center}
+  #dc-root nav > div{padding:0 8px !important}
+  #dc-root span[style*="font-size: 30px"]{font-size:17px !important;letter-spacing:.03em !important;white-space:normal !important;text-align:center}
+  #dc-root a[style*="width: 300px"]{width:100% !important}
+  #dc-root span[style*="padding-left: 78px"]{padding-left:0 !important}
+  #dc-root a[style*="min-height: 152px"]{min-height:0 !important}
+  #dc-root [style*="grid-template-columns"] > *{min-width:0 !important}
+  #dc-root button, #dc-root span{overflow-wrap:anywhere}
+  #dc-root span[style*="white-space: nowrap"]{white-space:normal !important}
+  #dc-root header > img{opacity:.45}
+  html, body{overflow-x:hidden}
+  #dc-root div[style*="justify-content: space-between; gap: 12px; padding: 12px 0"]{flex-direction:column !important;align-items:flex-start !important;gap:4px !important}
+  #dc-root div[style*="align-items: flex-end; text-align: right"]{align-items:flex-start !important;text-align:left !important}
+}
+</style>
 
 <script src="dc-lite.js"></script>
 </head>
@@ -54,50 +80,50 @@ main a{cursor:pointer}
 <section aria-label="Featured apps" style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
 <a href="https://propertieswithparagon.appfolio.com" style="position: relative; display: flex; align-items: flex-start; gap: 18px; background: linear-gradient(135deg, #0C1C34 0%, #1F3D66 100%); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 26px 56px 30px 24px; min-height: 132px; box-sizing: border-box; box-shadow: 0 2px 6px rgba(12, 28, 52, 0.08), 0 18px 40px rgba(12, 28, 52, 0.2)">
-<span data-logo-slot="AppFolio" style="flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="AppFolio" style="flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/appfolio-icon.png" alt="AppFolio" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255, 255, 255, 0.3); padding-left: 18px; margin-top: 8px"><span style="font-weight: 700; font-size: 24px; color: #FFFFFF">AppFolio</span><span style="font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, 0.86)">Property management and operations</span></span>
 <span aria-hidden="true" style="position: absolute; right: 16px; bottom: 14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7l-7 7"></path></svg></span>
-<img src="img/appfolio.png" alt="AppFolio_logo" width="176" height="176" style="width: 176px; height: auto; position: absolute; left: -32px; top: -30px; margin: 0px"></a>
+</a>
 <a href="https://dashboard.column.com" style="position: relative; display: flex; align-items: flex-start; gap: 18px; background: linear-gradient(135deg, #A9822F 0%, #D4AE5C 100%); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 26px 56px 30px 24px; min-height: 132px; box-sizing: border-box; box-shadow: 0 2px 6px rgba(12, 28, 52, 0.08), 0 18px 40px rgba(12, 28, 52, 0.2)">
-<span data-logo-slot="Column" style="flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="Column" style="flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/column-icon.png" alt="Column" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255, 255, 255, 0.3); padding-left: 18px; margin-top: 8px"><span style="font-weight: 700; font-size: 24px; color: #FFFFFF">Column</span><span style="font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, 0.86)">Owner funds and trust balances</span></span>
 <span aria-hidden="true" style="position: absolute; right: 16px; bottom: 14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7l-7 7"></path></svg></span>
-<img src="img/column.png" alt="Column_logo" width="195" height="195" style="width: 195px; height: auto; position: absolute; left: -41px; top: -39px; margin: 0px; position: absolute; margin: 0px; box-sizing: border-box; width: 195px"></a>
+</a>
 <a href="https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Forms/AllItems.aspx" style="position: relative; display: flex; align-items: flex-start; gap: 18px; background: linear-gradient(135deg, #0C1C34 0%, #1F3D66 100%); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 26px 56px 30px 24px; min-height: 132px; box-sizing: border-box; box-shadow: 0 2px 6px rgba(12, 28, 52, 0.08), 0 18px 40px rgba(12, 28, 52, 0.2)">
-<span data-logo-slot="SharePoint" style="flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="SharePoint" style="flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/sharepoint-icon.png" alt="SharePoint" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255, 255, 255, 0.3); padding-left: 18px; margin-top: 8px"><span style="font-weight: 700; font-size: 24px; color: #FFFFFF">SharePoint</span><span style="font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, 0.86)">Document storage and team sites</span></span>
 <span aria-hidden="true" style="position: absolute; right: 16px; bottom: 14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7l-7 7"></path></svg></span>
-<img src="img/sharepoint.png" alt="SharePoint_logo" width="175" height="175" style="width: 175px; height: auto; position: absolute; left: -31px; top: -29px; margin: 0px; position: absolute; margin: 0px; box-sizing: border-box; width: 175px"></a>
+</a>
 </div>
 </section>
 
 <section aria-label="All apps" style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; position: relative">
 <a href="https://teams.microsoft.com" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 16px; padding: 18px 10px; min-height: 120px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
-<span data-logo-slot="Teams" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="Teams" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/teams-icon.png" alt="Teams" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="font-weight: 700; font-size: 17px; text-align: center; margin-top: 6px">Teams</span>
 </a>
 <a href="https://outlook.office.com/mail/" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 16px; padding: 18px 10px; min-height: 120px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
-<span data-logo-slot="Outlook" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="Outlook" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/outlook-icon.png" alt="Outlook" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="font-weight: 700; font-size: 17px; text-align: center; margin-top: 6px">Outlook</span>
 </a>
 <a href="https://app.clerk.chat/login/" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 16px; padding: 18px 10px; min-height: 120px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
-<span data-logo-slot="ClerkChat" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="ClerkChat" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/clerkchat-icon.png" alt="ClerkChat" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="font-weight: 700; font-size: 17px; text-align: center; margin-top: 6px">ClerkChat</span>
 </a>
 <a href="https://app.safetyculture.com" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 16px; padding: 18px 10px; min-height: 120px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
-<span data-logo-slot="Mitti" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="Mitti" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/mitti-icon.png" alt="Mitti" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="font-weight: 700; font-size: 17px; text-align: center; margin-top: 6px">Mitti</span>
 </a>
 <a href="https://www.propertieswithparagon.com" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 16px; padding: 18px 10px; min-height: 120px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13); position: relative">
-<span data-logo-slot="Paragon" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="Paragon" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/paragon-circle.webp" alt="Paragon" style="width: 100%; height: 100%; object-fit: contain; border-radius: 0"></span>
 <span style="font-weight: 700; font-size: 17px; text-align: center; margin-top: 6px">Paragon</span>
-<img src="img/paragon-circle.webp" alt="PPM -Circular Logo - Dark Blue - Transparent" width="137" height="137" style="width: 85px; height: 77px; position: absolute; left: 51px; top: 6px"></a>
+</a>
 <a href="https://claude.ai" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 16px; padding: 18px 10px; min-height: 120px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13); position: relative">
-<span data-logo-slot="Claude" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"></span>
+<span data-logo-slot="Claude" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; box-sizing: border-box"><img src="img/claude.png" alt="Claude" style="width: 100%; height: 100%; object-fit: contain; border-radius: 12px"></span>
 <span style="font-weight: 700; font-size: 17px; text-align: center; margin-top: 6px">Claude</span>
-<img src="img/claude.png" alt="claude-512" width="61" height="61" style="width: 61px; height: auto; position: absolute; left: 63px; top: 14px; margin: 0px"></a>
-<img src="img/teams.png" alt="Microsoft_Teams_logo" width="176" height="176" style="width: 161px; height: 163px; position: absolute; left: 14px; top: -37px; margin: 0px"><img src="img/outlook.png" alt="Microsoft_Outlook_logo" width="284" height="284" style="width: 188px; height: 181px; position: absolute; left: 202px; top: -50px; margin: 0px; position: absolute; margin: 0px; box-sizing: border-box; object-fit: cover; object-position: 50% 0%"><img src="img/clerkchat.png" alt="ClerkChat_logo" width="186" height="186" style="width: 186px; height: auto; position: absolute; left: 407px; top: -50px; margin: 0px"><img src="img/mitti.png" alt="Mitti_logo" width="256" height="256" style="width: 256px; height: auto; position: absolute; left: 573px; top: -83px; margin: 0px"></div>
+</a>
+</div>
 </section>
 
 
