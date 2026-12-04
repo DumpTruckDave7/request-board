@@ -201,6 +201,7 @@ button.pri{background:var(--navy);border-color:var(--navy)}
 .pagebg img{-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 70%,transparent 100%)}
 @media(max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.brand .nm{font-size:22px}.phead h1{font-size:32px}}
+.card .addr{font-weight:800;font-size:18px;line-height:1.25;color:#0C1C34;margin:2px 0 2px}.card .own{font-size:14px;font-weight:600;color:#1b2333}.card .prob{font-size:15px;line-height:1.4;color:#1b2333;margin:6px 0 8px}.card .meta,.card .meta span{color:#1b2333}.card .tag{color:#1b2333}
 </style>
 </head>
 <body>
@@ -565,8 +566,9 @@ function render(){
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
   return `<div class="card${i.urgent&&i.status!==DONE?" urg-card":""}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
-    <div class="meta"><span>${esc(i.property||"No property")}</span>${i.owner?`<span>Owner ${esc(ownerLabel(i))}</span>`:""}</div>
-    <div class="t">${esc(i.title)}</div>
+    <div class="addr">${esc(i.property||"No property")}</div>
+    ${i.owner?`<div class="own">Owner: ${esc(ownerLabel(i))}</div>`:""}
+    <div class="prob">${esc(i.title)}</div>
     ${i.status===WAIT&&i.waitOn?`<div class="waitp">${ICON.clock}<span><b>Waiting on:</b> ${esc(i.waitOn)}</span></div>`:""}
     <div class="meta">${i.urgent?`<span class="tag u">Urgent</span>`:""}${i.status===DONE?`<span>Closed ${esc(fmtD(i.closed))}</span>`:(i.type==="recon"?`<span class="tag">${ICON.clock}Updated ${updAgo(i)}</span><span>Opened ${esc(fmtD(i.created))}</span>`:`<span class="tag ${ageCls(i)?"a"+ageCls(i):""}">${ICON.cal}${age} ${age===1?"day":"days"}</span>`)}${i.amount?`<span>$${esc(Number(i.amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))}</span>`:""}<span class="who">${esc(i.requestedBy||"")}</span></div>
     ${open?`<div class="more">${esc(i.details||"No details written.")}${i.resolution?`\n\nResolved: ${esc(i.resolution)}`:""}<div class="att" data-att="${esc(i.id)}">${attHtml(i.id)}</div><button class="pri" data-edit="${esc(i.id)}">Update</button></div>`:""}
