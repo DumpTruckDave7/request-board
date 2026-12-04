@@ -275,7 +275,7 @@ function render(){
   const gs=[...GROUPS,...new Set(vis.map(r=>r.group))].filter((g,i,a)=>a.indexOf(g)===i).filter(g=>vis.some(r=>r.group===g));
   $("list").innerHTML=gs.length?gs.map(g=>{const l=vis.filter(r=>r.group===g).sort((a,b)=>(a.done-b.done)||String(a.due||"9").localeCompare(String(b.due||"9")));return `<div class="grp3 soft"><h2>${esc(g)}<span>${l.filter(r=>!r.done).length}</span></h2>${l.map(r=>`<div class="it${r.done?" done":""}"><input type="checkbox" data-n="${r.n}" ${r.done?"checked":""} aria-label="Done"><div><b>${esc(r.item)}</b><small>${[r.prop&&esc(r.prop),r.due&&("Due "+esc(r.due)),r.details&&esc(r.details),r.link&&`<a href="${esc(r.link)}" target="_blank" rel="noopener">Open</a>`].filter(Boolean).join(" · ")}</small></div><span class="mt ${esc(r.method)}">${esc(r.method)}</span></div>`).join("")}</div>`}).join(""):'<div class="msg">Nothing open. Nice work.</div>';
   const last=rows.filter(r=>r.by==="Daily sync").map(r=>r.created).sort().pop();
-  $("asof").textContent=last?"Updated "+(x=>typeof x==="number"?new Date(Math.round((x-25569)*864e5)).toLocaleDateString("en-US",{timeZone:"UTC"}):String(x).split("T")[0])(last):"";
+  $("asof").textContent=last?"Updated "+(x=>typeof x==="number"?new Date(Math.round((x-25569)*864e5)).toLocaleDateString("en-US",{timeZone:"UTC"}):String(x).split("T")[0].replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3/$1"))(last):"";
 }
 document.addEventListener("click",async e=>{
   const c=e.target.closest("[data-m]");if(c){mf=c.dataset.m==="All"?"":c.dataset.m;render()}

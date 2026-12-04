@@ -259,10 +259,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if
 async function load(){
   const [ci,st]=await Promise.all([sheet(F,"Company Info"),sheet(F,"Staff")]);
   const rows=ci.slice(1).filter(r=>r[1]);let last="";const gs={};
-  rows.forEach(r=>{(gs[r[0]]=gs[r[0]]||[]).push(r);if(String(r[4]||"")>last)last=String(r[4]||"")});
+  rows.forEach(r=>{(gs[r[0]]=gs[r[0]]||[]).push(r);const d=typeof r[4]==="number"?new Date(Math.round((r[4]-25569)*864e5)).toISOString().slice(0,10):String(r[4]||"").slice(0,10);if(d>last)last=d});
   $("groups").innerHTML=Object.entries(gs).map(([g,rs])=>`<div class="grp2 soft"><h2>${esc(g)}</h2>${rs.map(r=>`<div class="row"><span class="l">${esc(r[1])}</span><span class="v">${esc(r[2])}</span>${r[3]?`<a class="cp" href="${esc(r[3])}" target="_blank" rel="noopener">Open file</a>`:`<button class="cp" data-copy="${esc(r[2])}">Copy</button>`}</div>`).join("")}</div>`).join("");
   $("staff").innerHTML=st.slice(1).filter(r=>r[0]&&!/^n/i.test(String(r[4]||""))).map(r=>`<div class="sp"><b>${esc(r[0])}</b><small>${esc(r[1])}</small><button data-copy="${esc(r[2])}">${esc(r[2])}</button><button data-copy="${esc(r[3])}">${esc(r[3])}</button></div>`).join("");
-  $("asof").textContent=last?"Updated "+(x=>typeof x==="number"?new Date(Math.round((x-25569)*864e5)).toLocaleDateString("en-US",{timeZone:"UTC"}):String(x).split("T")[0])(last):"";
+  $("asof").textContent=last?"Updated "+(x=>typeof x==="number"?new Date(Math.round((x-25569)*864e5)).toLocaleDateString("en-US",{timeZone:"UTC"}):String(x).split("T")[0].replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3/$1"))(last):"";
   $("msg").hidden=true;$("main").hidden=false;
 }
 boot(load,"company info");
