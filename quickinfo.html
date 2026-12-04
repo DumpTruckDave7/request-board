@@ -90,6 +90,7 @@ main a{cursor:pointer}
 <sc-if value="{{r.isCopy}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.copy}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; min-width: 86px; height: 38px; padding: 0 12px; border: 1px solid #D5DEEA; background: linear-gradient(180deg, #F7FAFD 0%, #E8EFF8 100%); border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; color: #0C1C34; box-sizing: border-box; cursor: pointer; box-shadow: 0 1px 2px rgba(12, 28, 52, 0.06)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0C1C34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>{{r.btn}}</button></sc-if>
 </div>
 </sc-for>
+<sc-if value="{{g.isCompany}}" hint-placeholder-val="{{ false }}"><a href="vendors.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; height: 46px; border-radius: 12px; background: linear-gradient(180deg, #D4B06A, #A9822F); color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none; box-shadow: 0 2px 6px rgba(12, 28, 52, 0.15)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5l-2.4-.6l-.6-2.4z"/></svg>Vendor List</a></sc-if>
 </section>
 </sc-for>
 
@@ -194,9 +195,9 @@ class Component extends DCLogic {
       let last = '';
       live.ci.forEach((r) => { const d = typeof r[4] === 'number' ? new Date(Math.round((r[4] - 25569) * 864e5)).toISOString().slice(0, 10) : String(r[4] || '').slice(0, 10); if (d > last) last = d; });
       const asof = last ? 'Updated ' + last.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1') : '';
-      return { groups: lg, staff: ls, asof };
+      return { groups: lg.map((g, i) => ({ ...g, isCompany: i === 0 })), staff: ls, asof };
     }
-    return { groups, staff: staffV, asof: 'Updated 12/03/2026' };
+    return { groups: groups.map((g, i) => ({ ...g, isCompany: i === 0 })), staff: staffV, asof: 'Updated 12/03/2026' };
   }
 }
 
