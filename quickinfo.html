@@ -84,12 +84,10 @@ main a{cursor:pointer}
 </section>
 </div>
 
-<div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 14px; background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px dashed #C9A24A; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B07A1E" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-<span style="font-size: 14px; color: #4E5869; line-height: 1.5"><strong style="color: #8A5A10">Restricted section:</strong> bank setup details (birth dates, ownership info) show only for David and Eric.</span>
-</div>
 
 
+
+<p style="margin: 0; font-size: 13px; color: #4E5869">{{asof}}</p>
 </main>
 </div>
 </template>
@@ -167,9 +165,12 @@ class Component extends DCLogic {
       const ls = live.st.map((r, k) => ({ name: r[0], role: r[1], phone: r[2], email: r[3],
         phoneLbl: this.state.copied === 'ph' + k ? 'Copied' : r[2], emailLbl: this.state.copied === 'em' + k ? 'Copied' : r[3],
         copyPhone: cp('ph' + k, r[2]), copyEmail: cp('em' + k, r[3]) }));
-      return { groups: lg, staff: ls };
+      let last = '';
+      live.ci.forEach((r) => { const d = typeof r[4] === 'number' ? new Date(Math.round((r[4] - 25569) * 864e5)).toISOString().slice(0, 10) : String(r[4] || '').slice(0, 10); if (d > last) last = d; });
+      const asof = last ? 'Updated ' + last.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1') : '';
+      return { groups: lg, staff: ls, asof };
     }
-    return { groups, staff: staffV };
+    return { groups, staff: staffV, asof: 'Updated 12/03/2026' };
   }
 }
 
