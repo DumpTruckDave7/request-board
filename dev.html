@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideas in Development - Paragon Team Hub</title>
+<link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EFF7}
+a{color:inherit;text-decoration:none}
+main img,main svg{pointer-events:none}/*links*/
+main a{cursor:pointer}
+</style>
+
+<style>#dc-root div[aria-hidden="true"][style*="z-index: -1"] > img{height:min(calc(100% + 90px), 1100px)!important;object-fit:cover;object-position:center top}</style>
+<style>
+@media (max-width: 900px){
+  #dc-root main{padding:24px 16px 32px !important;gap:16px !important}
+  #dc-root [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  #dc-root [style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #dc-root h1{font-size:32px !important;line-height:1.15 !important}
+  #dc-root header span[style*="font-size: 28px"]{font-size:19px !important}
+  #dc-root header > div{padding:0 14px !important;gap:12px !important}
+  #dc-root header a > span:first-child{transform:scale(.8);transform-origin:left center}
+  #dc-root nav > div{padding:0 8px !important}
+  #dc-root span[style*="font-size: 30px"]{font-size:17px !important;letter-spacing:.03em !important;white-space:normal !important;text-align:center}
+  #dc-root a[style*="width: 300px"]{width:100% !important}
+  #dc-root span[style*="padding-left: 78px"]{padding-left:0 !important}
+  #dc-root a[style*="min-height: 152px"]{min-height:0 !important}
+  #dc-root [style*="grid-template-columns"] > *{min-width:0 !important}
+  #dc-root button, #dc-root span{overflow-wrap:anywhere}
+  #dc-root span[style*="white-space: nowrap"]{white-space:normal !important}
+  #dc-root header > img{opacity:.45}
+  html, body{overflow-x:hidden}
+  #dc-root div[style*="justify-content: space-between; gap: 12px; padding: 12px 0"]{flex-direction:column !important;align-items:flex-start !important;gap:4px !important}
+  #dc-root div[style*="align-items: flex-end; text-align: right"]{align-items:flex-start !important;text-align:left !important}
+}
+</style>
+
+
+<style>
+.dv-wrap{position:relative;max-width:1180px;margin:0 auto;padding:36px 40px 40px;display:flex;flex-direction:column;gap:18px}
+.dv-eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.dv-eyebrow:before{content:"";width:3px;height:16px;background:#C9A24A;border-radius:2px}
+.dv-h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.dv-sub{margin:0;font-size:16px;color:#4E5869;max-width:760px}
+.dv-card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(238,243,250,.9));border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 1px 2px rgba(12,28,52,.06),0 10px 26px rgba(12,28,52,.10)}
+.dv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dv-door{display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;color:#0C1C34;text-decoration:none}
+.dv-door b{font-size:20px}
+.dv-door span{font-size:14px;color:#4E5869;line-height:1.5}
+.dv-tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6A22;background:#F6EBD3;border-radius:999px;padding:4px 10px}
+.dv-tag.soon{color:#4E5869;background:#E7ECF3}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(12,28,52,.06)}
+.btn.gold{background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;border:none}
+.dv-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dv-tools input,.dv-tools select{font:500 14px Montserrat,system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34}
+.dv-tools input{flex:1;min-width:220px}
+.vd{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.vd h3{margin:0;font-size:17px;font-weight:700}
+.vd .meta{font-size:13px;color:#4E5869;margin-top:4px;line-height:1.5}
+.vd .meta a{color:#1F4E8C;text-decoration:none;font-weight:600}
+.bar{height:8px;border-radius:99px;background:#E1E7EF;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#A9822F)}
+.big{font-size:22px;font-weight:800}
+.small{font-size:12px;color:#4E5869}
+.verdict{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.pill.y{background:#E3F3E8;color:#1E6B3A}.pill.n{background:#FBE5E2;color:#9B2C1F}.pill.m{background:#FFF3D6;color:#8A6A22}
+.notes{grid-column:1/-1;border-top:1px solid #E1E7EF;padding-top:12px;display:none;flex-direction:column;gap:10px}
+.vd.open .notes{display:flex}
+.note{font-size:14px;line-height:1.5;background:#F5F8FC;border-radius:10px;padding:10px 12px}
+.note .who{font-size:12px;color:#4E5869;margin-top:4px}
+.addn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addn select,.addn input{font:500 14px Montserrat,system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #D6DEE9;background:#fff}
+.addn input{flex:1;min-width:200px}
+.toggle{display:block;background:none;border:none;color:#1F4E8C;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;padding:0;margin-top:8px}
+.msg{padding:18px 20px;font-size:15px}
+.dv-h2{margin:14px 0 2px;font-size:20px;font-weight:800}
+.pj{padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.pj-top{display:flex;justify-content:space-between;gap:14px;cursor:pointer}
+.pj h3{margin:0;font-size:16px;font-weight:700}
+.pj .meta{font-size:14px;color:#4E5869;margin-top:4px;line-height:1.5}
+.pj-st{flex:none}
+.pj-next{font-size:14px;color:#0C1C34;background:#F5F8FC;border-radius:10px;padding:8px 12px}
+.pj-more{display:none;flex-direction:column;gap:8px}
+.pj.open .pj-more{display:flex}
+.asof{font-size:13px;color:#4E5869}
+@media (max-width:900px){.dv-wrap{padding:24px 16px 32px}.dv-h1{font-size:30px}.dv-grid{grid-template-columns:1fr}.vd{grid-template-columns:1fr;gap:10px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+</head>
+<body>
+<div id="dc-root">
+
+<div style="position: relative; isolation: isolate; font-family: Montserrat, system-ui, sans-serif; color: #0C1C34; background: #E9EFF7; min-height: 100vh">
+<header style="position: relative; overflow: hidden; background: #022341; color: #FFFFFF; min-height: 78px">
+<img src="img/skyline.jpg" alt="" aria-hidden="true" style="position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%); mask-image: linear-gradient(to right, transparent 0%, #000 32%)"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; z-index: 5"></a>
+<svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 300px; height: 78px"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"></path></svg>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 78px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="home.html" style="display: flex; align-items: center; gap: 18px; color: #FFFFFF">
+<span style="position: relative; display: block; width: 76px; height: 57px">
+<img src="img/house.png" alt="" style="position: absolute; left: 11px; top: 0; width: 54px; height: auto">
+<svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none" style="position: absolute; left: 0; top: 0"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"></path></svg>
+</span>
+<span aria-hidden="true" style="width: 2px; height: 42px; background: #C9A24A"></span>
+<span style="font-size: 28px; letter-spacing: 0.005em"><span style="font-weight: 800">Paragon</span> <span style="font-weight: 500; color: #E4ECF6">Team Hub</span></span>
+</a>
+</div>
+</header>
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E1E7EF"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto"><a href="home.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Home</a><a href="apps.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Apps</a><a href="quickinfo.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Quick Info</a><a href="./" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Accounting</a><a href="skills.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Claude Skills</a><a href="howto.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">How To</a><a href="inspections.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Inspections</a></div></nav>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 129px; bottom: 0; overflow: hidden; background: #E9EFF7; pointer-events: none; z-index: -1">
+<img src="img/runway.jpg" alt="" style="position: absolute; left: 0; top: -90px; width: 100%; height: auto; min-width: 1200px">
+</div>
+
+<main class="dv-wrap">
+<div class="dv-eyebrow">Ideas in development</div>
+<h1 class="dv-h1">Open Projects</h1>
+<p class="dv-sub">Everything started and not finished yet. Change a status, add a note, or add something new. Only you and Eric can open this list.</p>
+<div class="dv-tools" id="ptools" style="display:none">
+  <input id="pq" placeholder="Search projects">
+  <select id="pst"><option value="">All statuses</option><option>Idea</option><option>Agreed</option><option>In progress</option><option>Testing</option><option>Waiting</option><option>Open</option><option>On hold</option><option>Done</option><option>Drop</option></select>
+  <button class="btn" id="pdone">Show done</button>
+  <button class="btn gold" id="pnew">+ Add project</button>
+</div>
+<div class="dv-card addn" id="pform" style="display:none;padding:16px 18px">
+  <input id="pn" placeholder="Project name"><input id="pa" placeholder="Area (Programs, Owners, Website...)" style="max-width:240px"><input id="pw" placeholder="What it is"><button class="btn gold" id="padd">Add</button>
+</div>
+<div id="psum" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<div id="plist" style="display:flex;flex-direction:column;gap:12px"><div class="dv-card msg" id="msg">Loading...</div></div>
+<h2 class="dv-h2">Being tested</h2>
+<div class="dv-grid">
+  <a class="dv-card dv-door" href="vendors.html"><span class="dv-tag">Try it</span><b>Vendor List</b><span>Every vendor we used in the last 12 months, how often, and what the team thinks of them. Add your own notes.</span></a>
+</div>
+</main>
+</div>
+</div>
+<script>
+
+const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
+SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984"};
+const SCOPES=["Sites.ReadWrite.All"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let msal,account;
+async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
+async function gget(path){const r=await fetch(path.startsWith("http")?path:CFG.G+path,{headers:{Authorization:"Bearer "+await token()}});if(!r.ok)throw new Error("Could not read SharePoint ("+r.status+")");return r.json()}
+async function gsend(method,path,body){const r=await fetch(CFG.G+path,{method,headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("Could not save ("+r.status+")");return r.status===204?null:r.json()}
+const fileUrl=p=>"/drive/root:/"+encodeURI(p)+":";
+async function sheet(p,name){const v=(await gget(fileUrl(p)+"/workbook/worksheets('"+name+"')/usedRange(valuesOnly=true)?$select=values,address")).values||[];return v}
+async function boot(load,what){
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  account=msal.getAllAccounts()[0]||null;
+  if(!account){$("msg").innerHTML="Sign in with your Paragon Microsoft account to see "+what+".<br><br><button class=\"btn\" id=\"si\">Sign in</button>";
+    $("si").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await load()}catch(e){$("msg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};return}
+  try{await load()}catch(e){$("msg").textContent=e.message}
+}
+
+
+const PF="Owners/Paragon Projects.xlsx";
+const ST=["Idea","Agreed","In progress","Testing","Waiting","Open","On hold","Done","Drop"];
+const SC={"Idea":"#E7ECF3|#4E5869","Agreed":"#E4ECFA|#1F4E8C","In progress":"#F6EBD3|#8A6A22","Testing":"#E8E4FA|#4B3A9B","Waiting":"#FFF3D6|#8A6A22","Open":"#FBE5E2|#9B2C1F","On hold":"#E7ECF3|#4E5869","Done":"#E3F3E8|#1E6B3A","Drop":"#EEE|#777"};
+let P=[],me="",openP=new Set(),showDone=false;
+const xd=v=>typeof v==="number"?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||"").slice(0,10);
+const us=d=>d?d.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3/$1"):"";
+const chip=st=>{const [b,c]=(SC[st]||SC.Idea).split("|");return '<span class="pill" style="background:'+b+';color:'+c+'">'+esc(st||"Idea")+'</span>'};
+async function load(){
+  me=String(account.name||"").replace(/\s+/g," ").trim();
+  const v=await sheet(PF,"Projects");
+  P=v.slice(1).map((r,i)=>({row:i+2,name:r[0],area:r[1]||"Other",status:r[2]||"Idea",what:r[3]||"",next:r[4]||"",where:r[5]||"",notes:r[6]||"",upd:xd(r[7])})).filter(x=>x.name);
+  $("ptools").style.display="";drawP();
+}
+function drawP(){
+  const q=$("pq").value.toLowerCase(),f=$("pst").value;
+  const L=P.filter(x=>(showDone||!["Done","Drop"].includes(x.status))&&(!f||x.status===f)&&(!q||(x.name+" "+x.what+" "+x.next+" "+x.notes).toLowerCase().includes(q)));
+  const areas=[...new Set(L.map(x=>x.area))];
+  const cnt=s=>P.filter(x=>x.status===s).length;
+  $("psum").innerHTML=["In progress","Waiting","Open","Idea","Testing","Agreed"].map(s=>cnt(s)?chip(s).replace("</span>"," "+cnt(s)+"</span>"):"").join(" ");
+  $("plist").innerHTML=areas.map(a=>'<h2 class="dv-h2">'+esc(a)+'</h2>'+L.filter(x=>x.area===a).map(x=>{
+    const id="p"+x.row;
+    return '<div class="dv-card pj'+(openP.has(id)?" open":"")+'">'+
+     '<div class="pj-top" data-o="'+id+'"><div><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.what)+'</div></div><div class="pj-st">'+chip(x.status)+'</div></div>'+
+     (x.next?'<div class="pj-next"><b>Next:</b> '+esc(x.next)+'</div>':'')+
+     '<div class="pj-more">'+(x.where?'<div class="meta"><b>Where:</b> '+esc(x.where)+'</div>':'')+
+     (x.notes?'<div class="note">'+esc(x.notes).replace(/\n/g,"<br>")+'</div>':'')+
+     '<div class="addn"><select data-st="'+x.row+'">'+ST.map(s=>'<option'+(s===x.status?' selected':'')+'>'+s+'</option>').join("")+'</select><input data-nt="'+x.row+'" placeholder="Add a note or update the next step"><button class="btn gold" data-sv="'+x.row+'">Save</button></div>'+
+     '<div class="small">'+(x.upd?'Updated '+us(x.upd):'')+'</div></div></div>';
+  }).join("")).join("")||'<div class="dv-card msg">Nothing matches.</div>';
+}
+async function saveRow(x){
+  await gsend("PATCH",fileUrl(PF)+"/workbook/worksheets('Projects')/range(address='A"+x.row+":H"+x.row+"')",{values:[[x.name,x.area,x.status,x.what,x.next,x.where,x.notes,x.upd]]});
+}
+document.addEventListener("click",async e=>{
+  const o=e.target.closest("[data-o]");if(o){const id=o.dataset.o;openP.has(id)?openP.delete(id):openP.add(id);drawP();return}
+  const b=e.target.closest("[data-sv]");if(b){
+    const x=P.find(p=>p.row==b.dataset.sv);const st=document.querySelector('[data-st="'+x.row+'"]').value;const nt=document.querySelector('[data-nt="'+x.row+'"]').value.trim();
+    const today=new Date().toISOString().slice(0,10);
+    x.status=st;if(nt)x.notes=(x.notes?x.notes+"\n":"")+us(today)+": "+nt;x.upd=today;
+    b.disabled=true;b.textContent="Saving...";
+    try{await saveRow(x);openP.add("p"+x.row);drawP()}catch(err){b.disabled=false;b.textContent="Save";alert(err.message)}
+    return}
+  if(e.target.id==="padd"){
+    const name=$("pn").value.trim();if(!name){$("pn").focus();return}
+    const today=new Date().toISOString().slice(0,10);
+    const row=Math.max(...P.map(x=>x.row),1)+1;
+    const x={row,name,area:$("pa").value.trim()||"Other",status:"Idea",what:$("pw").value.trim(),next:"",where:"",notes:"",upd:today};
+    e.target.disabled=true;
+    try{await saveRow(x);P.push(x);$("pn").value="";$("pw").value="";$("pform").style.display="none";drawP()}catch(err){alert(err.message)}
+    e.target.disabled=false;return}
+  if(e.target.id==="pnew"){$("pform").style.display=$("pform").style.display==="none"?"flex":"none";return}
+  if(e.target.id==="pdone"){showDone=!showDone;e.target.textContent=showDone?"Hide done":"Show done";drawP()}
+});
+["pq","pst"].forEach(k=>$(k).addEventListener("input",drawP));
+boot(load,"your projects");
+
+</script>
+</body>
+</html>
