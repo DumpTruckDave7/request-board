@@ -301,7 +301,7 @@ function render(){
   const q=$("q").value.toLowerCase(),ord={Red:0,Yellow:1,Green:2};
   const l=rows.filter(r=>(!pmF||r.pm===pmF)&&(!stF||r.status===stF)&&(!q||(r.prop+" "+r.owner+" "+r.unit).toLowerCase().includes(q))).sort((a,b)=>(ord[a.status]-ord[b.status])||(Number(b.months)||99)-(Number(a.months)||99));
   $("list").innerHTML=l.map(r=>`<div class="u ${esc(r.status)}"><div class="a">${esc(r.prop)}${r.unit?" · "+esc(r.unit):""}</div><div class="st">${esc(r.status)}</div><div class="w">${esc(r.why)}</div><div class="m">${esc(r.pm)}</div><div class="m">Owner: ${esc(r.owner)} · Last inspection: ${r.last?esc(r.last)+" ("+esc(r.type)+")":"none on file"}</div><div class="m">${esc(r.occ)}</div>${r.notes?`<div class="n">${esc(r.notes)}</div>`:""}</div>`).join("")||'<div class="msg">Nothing matches.</div>';
-  $("asof").textContent=runNote?runNote+". The tracker is rebuilt from Mitti every time someone runs the daily sync.":"";
+  $("asof").textContent=runNote?"Updated "+runNote.replace(/^Run\s*/i,""):"";
   $("detail").hidden=!pmF;$("msg").hidden=true;$("main").hidden=false;
 }
 document.addEventListener("click",e=>{const p=e.target.closest(".pm");if(p){pmF=pmF===p.dataset.pm?"":p.dataset.pm;render()}const s=e.target.closest("[data-s]");if(s){stF=s.dataset.s==="All"?"":s.dataset.s;render()}});

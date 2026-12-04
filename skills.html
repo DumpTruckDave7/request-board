@@ -289,7 +289,7 @@ function render(){
 <div class="acts">${s.say?`<a class="run" href="https://claude.ai/new?q=${encodeURIComponent(s.say)}" target="_blank" rel="noopener">Run in Claude</a>`:""}${z?`<a class="dl" href="${CFG.ZIPBASE+encodeURIComponent(s.file)}.zip?download=1">Download skill</a>`:""}</div>`}
   $("sg").innerHTML=sug.map(s=>`<div><b>${esc(s.name)}</b><span>${esc(s.does)}</span></div>`).join("");
   $("sug").hidden=!sug.length;
-  $("asof").textContent="Read live from the Paragon Skills List and the Claude Tools/Skills folder each time this page opens.";
+  $("asof").textContent=(()=>{const d=Object.values(zips).sort().pop();return d?"Updated "+new Date(d).toLocaleDateString():""})();
   $("msg").hidden=true;$("main").hidden=false;
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".sk");if(b){pick=b.dataset.n;render()}});

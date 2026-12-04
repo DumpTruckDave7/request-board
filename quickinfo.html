@@ -262,7 +262,7 @@ async function load(){
   rows.forEach(r=>{(gs[r[0]]=gs[r[0]]||[]).push(r);if(String(r[4]||"")>last)last=String(r[4]||"")});
   $("groups").innerHTML=Object.entries(gs).map(([g,rs])=>`<div class="grp2 soft"><h2>${esc(g)}</h2>${rs.map(r=>`<div class="row"><span class="l">${esc(r[1])}</span><span class="v">${esc(r[2])}</span>${r[3]?`<a class="cp" href="${esc(r[3])}" target="_blank" rel="noopener">Open file</a>`:`<button class="cp" data-copy="${esc(r[2])}">Copy</button>`}</div>`).join("")}</div>`).join("");
   $("staff").innerHTML=st.slice(1).filter(r=>r[0]&&!/^n/i.test(String(r[4]||""))).map(r=>`<div class="sp"><b>${esc(r[0])}</b><small>${esc(r[1])}</small><button data-copy="${esc(r[2])}">${esc(r[2])}</button><button data-copy="${esc(r[3])}">${esc(r[3])}</button></div>`).join("");
-  $("asof").textContent="Read live from Paragon Company Info in SharePoint. Last checked by the daily sync: "+(last||"not yet")+".";
+  $("asof").textContent=last?"Updated "+(x=>typeof x==="number"?new Date(Math.round((x-25569)*864e5)).toLocaleDateString("en-US",{timeZone:"UTC"}):String(x).split("T")[0])(last):"";
   $("msg").hidden=true;$("main").hidden=false;
 }
 boot(load,"company info");
