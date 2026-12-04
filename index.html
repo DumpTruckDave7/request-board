@@ -568,12 +568,13 @@ function render(){
   {const tagOf={};pms.filter(p=>p.hidden).forEach(p=>tagOf[p.property]=p.tag);const hid=new Set(Object.keys(tagOf));$("props").innerHTML=[...new Set([...pms.filter(p=>!p.hidden).map(p=>p.property),...items.map(i=>i.property).filter(p=>!hid.has(p))].filter(Boolean)),...hid].map(p=>{const m=pmOf(p);return `<option value="${hid.has(p)?tagOf[p]+" ":""}${esc(p)}">${m?esc(m):""}</option>`}).join("")}
 }
 function movedAt(i){const ls=String(i.notes||"").split("\n");for(let k=ls.length-1;k>=0;k--){const p=ls[k].split(" | ");const t=p.slice(2).join(" | ");if(/^Status: |^Closed|^Reopened/.test(t)){const d=new Date(p[0]);return isNaN(d)?null:{at:d,by:p[1]||""}}}return null}
-function movedRecent(i){const m=movedAt(i);return m&&(Date.now()-m.at)<864e5?m:null}
+function bizHrs(from){let h=0,t=new Date(from).getTime();const end=Date.now();while(t<end&&h<40){const n=Math.min(end,t+36e5);const dw=new Date(t).getDay();if(dw!==0&&dw!==6)h+=(n-t)/36e5;t=n}return h}
+function movedRecent(i){const m=movedAt(i);return m&&bizHrs(m.at)<36?m:null}
 const agoTxt=d=>{const h=Math.floor((Date.now()-d)/36e5);return h<1?"just now":h+"h ago"};
 function card(i){
   const age=bdays(i.created),open=expanded.has(i.id);
   return `<div class="card${i.urgent&&i.status!==DONE?" urg-card":""}${movedRecent(i)?" moved":""}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${open}">
-    ${(()=>{const m=movedRecent(i);return m?`<div class="movedtag">Moved to ${esc(LBL(i.status))} ${agoTxt(m.at)}${m.by?" by "+esc(m.by.split(" ")[0]):""}</div>`:""})()}
+    ${(()=>{const m=movedRecent(i);return m?`<div class="movedtag" title="Moved to ${esc(LBL(i.status))} ${agoTxt(m.at)}">Recently moved${m.by?" by "+esc(m.by.split(" ")[0]):""}</div>`:""})()}
     <div class="addr">${esc(i.property||"No property")}</div>
     ${i.owner?`<div class="own">Owner: ${esc(ownerLabel(i))}</div>`:""}
     <div class="prob">${esc(i.title)}</div>
