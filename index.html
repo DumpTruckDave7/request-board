@@ -292,7 +292,7 @@ button.pri{background:var(--navy);border-color:var(--navy)}
         <select id="eassign" hidden></select>
         <div id="donebox" class="gate" hidden>
           <p><b>Close it out</b></p>
-          <label class="opt"><input type="checkbox" id="epaid"> The bill is entered or paid in AppFolio (not just filed)</label>
+          <label class="opt"><input type="checkbox" id="epaid"> The bill is entered or paid in AppFolio (not just filed) <span style="opacity:.6">(optional)</span></label>
           <label for="eres">How it was resolved</label>
           <textarea id="eres" placeholder="Paid by eCheck, ref 2026010101"></textarea>
           <div class="btns"><button class="pri" id="edone">Mark completed</button><button id="edonecancel">Cancel</button></div>
@@ -685,7 +685,7 @@ $("ewaitsave").onclick=async()=>{const w=$("ewait").value.trim();if(!w){$("emsg"
   if(cur.status===WAIT&&w===cur.waitOn){$("waitbox").hidden=true;return}
   const f={},lines=[];if(cur.status!==WAIT){f.Status=WAIT;if(cur.status===DONE){f.DateClosed=null;lines.push("Reopened")}lines.push("Status: "+WAIT);if(cur.assignedTo!=="Emily"){f.BallWith="Emily";lines.push("Ball with Emily")}}
   lines.push("Waiting on: "+w);$("waitbox").hidden=true;await quickSave(f,lines,"Saving...")};
-$("edone").onclick=async()=>{if(!$("epaid").checked||!$("eres").value.trim()){$("emsg").textContent="To close it, confirm it's entered or paid and say how it was resolved.";return}
+$("edone").onclick=async()=>{if(!$("eres").value.trim()){$("emsg").textContent="To close it, say how it was resolved.";return}
   const res=$("eres").value.trim();await quickSave({Status:DONE,DateClosed:today()+"T12:00:00Z",Resolution:res},["Closed: "+res],"Closing...")};
 /* urgent toggle */
 $("eurg").onchange=async()=>{const v=$("eurg").checked;if(v===cur.urgent)return;await quickSave({Urgent:v},[v?"Marked urgent":"Removed urgent"])};
