@@ -112,6 +112,16 @@ main a{cursor:pointer}
 .rw-name b{font-size:15px}
 .rw-next{font-size:13px;color:#4E5869;padding-left:42px}
 @media (max-width:900px){.topgrid{grid-template-columns:1fr}.rw-next{padding-left:0}.rw-line{flex-wrap:wrap}}
+.il{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.il li{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid #E1E7EF}
+.il li:last-child{border-bottom:none}
+.il li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#C9A24A;margin-top:9px}
+.il-t{flex:1;min-width:0;font-size:15px;line-height:1.5}
+.il-t a{color:#1F4E8C;font-weight:600;font-size:13px;margin-left:6px}
+.il-a{display:flex;gap:6px;flex:none}
+.ib{height:28px;padding:0 10px;border-radius:8px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;font:600 12px Montserrat,system-ui,sans-serif}
+.ib:disabled{opacity:.5;cursor:default}
+@media (max-width:900px){.il li{flex-wrap:wrap}.il-a{padding-left:19px}}
 .asof{font-size:13px;color:#4E5869}
 @media (max-width:900px){.dv-wrap{padding:24px 16px 32px}.dv-h1{font-size:30px}.dv-grid{grid-template-columns:1fr}.vd{grid-template-columns:1fr;gap:10px}}
 </style>
@@ -142,7 +152,13 @@ main a{cursor:pointer}
 
 <main class="dv-wrap">
 <div class="dv-eyebrow">Ideas in development</div>
-<h1 class="dv-h1">Open Projects</h1>
+<h2 class="dv-h2" style="margin-top:0">Idea list</h2>
+<div class="dv-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+  <div class="addn" id="iform" style="display:none"><input id="it" placeholder="New idea (press Enter to save)"><input id="il" placeholder="Link (optional)" style="max-width:260px"><button class="btn gold" id="iadd">Add</button></div>
+  <div id="ilist"><div class="small">Loading...</div></div>
+  <button class="toggle" id="idone" style="display:none"></button>
+</div>
+<h1 class="dv-h1" style="margin-top:14px">Open Projects</h1>
 <p class="dv-sub">Ranked by priority. Use the arrows to move a project up or down, open one to change its status or add a note. Only you and Eric can open this list.</p>
 <div class="dv-tools" id="ptools" style="display:none">
   <input id="pq" placeholder="Search projects">
@@ -192,7 +208,50 @@ let P=[],openP=new Set(),tab="active";
 const xd=v=>typeof v==="number"?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||"").slice(0,10);
 const us=d=>d?d.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3/$1"):"";
 const chip=st=>{const [b,c]=(SC[st]||SC.Idea).split("|");return '<span class="pill" style="background:'+b+';color:'+c+'">'+esc(st||"Idea")+'</span>'};
+const IS="Ideas",IH=[["Idea","Added","Link","Status"]];
+let I=[],iRows=1,showDone=false;
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:"https://"+u;
+async function loadIdeas(){
+  let v;
+  try{v=await sheet(PF,IS)}catch(e){
+    await gsend("POST",fileUrl(PF)+"/workbook/worksheets/add",{name:IS});
+    await gsend("PATCH",fileUrl(PF)+"/workbook/worksheets('"+IS+"')/range(address='A1:D1')",{values:IH});
+    v=IH;
+  }
+  iRows=v.length;
+  I=v.slice(1).map((r,i)=>({row:i+2,text:String(r[0]??"").trim(),added:xd(r[1]),link:String(r[2]??"").trim(),status:r[3]||"Open"})).filter(x=>x.text);
+  $("iform").style.display="";$("idone").style.display="";drawI();
+}
+async function saveIdea(x){await gsend("PATCH",fileUrl(PF)+"/workbook/worksheets('"+IS+"')/range(address='A"+x.row+":D"+x.row+"')",{values:[[x.text,x.added,x.link,x.status]]})}
+function drawI(){
+  const L=I.filter(x=>showDone?x.status==="Done":x.status==="Open");
+  const dn=I.filter(x=>x.status==="Done").length;
+  $("ilist").innerHTML=L.length?'<ul class="il">'+L.map(x=>'<li><div class="il-t">'+esc(x.text)+(x.link?'<a href="'+esc(safeUrl(x.link))+'" target="_blank" rel="noopener">Open link &#8599;</a>':'')+'<div class="small">'+(x.added?'Added '+us(x.added):'')+'</div></div><div class="il-a">'+(x.status==="Open"?'<button class="ib" data-idn="'+x.row+'" title="Mark done">&#10003; Done</button><button class="ib" data-ipj="'+x.row+'" title="Add to Open Projects">&#8594; Project</button>':'<button class="ib" data-iro="'+x.row+'">Reopen</button>')+'</div></li>').join("")+'</ul>':'<div class="small" style="padding:4px 2px">'+(showDone?'Nothing marked done yet.':'No open ideas. Add one above.')+'</div>';
+  $("idone").textContent=showDone?"Show open ideas":"Show done ("+dn+")";
+}
+async function addIdea(){
+  const text=$("it").value.trim();if(!text){$("it").focus();return}
+  const x={row:Math.max(iRows,...I.map(i=>i.row))+1,text,added:new Date().toISOString().slice(0,10),link:$("il").value.trim(),status:"Open"};
+  $("iadd").disabled=true;
+  try{await saveIdea(x);I.push(x);iRows=x.row;$("it").value="";$("il").value="";drawI();$("it").focus()}catch(err){alert(err.message)}
+  $("iadd").disabled=false;
+}
+async function ideaClick(e){
+  const d=e.target.closest("[data-idn],[data-iro]");
+  if(d){const x=I.find(i=>i.row==(d.dataset.idn||d.dataset.iro));const old=x.status;x.status=d.dataset.idn?"Done":"Open";d.disabled=true;
+    try{await saveIdea(x);drawI()}catch(err){x.status=old;d.disabled=false;alert(err.message)}return true}
+  const pj=e.target.closest("[data-ipj]");
+  if(pj){const x=I.find(i=>i.row==pj.dataset.ipj);pj.disabled=true;pj.textContent="Saving...";
+    const today=new Date().toISOString().slice(0,10);
+    const p={row:Math.max(...P.map(q=>q.row),1)+1,name:x.text,area:"Other",status:"Idea",what:"",next:"",where:x.link,notes:"",upd:today,rank:Math.max(0,...P.map(q=>q.rank<999?q.rank:0))+1};
+    try{await saveRow(p);P.push(p);normRanks();drawP();x.status="Done";await saveIdea(x);drawI()}catch(err){pj.disabled=false;pj.textContent="\u2192 Project";alert(err.message)}
+    return true}
+  if(e.target.id==="iadd"){addIdea();return true}
+  if(e.target.id==="idone"){showDone=!showDone;drawI();return true}
+  return false;
+}
 async function load(){
+  loadIdeas().catch(e=>{$("ilist").innerHTML='<div class="small">'+esc(e.message)+'</div>'});
   const v=await sheet(PF,"Projects");
   P=v.slice(1).map((r,i)=>({row:i+2,name:r[0],area:r[1]||"Other",status:r[2]||"Idea",what:r[3]||"",next:r[4]||"",where:r[5]||"",notes:r[6]||"",upd:xd(r[7]),rank:+r[8]||999})).filter(x=>x.name);
   normRanks();$("ptools").style.display="";drawP();
@@ -234,6 +293,7 @@ async function reorder(x,dir){
   try{for(const p of changed)await patch(p.row,"I"+p.row,[[p.rank]])}catch(err){alert(err.message)}
 }
 document.addEventListener("click",async e=>{
+  if(await ideaClick(e))return;
   const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;drawP();return}
   const o=e.target.closest("[data-o]");if(o){const id=o.dataset.o;openP.has(id)?openP.delete(id):openP.add(id);drawP();return}
   for(const [k,d] of [["mt","top"],["mu","up"],["md","down"]]){const m=e.target.closest("[data-"+k+"]");if(m){reorder(P.find(p=>p.row==m.dataset[k]),d);return}}
@@ -255,6 +315,8 @@ document.addEventListener("click",async e=>{
   if(e.target.id==="pnew"){$("pform").style.display=$("pform").style.display==="none"?"flex":"none";return}
 });
 $("pq").addEventListener("input",drawP);
+$("it").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addIdea()}});
+$("il").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addIdea()}});
 boot(load,"your projects");
 
 </script>
