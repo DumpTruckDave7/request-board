@@ -363,7 +363,7 @@ const MODE=/\.sharepoint\.com$/.test(location.hostname)?"sp":"graph";
 const NOTES="Notes_x0020_log";
 const WAIT="Waiting on Action";const STATUSES=["New","Waiting on Emily","Waiting on PM",WAIT,"Completed"];const DONE="Completed";const LBL=s=>s==="New"?"New - Not Started":s;
 const CATS=["Bills not entered, paid twice or handled wrong","Filing, labeling and unclear invoices","Setup gaps in AppFolio","Unidentified or misrouted deposits","Distributions wrong or late","AppFolio system failures","Owner funds short or not collected","Security deposit handling","Corporate accounts not reconciled","Policy not set or not communicated"];
-const PEOPLE=["Brian","Matt","David","Eric","Biquiana"];
+const PEOPLE=["Brian","Matt","David","Eric","Biquiana","Emily"];
 const ASSIGN=["Emily","Brian","Matt","David","Eric","Biquiana"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -614,7 +614,7 @@ $("mystats").onclick=()=>{renderStats();openDrawer("dstats")};$("sclose").onclic
 $("scsv").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const head=["ID","Issue","Property","Owner #","Requested by","Ball with","Status","Waiting on","Urgent","Amount","Date submitted","Date closed","Days to resolve","Days open","What happened","Resolution","Notes log"];
   const lines=[head.map(q).join(",")].concat(items.map(i=>[i.id,i.title,i.property,i.owner,i.requestedBy,i.assignedTo,i.status,i.status===WAIT?i.waitOn:"",i.urgent?"Yes":"No",i.amount,i.created,i.closed,i.closed?resDays(i):"",i.closed?"":bdays(i.created),i.details,i.resolution,i.notes].map(q).join(",")));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv"}));a.download="accounting-requests-"+today()+".csv";a.click()};
-function meName(){if(/asher/i.test((account&&account.name)||""))return "";const f=((account&&(account.name||account.username))||"").trim().split(/[\s@.]+/)[0].toLowerCase();const map={matthew:"Matt",matt:"Matt",david:"David",brian:"Brian",eric:"Eric",biquiana:"Biquiana"};return map[f]||""}
+function meName(){if(/asher/i.test((account&&account.name)||""))return "";const f=((account&&(account.name||account.username))||"").trim().split(/[\s@.]+/)[0].toLowerCase();const map={matthew:"Matt",matt:"Matt",david:"David",brian:"Brian",eric:"Eric",biquiana:"Biquiana",emily:"Emily"};return map[f]||""}
 $("dup").onclick=e=>{const b=e.target.closest("[data-open]");if(b)showItem(b.dataset.open)};
 
 $("nsave").onclick=async()=>{
