@@ -484,7 +484,7 @@ function renderPms(){
   const q=norm2($("pmq").value);
   $("pmf").innerHTML=["All","Brian","Matt","David","Biquiana","Prior properties"].map(m=>`<button class="chip" aria-pressed="${(pmFilter||"All")===m}" data-m="${m}">${m}</button>`).join("");
   const rows=pms.filter(p=>(pmFilter==="Prior properties"?p.hidden:(!p.hidden&&(!pmFilter||p.manager===pmFilter)))&&(!q||norm2([p.property,p.ownerName,p.owner,p.manager].join(" ")).includes(q)));
-  $("pmrows").innerHTML=rows.length?rows.map(p=>`<tr><td>${p.hidden?p.tag+" ":""}${esc(p.property)}</td><td>${esc([p.owner,p.ownerName].filter(Boolean).join(" - "))}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="3">${pms.length?"No match.":"Loading..."}</td></tr>`;
+  $("pmrows").innerHTML=rows.length?rows.map(p=>`<tr><td>${p.hidden?p.tag+" ":""}${esc(p.property)}</td><td>${esc(p.ownerName&&p.owner&&p.ownerName.startsWith(p.owner)?p.ownerName:[p.owner,p.ownerName].filter(Boolean).join(" - "))}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="3">${pms.length?"No match.":"Loading..."}</td></tr>`;
 }
 $("pmq").oninput=renderPms;
 $("pmf").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;pmFilter=b.dataset.m==="All"?"":b.dataset.m;renderPms()};
