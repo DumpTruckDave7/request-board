@@ -41,7 +41,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .s-sub>span:not(.badge){overflow:hidden;text-overflow:ellipsis}
 .s-sub.on{background:rgba(255,255,255,.10);box-shadow:none;color:#fff}
 .badge{margin-left:auto;min-width:26px;height:20px;padding:0 7px;border-radius:6px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff}
-.badge.yellow{background:#E5A500}.badge.green{background:#22A35A}.badge.purple{background:#7B4FD1}.badge.red{background:#E03A2F}.badge.blue{background:#2F7CE0}.badge.grey{background:#5A6B84}.badge.gold{background:#C9A24A}
+.badge.yellow{background:#E5A500}.badge.green{background:#22A35A}.badge.purple{background:#7B4FD1}.badge.red{background:#E03A2F}.badge.blue{background:#2F7CE0}.badge.grey{background:#5A6B84}.badge.gold{background:#C9A24A}.badge.teal{background:#0E8A8A}
+.stat.teal{background:#E4F4F3;border-color:#0E8A8A}.stat.teal svg.i,.stat.teal b,.stat.teal strong{color:#0B6E6E}.tag.teal{background:#E4F4F3;color:#0B6E6E}
+.vst{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;margin-top:3px}.vst.ok{background:#E9F6EE;color:#1E7A45}.vst.part{background:#FFF4CC;color:#8A5F00}.vst.none{background:#F1F4F8;color:#5A6B84}.vst svg.i{width:11px;height:11px}
+#verbar{display:none;position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:90;background:#0C2545;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#verbar button{margin-left:10px;background:#C9A24A;color:#0C2545;border:0;border-radius:7px;padding:5px 12px;font-weight:700;cursor:pointer;font-family:inherit}
 .mtn{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0}
 
 /* ---------- top nav ---------- */
@@ -80,7 +83,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .right{grid-column:2/3;grid-row:1/4;display:flex;flex-direction:column;gap:18px}
 
 /* stat cards */
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .stat{padding:14px 12px!important;gap:10px!important}.stat svg.i{width:28px!important;height:28px!important}.stat b{font-size:24px!important}.stat .lbl strong{font-size:14px!important}.stat .lbl span{font-size:11px!important}
 .stat{display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:12px;border-left:5px solid;box-shadow:0 1px 2px rgba(12,28,52,.05),0 6px 16px rgba(12,28,52,.06);cursor:pointer;text-align:left;border-top:none;border-right:none;border-bottom:none;font-family:inherit}
 .stat svg.i{width:34px;height:34px;stroke-width:2.2}
@@ -415,6 +418,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <symbol id="i-st-today" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
  <symbol id="i-st-todo" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6"/></symbol>
  <symbol id="i-st-wait" viewBox="0 0 24 24"><path d="M5 2h14M5 22h14"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/></symbol>
+ <symbol id="i-st-close" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9h17"/><path d="m9 14.5 2 2 4-4"/></symbol>
  <symbol id="i-st-need" viewBox="0 0 24 24"><circle cx="11" cy="3" r="1.7" fill="currentColor" stroke="none"/><path d="M11 4.7V7.5"/><path d="M14.5 17H8a3 3 0 0 1-3-3V10.5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3V13"/><path d="M9 10.5v1.6M13 10.5v1.6"/><path d="M2.6 10v3.5M19.4 10v1.5"/><circle cx="18" cy="17.5" r="4.6" fill="currentColor" stroke="#fff" stroke-width="1.4"/><path d="M18 15.2v2.6" stroke="#fff" stroke-width="1.9"/><circle cx="18" cy="20" r=".95" fill="#fff" stroke="none"/></symbol>
  <symbol id="i-st-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" stroke-width="2.6"/><path d="m8.3 12.3 2.6 2.6 5-5.2" stroke-width="2.6"/></symbol>
  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="10" cy="6" rx="6" ry="2.5"/><path d="M4 6v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6M4 10v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="15" cy="14" rx="5" ry="2.2"/><path d="M10 14v4c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-4"/></symbol>
@@ -456,9 +460,9 @@ function norm(){items.forEach(i=>{if(["move","over","today"].includes(i.st)){i.s
 const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
 const stIcon=st=>`<span class="sti" style="background:${ST_COLOR[st]}"><svg class="i"><use href="#${ST_ICON[st]}"/></svg></span>`;
 const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
-const STATES=[["over","Overdue","red","i-st-over","Past its due date"],["today","Action Today","yellow","i-st-today","Due today"],["move","To Do","blue","i-st-todo","Coming up, your move"],["wait","Waiting","green","i-st-wait","On a vendor, owner or tenant"],["need","Help the Clanker","purple","i-st-need","Claude started, needs your input"]];
-const ST_COLOR={over:"#E03A2F",today:"#E5A500",move:"#2F7CE0",wait:"#22A35A",need:"#7B4FD1",done:"#8A94A6"};
-const ST_ICON={over:"i-st-over",today:"i-st-today",move:"i-st-todo",wait:"i-st-wait",need:"i-st-need",done:"i-st-done"};
+const STATES=[["over","Overdue","red","i-st-over","Past its due date"],["today","Action Today","yellow","i-st-today","Due today"],["move","To Do","blue","i-st-todo","Coming up, your move"],["wait","Waiting","green","i-st-wait","On a vendor, owner or tenant"],["close","Close in AppFolio","teal","i-st-close","Work is done, close it out"],["need","Help the Clanker","purple","i-st-need","Claude started, needs your input"]];
+const ST_COLOR={over:"#E03A2F",today:"#E5A500",move:"#2F7CE0",wait:"#22A35A",need:"#7B4FD1",close:"#0E8A8A",done:"#8A94A6"};
+const ST_ICON={over:"i-st-over",today:"i-st-today",move:"i-st-todo",wait:"i-st-wait",need:"i-st-need",close:"i-st-close",done:"i-st-done"};
 
 function filtered(){
   let l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
@@ -466,7 +470,7 @@ function filtered(){
   if(view.cat)l=l.filter(i=>i.cat===view.cat);
   if(view.prop)l=l.filter(i=>i.prop===view.prop);
   if(view.q){const q=view.q.toLowerCase();l=l.filter(i=>[i.prop,i.task,i.owner,i.tenant,i.vendor,i.wo,i.next].join(" ").toLowerCase().includes(q))}
-  const rank={need:0,over:1,today:2,move:3,wait:4,done:5};
+  const rank={need:0,over:1,today:2,close:3,move:4,wait:5,done:6};
   l.sort(view.sort==="prop"?(a,b)=>a.prop.localeCompare(b.prop,undefined,{numeric:true}):view.sort==="due"?(a,b)=>a.due.localeCompare(b.due):(a,b)=>rank[a.st]-rank[b.st]||a.due.localeCompare(b.due));
   return l;
 }
@@ -527,9 +531,12 @@ function srcInfo(k,stage){const x=allSources()[k];if(!x)return;clearInterval(src
 function startReconnect(k){const x=allSources()[k];const since=x.last||"";copyText(window._srcPrompt,"Copied. Paste into Claude:");srcInfo(k,"wait");
  srcPoll=setInterval(async()=>{try{await reloadData(true);const A=allSources(),y=A.find(s=>s.name===x.name);if(y&&y.last&&y.last!==since&&(y.ok===true||y.ok==="manual")){clearInterval(srcPoll);srcPoll=null;srcInfo(A.indexOf(y),"ok")}}catch(e){}},10000)}
 async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();if(d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=data.items||[];DEADLINES=data.deadlines||[];norm();render()}
-setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{})},60000);
+setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{});checkVer()},60000);
+async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();if(v.board&&v.board!==BOARD_VERSION){let b=document.getElementById("verbar");if(!b){b=document.createElement("div");b.id="verbar";b.innerHTML='A newer version of the board is out. Reload before copying anything for Claude.<button onclick="location.reload()">Reload</button>';document.body.appendChild(b)}b.style.display="block"}}catch(e){}}
+checkVer();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadData(true).catch(()=>{})});
 function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60),mm=m%60;if(h<24)return h+" hr"+(mm?" "+mm+" min":"")+" ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
+function vstamp(i,long){const v=i.verified;if(!v||!v.at)return `<span class="vst none">Not checked yet</span>`;const full=v.ok>=v.of;const t=ago(v.at);return `<span class="vst ${full?"ok":"part"}" title="${esc((v.missed||[]).length?"Couldn't check: "+v.missed.join(", "):"Every system checked")}">${ic(full?"i-check":"i-st-over")}Checked ${t}, ${v.ok}/${v.of} systems${long&&(v.missed||[]).length?" (missed "+esc(v.missed.join(", "))+")":""}</span>`}
 function row(i){
   const red=i.st==="over";
   return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
@@ -539,19 +546,19 @@ function row(i){
    <span class="cell c-ten">${esc(i.tenant)||"&mdash;"}</span>
    <span class="cell c-wo">${esc(i.wo)||"&mdash;"}</span>
    <span class="cell c-amt">${i.cat==="del"&&i.amt?esc(i.amt):""}</span>
-   <span class="cell c-nx nx ${red?"red":i.st==="today"?"amber":""}">${esc(i.next)}<small>${esc(i.sub)}</small></span>
+   <span class="cell c-nx nx ${red?"red":i.st==="today"?"amber":""}">${esc(i.next)}<small>${esc(i.sub)}</small>${vstamp(i)}</span>
    <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
 function openDr(id){
   const i=items.find(x=>x.id===id);open=id;const cat=CATS.find(c=>c.k===i.cat);
-  const st={over:["Overdue","red"],today:["Action today","gold"],move:["To do","blue"],wait:["Waiting","green"],need:["Help the Clanker","purple"],done:["Completed","grey"]}[i.st];
+  const st={over:["Overdue","red"],today:["Action today","gold"],move:["To do","blue"],wait:["Waiting","green"],need:["Help the Clanker","purple"],close:["Close in AppFolio","teal"],done:["Completed","grey"]}[i.st];
   const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
   $("dr").innerHTML=`<div class="dr-head"><button class="x" onclick="closeDr()">${ic("i-x")}</button>
    <div class="dr-tags"><span class="tag gold">${cat.n}</span><span class="tag ${st[1]}">${st[0]}</span></div>
    <h2>${esc(i.prop)}</h2><div style="font-size:13px;color:#4E5869">${esc(i.task)}</div>
    <dl class="facts">${facts.map(f=>`<dt>${ic(factIcon(f[0],f[1]))}${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>
-   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
+   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:12px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
    <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
    <div class="addn"><input id="noteIn" placeholder="Add a note (calls, updates)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
    <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
@@ -604,7 +611,8 @@ function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.pu
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
-function copyText(t,label){t=withRules(t);navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
+const BOARD_VERSION="2026.12.16-2";
+function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
 - Outlook: my inbox, Sent Items, and the info@ and billing@ shared mailboxes
