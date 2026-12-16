@@ -418,6 +418,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <symbol id="i-st-need" viewBox="0 0 24 24"><circle cx="11" cy="3" r="1.7" fill="currentColor" stroke="none"/><path d="M11 4.7V7.5"/><path d="M14.5 17H8a3 3 0 0 1-3-3V10.5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3V13"/><path d="M9 10.5v1.6M13 10.5v1.6"/><path d="M2.6 10v3.5M19.4 10v1.5"/><circle cx="18" cy="17.5" r="4.6" fill="currentColor" stroke="#fff" stroke-width="1.4"/><path d="M18 15.2v2.6" stroke="#fff" stroke-width="1.9"/><circle cx="18" cy="20" r=".95" fill="#fff" stroke="none"/></symbol>
  <symbol id="i-st-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" stroke-width="2.6"/><path d="m8.3 12.3 2.6 2.6 5-5.2" stroke-width="2.6"/></symbol>
  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="10" cy="6" rx="6" ry="2.5"/><path d="M4 6v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6M4 10v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="15" cy="14" rx="5" ry="2.2"/><path d="M10 14v4c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-4"/></symbol>
+ <symbol id="i-tech" viewBox="0 0 24 24"><circle cx="12" cy="9.3" r="3.5"/><path d="M8.3 7.7a3.8 3.8 0 0 1 7.4 0z"/><path d="M7 7.9h10"/><path d="M4.5 21c.4-3.6 3.6-6 7.5-6s7.1 2.4 7.5 6"/><path d="M9 15.5V21M15 15.5V21M9 18.5h6"/></symbol>
+ <symbol id="i-tools" viewBox="0 0 24 24"><path d="M3.5 6.5 6.5 3.5 10.5 7.5 7.5 10.5z"/><path d="M9.5 9.5 19.5 19.5"/><path d="M4.5 19.5 13.9 10.1"/><path d="M13.9 10.1a3.6 3.6 0 0 0 4.9-4.6l-2.2 2.2-2-.4-.4-2 2.2-2.2a3.6 3.6 0 0 0-4.6 4.9z"/></symbol>
  <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 15 22 10.6M20.9 11.7l-1.3-1.3a2 2 0 0 1-.5-1.9l.3-1.3-2.4-2.4a6.8 6.8 0 0 0-4.8-2H10l.9.8a6.7 6.7 0 0 1 2.3 5v.9l1.8 1.8h1.2l2.2 2.3"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
@@ -532,7 +534,7 @@ function row(i){
   const red=i.st==="over";
   return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
-   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${i.vendor?`<span class="vtag">${ic(isInHouse(i.vendor)?"i-hammer":"i-wrench")}</span>`:""}${esc(i.task)}</small></span></span>
+   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${i.vendor?`<span class="vtag">${ic(isInHouse(i.vendor)?"i-tech":"i-tools")}</span>`:""}${esc(i.task)}</small></span></span>
    <span class="cell c-own">${esc(i.owner)}</span>
    <span class="cell c-ten">${esc(i.tenant)||"&mdash;"}</span>
    <span class="cell c-wo">${esc(i.wo)||"&mdash;"}</span>
@@ -566,7 +568,7 @@ function clearSel(){sel.clear();render()}
 const stamp=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();save()}
 const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
-function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-hammer":"i-wrench"):"i-doc")}
+function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
  copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
 function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);i.tl.push([stamp(),v+" ("+(me.split(" ")[0]||"note")+")","Note"]);save();openDr(id)}
@@ -600,7 +602,7 @@ async function start(){
 }
 function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();save()}
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
-const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
+const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function copyText(t,label){t=withRules(t);navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
