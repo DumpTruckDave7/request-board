@@ -613,7 +613,7 @@ function clearSel(){sel.clear();render()}
 const stamp=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();save()}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
- copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Read everything about it: AppFolio work order notes and history, the tenant and owner ledgers, AppFolio texts, ClerkChat (every inbox), Outlook (including Sent and the shared mailboxes), Teams, and the owner's SharePoint folder. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. Add anything new you find to this item's timeline on my PM Task Board.`,"Copied. Paste into Claude for a briefing:")}
+ copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
 function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);i.tl.push([stamp(),v+" ("+(me.split(" ")[0]||"note")+")","Note"]);save();openDr(id)}
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
@@ -648,9 +648,19 @@ function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function copyText(t,label){t=withRules(t);navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
-function copyOne(id){copyText(items.find(x=>x.id===id).claude,"Copied. Paste into Claude:")}
-function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
-function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
+const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
+- AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
+- Outlook: my inbox, Sent Items, and the info@, billing@ and Accounting shared mailboxes
+- Teams: every chat and channel message about it
+- ClerkChat: every inbox, including the muted ones (Matt Nelson, Brian, Matt Asher, Biquiana)
+- SharePoint: the owner's client folder (Leases, Inspections, Onboarding, Other), Receipts to be Reconciled, and the Accounting Request Board
+- Mitti: inspections for the property
+- Column: the owner's trust balance, if money is involved
+- Outlook calendars: mine and the rest of the staff's, for anything scheduled
+If a system won't open or asks for a login, stop at the sign-in so I can log in. If it still can't be reached, use the stored information instead (this item's PM Task Board timeline, the SharePoint copies, and AppFolio through Realm-X), and tell me which system you couldn't check. Confirm nobody else already handled it before you do anything. When it's done, add what you found to the timeline on my PM Task Board.`;
+function copyOne(id){copyText(items.find(x=>x.id===id).claude+CHECK_ALL(1),"Copied. Paste into Claude:")}
+function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
+function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my PM Task Board in SharePoint (Claude Tools/PM Task Board), including the sync status for each system.","Copied. Paste into Claude:")}
 let tt;function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",4500)}
 $("q").oninput=e=>{view.q=e.target.value;render()};
