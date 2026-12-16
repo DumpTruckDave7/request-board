@@ -113,7 +113,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* table */
 .tbl{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);overflow:hidden}
 .row{display:grid;grid-template-columns:34px minmax(170px,2.1fr) minmax(120px,1.3fr) minmax(80px,.8fr) 70px 100px minmax(160px,1.7fr) 86px;align-items:center;gap:10px;padding:0 14px}
-.thead{font-size:12px;font-weight:700;color:#0C1C34;background:#F6F8FB;border-bottom:1px solid #E6EBF2;height:42px}
+.thead{font-size:13.5px;font-weight:700;color:#0C1C34;background:#F6F8FB;border-bottom:1px solid #E6EBF2;height:42px}
 .grp{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#E6ECF4;border-top:1px solid #DCE3ED;cursor:pointer;font-size:15px;font-weight:700}
 .grp.hot{background:#FBE3E3}
 .grp .chev{transition:transform .15s}
@@ -229,6 +229,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .src span{color:#4E5869;font-size:11.5px;white-space:nowrap}
 .signin{grid-column:1/2;grid-row:3;background:#fff;border-radius:14px;padding:40px;text-align:center;box-shadow:0 8px 22px rgba(12,28,52,.07)}
 .signin h2{margin:0 0 8px}.signin p{color:#4E5869;margin:0 0 18px}
+.dr-links{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.dr-links a{color:#1F5FBF;font-weight:700;font-size:13px}
+.btn.brief{padding:8px 14px;font-size:13px;background:#EAF2FD;border-color:#C9DCF6;color:#1F5FBF}
+.btn.brief svg.i{width:15px;height:15px}
 .sumbox{margin-top:16px;background:#EDF6F0;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5}
 .sumbox h4{color:#1E6B3A!important;margin-bottom:6px!important}
 .beta{grid-column:1/2;grid-row:1;font-size:12px;color:#8A6A22;background:#FFF3D6;border-radius:10px;padding:8px 12px}
@@ -525,7 +529,7 @@ function openDr(id){
    <div class="dr-tags"><span class="tag gold">${cat.n}</span><span class="tag ${st[1]}">${st[0]}</span></div>
    <h2>${esc(i.prop)}</h2><div style="font-size:13px;color:#4E5869">${esc(i.task)}</div>
    <dl class="facts">${facts.map(f=>`<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>
-   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}</div>${i.link?`<div style="margin-top:10px"><a href="${esc(i.link)}" target="_blank" rel="noopener" style="color:#1F5FBF;font-weight:700;font-size:13px">Open in AppFolio &rarr;</a></div>`:""}</div>
+   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
    <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
    <div class="addn"><input id="noteIn" placeholder="Add a note (calls, updates)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
    <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
@@ -541,6 +545,8 @@ $("cball").onchange=e=>{filtered().forEach(i=>e.target.checked?sel.add(i.id):sel
 function clearSel(){sel.clear();render()}
 const stamp=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
 function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();save()}
+function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
+ copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Read everything about it: AppFolio work order notes and history, the tenant and owner ledgers, AppFolio texts, ClerkChat (every inbox), Outlook (including Sent and the shared mailboxes), Teams, and the owner's SharePoint folder. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. Add anything new you find to this item's timeline on my PM Task Board.`,"Copied. Paste into Claude for a briefing:")}
 function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);i.tl.push([stamp(),v+" ("+(me.split(" ")[0]||"note")+")","Note"]);save();openDr(id)}
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
@@ -572,7 +578,7 @@ async function start(){
 }
 function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();save()}
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
-const RULES="\n\nRules for this request: Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
+const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function copyText(t,label){t=withRules(t);navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 function copyOne(id){copyText(items.find(x=>x.id===id).claude,"Copied. Paste into Claude:")}
