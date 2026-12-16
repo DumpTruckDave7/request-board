@@ -205,7 +205,20 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .src em{font-style:normal;font-size:10.5px;font-weight:700;color:#A9822F;margin-left:4px}
 .modal-bg{position:fixed;inset:0;background:rgba(12,28,52,.35);display:none;align-items:center;justify-content:center;z-index:70}
 .modal-bg.open{display:flex}
-.modal{background:#fff;border-radius:16px;width:440px;max-width:92vw;padding:22px;box-shadow:0 20px 50px rgba(12,28,52,.3)}
+.modal{background:#fff;border-radius:18px;width:480px;max-width:92vw;padding:22px 24px;box-shadow:0 20px 50px rgba(12,28,52,.3)}
+.sp-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.sp-head h3{margin:0;font-size:20px}
+.sp-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(12,28,52,.06)}
+.sp-sub{font-size:13px;color:#4E5869;margin-top:2px}.sp-x{margin-left:auto;border:none;background:none;font-size:26px;line-height:1;color:#8A94A6;cursor:pointer}
+.sp-box{background:#F5F8FC;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin-bottom:12px}.sp-k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A94A6;margin-bottom:4px}
+.sp-p{font-size:13.5px;line-height:1.55;color:#33405A;margin:0 0 16px}
+.sp-row{display:flex;gap:10px;flex-wrap:wrap}.sp-big{flex:1;justify-content:center;padding:13px 18px;font-size:15px}
+.sp-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.sp-step{display:flex;align-items:center;gap:10px;font-size:14px;color:#8A94A6}
+.sp-step span{width:24px;height:24px;border-radius:50%;background:#EEF2F8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.sp-step.done{color:#1E6B3A}.sp-step.done span{background:#22A35A;color:#fff}.sp-step.on{color:#0C1C34;font-weight:700}.sp-step.on span{background:#C9A24A;color:#fff}
+.sp-prompt{background:#0C2545;color:#E6CF98;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,monospace;margin-bottom:12px}
+.sp-wait{display:flex;align-items:center;gap:10px;font-size:13px;color:#4E5869;margin-bottom:14px}
+.sp-spin{width:16px;height:16px;border-radius:50%;border:2px solid #E1E7EF;border-top-color:#C9A24A;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.sp-done{background:#EDF6F0;color:#1E6B3A;border-radius:12px;padding:16px;font-weight:700;font-size:15px;margin-bottom:14px}
 .modal h3{margin:0 0 6px;font-size:19px}
 .modal p{margin:0 0 10px;font-size:13.5px;color:#33405A;line-height:1.5}
 .modal ol{margin:6px 0 14px 18px;padding:0;font-size:13.5px;line-height:1.6}
@@ -353,7 +366,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <div class="drawer-bg" id="dbg" onclick="closeDr()"></div>
 <aside class="drawer" id="dr" aria-label="Task details"></aside>
 <div class="toast" id="toast"></div>
-<div class="modal-bg" id="mbg" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal" id="mdl"></div></div>
+<div class="modal-bg" id="mbg" onclick="if(event.target===this)closeSrc()"><div class="modal" id="mdl"></div></div>
 
 <!-- icons -->
 <svg width="0" height="0" style="position:absolute">
@@ -463,13 +476,30 @@ function render(){
   updBatch();
 }
 const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"https://dumptruckdave7.github.io/request-board/","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com"};
-function srcInfo(k){const x=(data.sources||[])[k];if(!x)return;const url=SRC_URL[x.name]||"";const ok=x.ok===true,man=x.ok==="manual";
- const prompt=man?`Run paragon-inspection-tracker to pull new ${x.name} inspections, then update my PM Task Board's sync status for ${x.name}.`:`Reconnect ${x.name} for my PM Task Board: open ${url||x.name} in the built-in browser, stop at the sign-in so I can log in, then re-read ${x.name} since its last sync and update my board and its sync status.`;
+let srcPoll=null;
+function closeSrc(){$("mbg").classList.remove("open");clearInterval(srcPoll);srcPoll=null}
+function srcInfo(k,stage){const x=(data.sources||[])[k];if(!x)return;clearInterval(srcPoll);srcPoll=null;
+ const ok=x.ok===true,man=x.ok==="manual",part=x.ok==="partial";
+ const col=ok?"#22A35A":part?"#E0A030":man?"#7E8DA3":"#C5CDD8",lbl=ok?"Connected":man?"Manual":part?"Partly read":"Not connected";
+ const prompt=man?`Run paragon-inspection-tracker to pull new ${x.name} inspections, then update my PM Task Board's sync status for ${x.name}.`:`Reconnect ${x.name} for my PM Task Board: open it in the built-in browser, stop at the sign-in so I can log in, then re-read ${x.name} since its last sync and update my board and its sync status.`;
  window._srcPrompt=prompt;
- $("mdl").innerHTML=`<h3>${esc(x.name)}</h3><p><b>${ok?"Connected":man?"Manual for now":x.ok==="partial"?"Partly read":"Not connected"}</b>${x.last?" &middot; last read "+esc(ago(x.last)):""}</p>${x.note?`<p>${esc(x.note)}</p>`:""}
- ${ok?"<p>Nothing to do. Claude reads this at every sync.</p>":man?"<p>Claude reads this when you run the inspection step. Copy the prompt below and paste it into Claude when you want it pulled.</p>":`<ol><li>Click <b>Open ${esc(x.name)}</b> and sign in if it asks.</li><li>Click <b>Copy reconnect prompt</b> and paste it into Claude (desktop app).</li><li>Claude stops at any sign-in for you, then catches up from the last sync.</li></ol>`}
- <div class="row2">${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(x.name)}</a>`:""}${ok?"":`<button class="btn gold" onclick="copyText(window._srcPrompt,'Copied. Paste into Claude:')">Copy ${man?"prompt":"reconnect prompt"}</button>`}<button class="btn" onclick="$('mbg').classList.remove('open')">Close</button></div>`;
- $("mbg").classList.add("open")}
+ const head=`<div class="sp-head"><span class="sp-dot" style="background:${col}"></span><div><h3>${esc(x.name)}</h3><div class="sp-sub"><b style="color:${col==="#C5CDD8"?"#4E5869":col}">${lbl}</b>${x.last?" &middot; last read "+esc(ago(x.last)):""}</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>`;
+ const info=`<div class="sp-box"><div class="sp-k">What Claude read</div><div>${esc(x.note||"Nothing yet.")}</div></div>`;
+ let body;
+ if(stage==="wait"){body=`<div class="sp-steps"><div class="sp-step done"><span>1</span>Request copied</div><div class="sp-step on"><span>2</span>Paste it into Claude (Ctrl+V, then Enter)</div><div class="sp-step"><span>3</span>Sign in if Claude stops at a login</div></div>
+  <div class="sp-prompt">${esc(prompt)}</div>
+  <div class="sp-wait"><span class="sp-spin"></span>Watching for Claude to finish. This updates on its own.</div>
+  <div class="sp-row"><button class="btn" onclick="copyText(window._srcPrompt,'Copied again. Paste into Claude:')">Copy again</button><button class="btn" onclick="closeSrc()">Close</button></div>`}
+ else if(stage==="ok"){body=`<div class="sp-done">&#10003; ${esc(x.name)} is reconnected. Your board is up to date.</div><div class="sp-row"><button class="btn gold" onclick="closeSrc()">Done</button></div>`}
+ else if(ok){body=info+`<p class="sp-p">Nothing to do. Claude reads ${esc(x.name)} every time your board syncs.</p><div class="sp-row"><button class="btn" onclick="closeSrc()">Close</button></div>`}
+ else{body=info+`<p class="sp-p">${man?"This one is pulled by hand for now. One click copies the request, then paste it into Claude.":"Claude needs to get back into "+esc(x.name)+". One click copies the request; paste it into Claude and it handles the rest, stopping only if you need to sign in."}</p>
+  <div class="sp-row"><button class="btn gold sp-big" onclick="startReconnect(${k})">${man?"Pull "+esc(x.name)+" with Claude":"Reconnect with Claude"}</button><button class="btn" onclick="closeSrc()">Not now</button></div>`}
+ $("mdl").innerHTML=head+body;$("mbg").classList.add("open")}
+function startReconnect(k){const x=data.sources[k];const since=x.last||"";copyText(window._srcPrompt,"Copied. Paste into Claude:");srcInfo(k,"wait");
+ srcPoll=setInterval(async()=>{try{await reloadData(true);const y=(data.sources||[]).find(s=>s.name===x.name);if(y&&y.last&&y.last!==since&&(y.ok===true||y.ok==="manual")){clearInterval(srcPoll);srcPoll=null;srcInfo(data.sources.indexOf(y),"ok")}}catch(e){}},10000)}
+async function reloadData(quiet){if(!boardFile)return;const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();if(d.updated===data.updated&&quiet)return;data=d;items=data.items||[];DEADLINES=data.deadlines||[];norm();render()}
+setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{})},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadData(true).catch(()=>{})});
 function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" hr ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
 function row(i){
   const red=i.st==="over"||i.st==="need";
