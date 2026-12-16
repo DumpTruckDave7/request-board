@@ -572,7 +572,9 @@ async function start(){
 }
 function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();save()}
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
-function copyText(t,label){navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
+const RULES="\n\nRules for this request: Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
+const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
+function copyText(t,label){t=withRules(t);navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 function copyOne(id){copyText(items.find(x=>x.id===id).claude,"Copied. Paste into Claude:")}
 function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
