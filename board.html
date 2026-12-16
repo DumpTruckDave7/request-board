@@ -650,14 +650,14 @@ const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function copyText(t,label){t=withRules(t);navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
-- Outlook: my inbox, Sent Items, and the info@, billing@ and Accounting shared mailboxes
+- Outlook: my inbox, Sent Items, and the info@ and billing@ shared mailboxes
 - Teams: every chat and channel message about it
-- ClerkChat: every inbox, including the muted ones (Matt Nelson, Brian, Matt Asher, Biquiana)
+${ADMINS.includes(me)?"- ClerkChat: every inbox, including the muted ones (Matt Nelson, Brian, Matt Asher, Biquiana), since my sync also updates the other PM boards":"- ClerkChat: my inbox"}
 - SharePoint: the owner's client folder (Leases, Inspections, Onboarding, Other), Receipts to be Reconciled, and the Accounting Request Board
 - Mitti: inspections for the property
-- Column: the owner's trust balance, if money is involved
+- Column: only if a specific question needs a Column login (for example, whether an owner's trust balance covers a bill)
 - Outlook calendars: mine and the rest of the staff's, for anything scheduled
-If a system won't open or asks for a login, stop at the sign-in so I can log in. If it still can't be reached, use the stored information instead (this item's PM Task Board timeline, the SharePoint copies, and AppFolio through Realm-X), and tell me which system you couldn't check. Confirm nobody else already handled it before you do anything. When it's done, add what you found to the timeline on my PM Task Board.`;
+If a system won't open or asks for a login, stop at the sign-in so I can log in. If it still can't be reached, use the stored information instead (this item's PM Task Board timeline, the SharePoint copies, and AppFolio through Realm-X), and tell me which system you couldn't check. Confirm nobody else already handled it before you do anything. When it's done, add what you found to the timeline on my PM Task Board, and if anything touches accounting, make sure the Accounting Request Board is updated too (add or update the card, with the PM who manages the property as Requested by).`;
 function copyOne(id){copyText(items.find(x=>x.id===id).claude+CHECK_ALL(1),"Copied. Paste into Claude:")}
 function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
