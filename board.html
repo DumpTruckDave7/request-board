@@ -8,224 +8,524 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Paragon Hub">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#E9EFF7}
+*{box-sizing:border-box}
+html,body{margin:0;background:#EEF2F8;font-family:Montserrat,system-ui,sans-serif;color:#0C1C34}
 a{color:inherit;text-decoration:none}
-@media (max-width: 900px){header span[style*="font-size: 28px"]{font-size:19px !important}header > div{padding:0 14px !important}header > img{opacity:.45}nav > div{padding:0 8px !important}html,body{overflow-x:hidden}}
-</style>
-<style>
-.wrap *{box-sizing:border-box}
-body{margin:0;background:#E9EFF7;font-family:Montserrat,system-ui,sans-serif;color:#0C1C34}
-.wrap{max-width:1180px;margin:0 auto;padding:30px 40px 60px;display:flex;flex-direction:column;gap:18px}
-.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.eyebrow:before{content:"";width:3px;height:16px;background:#C9A24A;border-radius:2px}
-.toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-h1{margin:4px 0 0;font-size:40px;font-weight:800;letter-spacing:-.01em}
-.sub{margin:6px 0 0;color:#4E5869;font-size:15px}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(238,243,250,.92));border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 1px 2px rgba(12,28,52,.06),0 10px 26px rgba(12,28,52,.10)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer}
-.btn.gold{background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;border:none}
-.btn.navy{background:#0C1C34;color:#fff;border-color:#0C1C34}
-select.btn{padding-right:30px}
-/* briefing */
-.brief{padding:20px 22px;display:grid;grid-template-columns:1.3fr 1fr;gap:20px;border-top:3px solid #C9A24A}
-.brief h2{margin:0;font-size:18px;font-weight:800}
-.brief p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#33405A}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stat{background:#F5F8FC;border-radius:12px;padding:12px;text-align:center}
-.stat b{display:block;font-size:24px;font-weight:800}
-.stat span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4E5869}
-.stat.red b{color:#B3261E}.stat.gold b{color:#8A6A22}
-.asof{font-size:12px;color:#4E5869;margin-top:10px}
-/* filters */
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{font:600 13px Montserrat,system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #D6DEE9;background:rgba(255,255,255,.85);color:#0C1C34;cursor:pointer}
-.tab span{color:#8A94A6;margin-left:4px}
-.tab.on{background:#0C1C34;color:#fff;border-color:#0C1C34}.tab.on span{color:#C9A24A}
+button{font-family:inherit}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app{display:flex;min-height:100vh}
+
+/* ---------- sidebar ---------- */
+.side{position:sticky;top:0;align-self:flex-start;width:262px;height:100vh;flex:none;background:linear-gradient(180deg,#0E2340 0%,#0B1E38 100%);color:#E6ECF5;display:flex;flex-direction:column;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:22px 18px 18px 22px;position:relative}
+.brand img{width:62px;height:auto}
+.brand .wm{line-height:1}
+.brand .wm b{display:block;font-size:24px;font-weight:800;letter-spacing:.02em;color:#fff}
+.brand .wm span{display:block;font-size:8.5px;font-weight:700;letter-spacing:.14em;color:#D9C08A;margin-top:3px}
+.collapse{position:absolute;right:-1px;top:24px;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#D4B06A,#A9822F);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);transform:translateX(50%)}
+.side-scroll{flex:1;overflow-y:auto;padding:4px 14px 120px;position:relative;z-index:1}
+.side-scroll::-webkit-scrollbar{width:6px}.side-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+.s-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;color:#fff;padding:10px 8px 14px}
+.s-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;font-size:14px;font-weight:600;color:#DCE4EF;cursor:pointer;width:100%;background:none;border:none;text-align:left}
+.s-item:hover{background:rgba(255,255,255,.06)}
+.s-item.on{background:linear-gradient(180deg,#D4B06A,#B08A36);color:#fff;box-shadow:0 4px 12px rgba(169,130,47,.35)}
+.s-sep{height:1px;background:rgba(255,255,255,.14);margin:12px 8px}
+.s-head{display:flex;align-items:center;gap:10px;padding:10px 8px 6px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;background:none;border:none;width:100%}
+.s-head .chev{margin-left:auto;transition:transform .15s}
+.s-head.closed .chev{transform:rotate(-90deg)}
+.s-group.closed{display:none}
+.s-sub{padding:7px 10px 7px 16px;font-size:13px;font-weight:500;gap:10px;white-space:nowrap}
+.s-sub>span:not(.badge){overflow:hidden;text-overflow:ellipsis}
+.s-sub.on{background:rgba(255,255,255,.10);box-shadow:none;color:#fff}
+.badge{margin-left:auto;min-width:26px;height:20px;padding:0 7px;border-radius:6px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff}
+.badge.red{background:#E03A2F}.badge.blue{background:#2F7CE0}.badge.grey{background:#5A6B84}.badge.gold{background:#C9A24A}
+.mtn{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0}
+
+/* ---------- top nav ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:68px;background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border-bottom:1px solid #E1E7EF;display:flex;align-items:center;gap:6px;padding:0 26px 0 30px;position:sticky;top:0;z-index:20}
+.top nav{display:flex;align-items:center;gap:4px;overflow-x:auto;flex:1;min-width:0}
+.top nav a{flex:none;padding:22px 12px 20px;font-size:14px;font-weight:500;color:#33405A;border-bottom:3px solid transparent;white-space:nowrap}
+.top nav a.on{color:#0C1C34;font-weight:700;border-bottom-color:#C9A24A}
+.top nav a.home{padding-left:6px;padding-right:10px}
+.top-r{display:flex;align-items:center;gap:16px;flex:none}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:none;background:none;color:#0C1C34;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.icon-btn svg.i{width:22px;height:22px}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#E0A030;border:2px solid #fff}
+.icon-btn img{width:26px;height:26px}
+.avatar{display:flex;align-items:center;gap:6px;cursor:pointer}
+.avatar span{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+
+/* ---------- content ---------- */
+.content{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:22px;padding:22px 26px 40px 30px}
+.titlebar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;grid-column:1/2;grid-row:2}
+.tb-name{display:flex;align-items:center;gap:6px;cursor:pointer;position:relative}
+.tb-name h1{margin:0;font-size:27px;font-weight:800;letter-spacing:-.01em}
+.tb-name svg.i{width:22px;height:22px}
+.tb-meta{font-size:13.5px;color:#4E5869;margin-top:6px}
+.tb-meta i{font-style:normal;margin:0 8px;color:#B5BFCD}
+.pm-menu{position:absolute;top:40px;left:0;background:#fff;border:1px solid #E1E7EF;border-radius:12px;box-shadow:0 12px 30px rgba(12,28,52,.15);padding:6px;min-width:230px;display:none;z-index:30}
+.pm-menu.open{display:block}
+.pm-menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:none;background:none;border-radius:8px;font:600 14px Montserrat,system-ui,sans-serif;color:#0C1C34;cursor:pointer}
+.pm-menu button:hover{background:#F2F5FA}
+.pm-menu small{display:block;padding:6px 12px 4px;font-size:11px;color:#8A94A6;font-weight:600}
+.tb-btns{display:flex;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(12,28,52,.06)}
+.btn.gold{background:linear-gradient(180deg,#D8B56E,#B08A36);color:#fff;border:none;box-shadow:0 4px 12px rgba(169,130,47,.3)}
+
+.left{grid-column:1/2;grid-row:3;display:flex;flex-direction:column;gap:16px;min-width:0}
+.right{grid-column:2/3;grid-row:1/4;display:flex;flex-direction:column;gap:18px}
+
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:12px;border-left:5px solid;box-shadow:0 1px 2px rgba(12,28,52,.05),0 6px 16px rgba(12,28,52,.06);cursor:pointer;text-align:left;border-top:none;border-right:none;border-bottom:none;font-family:inherit}
+.stat svg.i{width:34px;height:34px;stroke-width:2.2}
+.stat b{font-size:28px;font-weight:800;line-height:1}
+.stat .lbl{display:flex;flex-direction:column;gap:3px}
+.stat .lbl strong{font-size:16px;font-weight:700}
+.stat .lbl span{font-size:12px;color:#4E5869;line-height:1.35}
+.stat.red{background:#FDECEA;border-color:#E03A2F}.stat.red svg.i,.stat.red b,.stat.red strong{color:#D0271D}
+.stat.blue{background:#EAF2FD;border-color:#2F7CE0}.stat.blue svg.i{color:#1F5FBF}
+.stat.grey{background:#F1F4F8;border-color:#7E8DA3}.stat.grey svg.i{color:#33405A}
+.stat.gold{background:#FBF3E2;border-color:#C9A24A}.stat.gold svg.i{color:#8A6A22}
+.stat.sel{outline:2px solid currentColor;outline-offset:-2px}
+
+/* chips */
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font:600 12px Montserrat,system-ui,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;cursor:pointer;color:#33405A}
-.chip.on{background:#F6EBD3;border-color:#E2C98F;color:#6E5418}
-.lane{display:flex;flex-direction:column;gap:10px}
-.lane h3{margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4E5869}
-/* task card */
-.task{padding:16px 18px;display:flex;flex-direction:column;gap:10px;border-left:4px solid #C9A24A}
-.task.over{border-left-color:#B3261E}.task.wait{border-left-color:#8A94A6}.task.fail{border-left-color:#B3261E;background:#FFF7F6}
-.t-top{display:flex;gap:14px;align-items:flex-start}
-.t-main{flex:1;min-width:0;cursor:pointer}
-.t-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px}
-.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:#E7ECF3;color:#4E5869}
-.tag.cat{background:#F6EBD3;color:#8A6A22}
-.tag.red{background:#FBE5E2;color:#9B2C1F}.tag.grey{background:#E7ECF3;color:#4E5869}.tag.green{background:#E3F3E8;color:#1E6B3A}
-.age{font-size:12px;color:#4E5869}
-.t-title{margin:0;font-size:17px;font-weight:700;line-height:1.3}
-.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#33405A;margin-top:6px}
-.facts span b{font-weight:700;color:#0C1C34}
-.next{font-size:14px;background:#F5F8FC;border-radius:10px;padding:8px 12px}
-.next b{color:#8A6A22}
-.task.wait .next b{color:#4E5869}
-.t-act{display:flex;gap:6px;flex:none}
-.ib{height:32px;padding:0 12px;border-radius:9px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;font:600 12px Montserrat,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
-.ib.done{background:#E3F3E8;border-color:#BFE3CB;color:#1E6B3A}
-.ib.claude{background:#0C1C34;color:#fff;border-color:#0C1C34}
-.tl{display:none;border-top:1px solid #E1E7EF;padding-top:12px}
-.task.open .tl{display:block}
-.tl ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #E1E7EF;display:flex;flex-direction:column;gap:12px}
-.tl li{position:relative;font-size:14px;line-height:1.45}
-.tl li:before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:#C9A24A}
-.tl li.future:before{background:#fff;border:2px solid #8A94A6}
-.tl .when{font-size:12px;color:#4E5869;font-weight:600}
-.tl .src{font-size:11px;font-weight:700;color:#1F4E8C;margin-left:6px}
-.tl .addnote{display:flex;gap:8px;margin-top:14px}
-.tl .addnote input{flex:1;font:500 14px Montserrat,system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #D6DEE9}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C1C34;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:640px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
-.toast code{display:block;margin-top:6px;font:12px/1.4 ui-monospace,monospace;color:#E2C98F;white-space:pre-wrap}
-.note-mock{font-size:12px;color:#8A6A22;background:#FFF3D6;border-radius:10px;padding:8px 12px}
-@media(max-width:900px){.wrap{padding:22px 16px}.brief{grid-template-columns:1fr}.t-top{flex-wrap:wrap}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:30px}}
+.chip{font:600 11px Montserrat,system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;white-space:nowrap}
+.chip.on{background:#0C2545;color:#fff;border-color:#0C2545;font-size:12px;padding:7px 14px}
+
+/* toolbar */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sel-wrap{position:relative}
+.sel-wrap select{appearance:none;font:700 13px Montserrat,system-ui,sans-serif;padding:10px 38px 10px 14px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer}
+.sel-wrap svg.i{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;width:16px;height:16px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;height:40px}
+.search input{flex:1;border:none;outline:none;font:500 13px Montserrat,system-ui,sans-serif;color:#0C1C34;background:none}
+.more{width:40px;height:40px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.batch{display:none;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:#0C2545;color:#fff;font-size:13px;font-weight:600}
+.batch.show{display:flex}
+.batch .btn{padding:7px 14px;font-size:13px}
+
+/* table */
+.tbl{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);overflow:hidden}
+.row{display:grid;grid-template-columns:34px minmax(170px,2.1fr) minmax(120px,1.3fr) minmax(80px,.8fr) 70px 100px minmax(160px,1.7fr) 86px;align-items:center;gap:10px;padding:0 14px}
+.thead{font-size:12px;font-weight:700;color:#0C1C34;background:#F6F8FB;border-bottom:1px solid #E6EBF2;height:42px}
+.grp{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#E6ECF4;border-top:1px solid #DCE3ED;cursor:pointer;font-size:15px;font-weight:700}
+.grp.hot{background:#FBE3E3}
+.grp .chev{transition:transform .15s}
+.grp.closed .chev{transform:rotate(-90deg)}
+.grp .ob{background:#E03A2F;color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:5px}
+.grp .copyall{margin-left:auto;font:700 12px Montserrat,system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.grp .copyall svg.i{width:14px;height:14px}
+.item{min-height:56px;border-top:1px solid #EEF1F6;cursor:pointer;position:relative;font-size:12.5px}
+.item .c-own,.item .c-ten,.item .c-amt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item:hover{background:#FAFBFD}
+.item.active{background:#F4F7FC}
+.item .cell{min-width:0}
+.prop{display:flex;align-items:center;gap:10px}
+.sev{position:relative;padding-left:12px;display:flex;align-items:center}
+.sev:before{content:"";position:absolute;left:0;top:-14px;bottom:-14px;width:4px;border-radius:2px;background:var(--bar)}
+.sev svg{width:20px;height:20px}
+.prop b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prop small{display:block;font-size:11.5px;color:#4E5869;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx{font-size:12px;line-height:1.35}
+.nx.red{color:#D0271D;font-weight:600}
+.nx small{display:block;font-weight:500}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.act{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid}
+.act.claude{background:#FBF3E2;border-color:#E6CF98;color:#A9822F}
+.act.done{background:#E9F6EE;border-color:#BFE3CB;color:#1E8A4A}
+.act svg.i{width:17px;height:17px}
+.cb{width:17px;height:17px;accent-color:#0C2545;cursor:pointer;margin:0}
+.empty{padding:22px;text-align:center;color:#4E5869;font-size:14px}
+
+/* right column cards */
+.rcard{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);padding:18px 16px}
+.rcard h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:17px;font-weight:700}
+.rcard h3 svg.i{width:22px;height:22px}
+.dl{display:flex;flex-direction:column;gap:6px}
+.dl div{display:flex;align-items:center;gap:10px;font-size:11.5px;white-space:nowrap}
+.dl div span:last-child{overflow:hidden;text-overflow:ellipsis}
+.date{flex:none;width:56px;text-align:center;padding:4px 0;border-radius:6px;background:#EEF2F8;font-weight:700;font-size:12px}
+.fu{display:flex;flex-direction:column;gap:14px}
+.fu div{display:flex;gap:10px;align-items:flex-start}
+.fu .clk{color:#C9A24A;margin-top:2px}
+.fu .clk svg.i{width:16px;height:16px}
+.fu .t{flex:1;min-width:0;font-size:12px;line-height:1.35}
+.fu .t b{display:block;font-size:12.5px}
+.fu .t span{color:#4E5869;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.until{flex:none;font-size:11px;font-weight:700;background:#EEF2F8;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.sync-sub{font-size:13px;color:#4E5869;margin:-8px 0 14px 32px}
+.sync-ok{background:#EDF6F0;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sync-ok .h{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.sync-ok .h span{width:28px;height:28px;border-radius:50%;background:#22A35A;color:#fff;display:flex;align-items:center;justify-content:center}
+.sync-ok p{margin:0;font-size:12px;color:#33405A;line-height:1.5}
+.sync-now{margin-top:14px;width:100%;justify-content:center;padding:13px}
+
+/* drawer */
+.drawer-bg{position:fixed;inset:0;background:rgba(12,28,52,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100%;background:#fff;box-shadow:-10px 0 30px rgba(12,28,52,.18);transform:translateX(100%);transition:transform .22s ease;z-index:41;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dr-head{padding:20px 22px 16px;border-bottom:1px solid #E6EBF2}
+.dr-head .x{float:right;border:none;background:none;cursor:pointer;color:#4E5869}
+.dr-head h2{margin:6px 0 4px;font-size:20px;font-weight:800}
+.dr-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:#EEF2F8;color:#33405A}
+.tag.red{background:#FBE3E3;color:#B3261E}.tag.gold{background:#FBF3E2;color:#8A6A22}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-top:14px}
+.facts dt{color:#4E5869}.facts dd{margin:0;font-weight:600}
+.dr-next{margin-top:14px;background:#F4F7FC;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
+.dr-next b{color:#8A6A22}
+.dr-body{flex:1;overflow-y:auto;padding:18px 22px}
+.dr-body h4{margin:0 0 12px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#4E5869}
+.tl{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid #E1E7EF;display:flex;flex-direction:column;gap:14px}
+.tl li{position:relative;font-size:13.5px;line-height:1.45}
+.tl li:before{content:"";position:absolute;left:-23px;top:4px;width:12px;height:12px;border-radius:50%;background:#C9A24A;border:2px solid #fff;box-shadow:0 0 0 1px #E1E7EF}
+.tl li.fut:before{background:#fff;box-shadow:0 0 0 2px #8A94A6}
+.tl .w{font-size:12px;font-weight:700;color:#4E5869}
+.tl .w em{font-style:normal;color:#1F5FBF;margin-left:8px}
+.addn{display:flex;gap:8px;margin-top:18px}
+.addn input{flex:1;font:500 13px Montserrat,system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid #D6DEE9}
+.dr-foot{padding:14px 22px;border-top:1px solid #E6EBF2;display:flex;gap:10px}
+.dr-foot .btn{flex:1;justify-content:center}
+.btn.navy{background:#0C2545;border-color:#0C2545;color:#fff}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C2545;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:680px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:60}
+.toast code{display:block;margin-top:6px;font:12px/1.45 ui-monospace,monospace;color:#E6CF98;white-space:pre-wrap}
+.beta{grid-column:1/2;grid-row:1;font-size:12px;color:#8A6A22;background:#FFF3D6;border-radius:10px;padding:8px 12px}
+
+@media (max-width:1280px){.content{grid-template-columns:1fr}.right{grid-column:1/2;grid-row:4;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media (max-width:1100px){.row{grid-template-columns:30px minmax(160px,2fr) minmax(110px,1.2fr) 70px 90px minmax(140px,1.6fr) 80px}.row .c-ten{display:none}}
+@media (max-width:900px){
+ .side{display:none}.top{padding:0 12px}.content{padding:16px 14px 30px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .thead{display:none}
+ .row{grid-template-columns:28px 1fr 78px;row-gap:4px;padding:10px 12px}
+ .row .c-own,.row .c-wo,.row .c-amt{display:none}
+ .row .c-nx{grid-column:2/3}
+ .acts{grid-row:1/3;grid-column:3/4}
+ .sev:before{top:-6px;bottom:-6px}
+ .top-r .icon-btn{display:none}
+ .grp .copyall{font-size:0;gap:0;padding:7px}
+ .grp .copyall svg.i{width:16px;height:16px}
+ .tb-name h1{font-size:22px}
+ .stat{padding:12px}.stat svg.i{width:26px;height:26px}.stat b{font-size:22px}
+}
 </style>
 </head>
 <body>
-<div style="font-family: Montserrat, system-ui, sans-serif; color: #0C1C34; background: #E9EFF7; min-height: 100vh">
-<header style="position: relative; overflow: hidden; background: #022341; color: #FFFFFF; min-height: 78px">
-<img src="img/skyline.jpg" alt="" aria-hidden="true" style="position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%); mask-image: linear-gradient(to right, transparent 0%, #000 32%)"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; z-index: 5"></a>
-<svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 300px; height: 78px"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"></path></svg>
-<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 78px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
-<a href="home.html" style="display: flex; align-items: center; gap: 18px; color: #FFFFFF">
-<span style="position: relative; display: block; width: 76px; height: 57px">
-<img src="img/house.png" alt="" style="position: absolute; left: 11px; top: 0; width: 54px; height: auto">
-<svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none" style="position: absolute; left: 0; top: 0"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"></path></svg>
-</span>
-<span aria-hidden="true" style="width: 2px; height: 42px; background: #C9A24A"></span>
-<span style="font-size: 28px; letter-spacing: 0.005em"><span style="font-weight: 800">Paragon</span> <span style="font-weight: 500; color: #E4ECF6">Team Hub</span></span>
-</a>
-</div>
-</header>
-<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E1E7EF"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto"><a href="home.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Home</a><a href="board.html" aria-current="page" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #0C1C34; border-bottom: 3px solid #C9A24A">My Board (beta)</a><a href="apps.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Apps</a><a href="quickinfo.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Quick Info</a><a href="./" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Accounting</a><a href="skills.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Claude Skills (beta)</a><a href="howto.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">How To (beta)</a><a href="inspections.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Inspections</a></div></nav>
-<div class="wrap">
-  <div class="note-mock">Beta: layout preview with sample data. Live boards for each PM are coming next.</div>
-  <div class="toprow">
-    <div>
-      <div class="eyebrow">My Board</div>
-      <h1 id="boardName">David's Board</h1>
-      <p class="sub">Everything on your plate, what you're waiting on, and what's done.</p>
+<div class="app">
+
+<!-- ===== Sidebar ===== -->
+<aside class="side">
+  <div class="brand">
+    <img src="img/house.png" alt="">
+    <div class="wm"><b>PARAGON</b><span>PROPERTY MANAGEMENT</span></div>
+  </div>
+  <div class="side-scroll">
+    <div class="s-title"><svg class="i"><use href="#i-clip"/></svg>PM Task Board</div>
+    <button class="s-item on" id="sb-mine"><svg class="i"><use href="#i-user"/></svg><span id="sb-mine-t">My Board</span></button>
+    <button class="s-item admin-only" id="sb-all"><svg class="i"><use href="#i-users"/></svg>All PM Boards</button>
+    <div class="s-sep"></div>
+    <button class="s-head" data-g="g-inbox"><svg class="i"><use href="#i-bolt"/></svg>Actions Inbox<svg class="i chev"><use href="#i-down"/></svg></button>
+    <div class="s-group" id="g-inbox"></div>
+    <div class="s-sep"></div>
+    <button class="s-head" data-g="g-cat"><svg class="i"><use href="#i-layers"/></svg>By Category<svg class="i chev"><use href="#i-down"/></svg></button>
+    <div class="s-group" id="g-cat"></div>
+    <div class="s-sep"></div>
+    <button class="s-item" id="sb-done"><svg class="i"><use href="#i-chart"/></svg>Reports &amp; History</button>
+    <button class="s-item"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+  </div>
+  <svg class="mtn" viewBox="0 0 262 120" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B5A86" stop-opacity=".55"/><stop offset="1" stop-color="#0B1E38" stop-opacity="1"/></linearGradient>
+    <linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22406A" stop-opacity=".8"/><stop offset="1" stop-color="#0A1B33"/></linearGradient></defs>
+    <path d="M0 80 L34 52 L58 70 L96 34 L130 64 L160 44 L198 72 L232 50 L262 66 L262 120 L0 120Z" fill="url(#mg1)"/>
+    <path d="M0 98 L40 76 L76 92 L118 68 L150 90 L190 72 L228 94 L262 82 L262 120 L0 120Z" fill="url(#mg2)"/>
+  </svg>
+</aside>
+
+<!-- ===== Main ===== -->
+<div class="main">
+  <header class="top">
+    <nav aria-label="Paragon Team Hub">
+      <a class="home" href="home.html" title="Home"><svg class="i" style="width:22px;height:22px"><use href="#i-home"/></svg></a>
+      <a href="home.html">Team Hub</a>
+      <a class="on" href="board.html" aria-current="page">My Board (beta)</a>
+      <a href="apps.html">Apps</a>
+      <a href="quickinfo.html">Quick Info</a>
+      <a href="./">Accounting</a>
+      <a href="skills.html">Claude Skills (beta)</a>
+      <a href="howto.html">How To (beta)</a>
+      <a href="inspections.html">Inspections</a>
+    </nav>
+    <div class="top-r">
+      <button class="icon-btn" title="Search" onclick="document.getElementById('q').focus()"><svg class="i"><use href="#i-search"/></svg></button>
+      <button class="icon-btn" title="Notifications"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></button>
+      <a class="icon-btn" href="https://teams.microsoft.com" target="_blank" rel="noopener" title="Teams"><img src="img/teams-icon.png" alt="Teams"></a>
+      <div class="avatar"><span id="me-init">DT</span><svg class="i" style="width:16px;height:16px"><use href="#i-down"/></svg></div>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <select class="btn" id="pm" title="Only David and Eric see this switcher">
-        <option>David</option><option>Brian</option><option>Matt Nelson</option><option>Biquiana</option>
-      </select>
-      <button class="btn">+ Add item</button>
-      <button class="btn gold" id="sync">Sync my board</button>
+  </header>
+
+  <div class="content">
+    <div class="beta">Beta: layout preview with sample data. Live boards for each PM are coming next.</div>
+    <div class="titlebar">
+      <div>
+        <div class="tb-name" id="pmname"><h1 id="boardTitle">PM Task Board - Matt Nelson</h1><svg class="i"><use href="#i-down"/></svg>
+          <div class="pm-menu" id="pmmenu"><small>Switch board (David and Eric only)</small></div>
+        </div>
+        <div class="tb-meta" id="boardMeta">106 Doors<i>|</i>NE &bull; CO &bull; NM</div>
+      </div>
+      <div class="tb-btns">
+        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
+        <button class="btn gold"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
+      </div>
+    </div>
+
+    <div class="left">
+      <div class="stats" id="stats"></div>
+      <div class="chips" id="chips"></div>
+      <div class="tools">
+        <div class="sel-wrap"><select id="sort"><option value="urgency">Sort: Urgency</option><option value="due">Sort: Due Date</option><option value="prop">Sort: Property</option></select><svg class="i"><use href="#i-down"/></svg></div>
+        <div class="sel-wrap"><select id="pfilter"><option value="">Filter: All Properties</option></select><svg class="i"><use href="#i-down"/></svg></div>
+        <label class="search"><svg class="i" style="color:#4E5869"><use href="#i-search"/></svg><input id="q" placeholder="Search tasks, address, owner, WO..."></label>
+        <button class="more" title="More"><svg class="i"><use href="#i-dots"/></svg></button>
+      </div>
+      <div class="batch" id="batch"><span id="batchN">0 selected</span><button class="btn gold" onclick="copySelected()">Copy selected for Claude</button><button class="btn" onclick="doneSelected()">Mark done</button><button class="btn" onclick="clearSel()">Clear</button></div>
+      <div class="tbl">
+        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span>Property / Task</span><span class="c-own">Owner (Client #)</span><span class="c-ten">Tenant</span><span class="c-wo">WO #</span><span class="c-amt">Amount / Balance</span><span class="c-nx">Next / Status</span><span></span></div>
+        <div id="rows"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="rcard">
+        <h3><svg class="i"><use href="#i-cal"/></svg><span id="dlTitle">Upcoming Deadlines</span></h3>
+        <div class="dl" id="dl"></div>
+      </div>
+      <div class="rcard">
+        <h3><svg class="i"><use href="#i-sync"/></svg><span id="fuTitle">Follow-ups Waiting On</span></h3>
+        <div class="fu" id="fu"></div>
+      </div>
+      <div class="rcard">
+        <h3><svg class="i"><use href="#i-layers"/></svg>Daily Sync</h3>
+        <div class="sync-sub">Last synced: Today at 8:12 AM</div>
+        <div class="sync-ok"><div class="h"><span><svg class="i" style="width:16px;height:16px;stroke-width:3"><use href="#i-check"/></svg></span>Sync complete</div>
+        <p><span id="syncN">41</span> items checked across AppFolio, ClerkChat, Mitti, Column and Outlook.</p></div>
+        <button class="btn gold sync-now" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board Now</button>
+      </div>
     </div>
   </div>
-
-  <div class="card brief">
-    <div>
-      <h2>Today</h2>
-      <p>Two items are past due: WO-245 still needs invoicing, and the late notice at 2210 Harlan St is 3 days overdue. Dale's invoice for 918 Pine Ridge is due back tomorrow. One renewal offer has to go out this week.</p>
-      <div class="asof">Last synced today at 8:12 AM CST by Claude</div>
-    </div>
-    <div class="stats">
-      <div class="stat red"><b>2</b><span>Overdue</span></div>
-      <div class="stat gold"><b>5</b><span>My move</span></div>
-      <div class="stat"><b>3</b><span>Waiting</span></div>
-      <div class="stat"><b>1</b><span>Needs me</span></div>
-    </div>
-  </div>
-
-  <div class="tabs" id="tabs"></div>
-  <div class="chips" id="chips"></div>
-  <div id="list" class="lane"></div>
 </div>
+</div>
+
+<!-- drawer -->
+<div class="drawer-bg" id="dbg" onclick="closeDr()"></div>
+<aside class="drawer" id="dr" aria-label="Task details"></aside>
 <div class="toast" id="toast"></div>
 
+<!-- icons -->
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M19 14.8c1.9.8 3 2.5 3 5.2"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".6"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M6 17v-5M11 17V8M16 17v-8M21 17V5"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h3"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-wand" viewBox="0 0 24 24"><path d="m4 20 10-10M14 4v3M14 13v3M18 8h3M9 8h1M16.5 5.5l2-2M16.5 10.5l2 2"/></symbol>
+ <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L14 17l-4 4-3-3 4-4 5.7-5.7a4 4 0 0 1-5-5z"/><path d="M14.7 6.3 18 3"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5"/></symbol>
+ <symbol id="i-renew" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></symbol>
+ <symbol id="i-insp" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+ <symbol id="i-useradd" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol>
+ <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16v0"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
 <script>
-const CATS=["Work Orders","Invoicing & Close-outs","Delinquency","Leasing & Prospects","Renewals & Move-ins/outs","Inspections","Owner Onboarding","Owner Communications","Open Accounting Issues"];
-let items=[
- {id:1,cat:"Invoicing & Close-outs",state:"move",over:true,age:"Due 2 days ago",title:"Invoice WO-245",
-  facts:{Property:"918 Pine Ridge Dr",Owner:"1048 - Sample Owner",Vendor:"Dale Richter",WO:"WO-245",Amount:"$385.00"},
-  next:"Vendor invoice is in billing@. Enter the bill, file it, close the WO.",
-  claude:"Run paragon-work-order-accounting to invoice and close out WO-245 at 918 Pine Ridge Dr (owner 1048 - Sample Owner, vendor Dale Richter, invoice $385.00 in billing@).",
-  tl:[["Dec 9","Tenant reported a leaking kitchen faucet","AppFolio text"],["Dec 9","WO-245 created, Dale assigned","AppFolio"],["Dec 11","Dale replaced the faucet cartridge, sent photos","ClerkChat"],["Dec 13","Dale emailed invoice $385.00","Outlook billing@"]]},
- {id:9,cat:"Invoicing & Close-outs",state:"move",age:"Due today",title:"Close out WO-249 (Matt in-house)",
-  facts:{Property:"3118 Birch Ct",Owner:"1019 - Sample Owner",Vendor:"Matt Asher (in-house)",WO:"WO-249",Receipts:"2 in Downloads"},
-  next:"Matt finished the smoke detector swap. File his receipts and close per the labeling rules.",
-  claude:"Run paragon-work-order-accounting to close out WO-249 at 3118 Birch Ct (owner 1019, Matt Asher in-house labor, 2 receipts).",
-  tl:[["Dec 14","WO-249 created, Matt assigned","AppFolio"],["Dec 16","Matt marked complete, uploaded receipts","AppFolio"]]},
- {id:2,cat:"Delinquency",state:"move",over:true,age:"3 days overdue",title:"Send late notice, 2210 Harlan St",
-  facts:{Property:"2210 Harlan St",Tenant:"Sample Tenant",Owner:"1052 - Sample Owner",Balance:"$1,450.00",Days:"13 days late"},
-  next:"No payment since the Dec 5 reminder. Draft the 3-day notice for your review.",
-  claude:"Draft a late rent notice for the tenant at 2210 Harlan St (balance $1,450.00, 13 days late). Check the AppFolio ledger and texts first. Do not send it.",
-  tl:[["Dec 1","Rent posted, not paid","AppFolio ledger"],["Dec 5","Reminder text sent","AppFolio text"],["Dec 6","Tenant said payment Friday","AppFolio text"],["Dec 13","Still no payment, late fee posted","AppFolio ledger"]]},
- {id:3,cat:"Renewals & Move-ins/outs",state:"move",age:"Due Dec 20",title:"Send renewal offer, 4417 Oak Hollow",
-  facts:{Property:"4417 Oak Hollow",Tenant:"Sample Tenant",Owner:"1031 - Sample Owner","Lease ends":"Feb 28"},
-  next:"Owner approved a $50 increase. Prepare the renewal in AppFolio.",
-  claude:"Prepare the lease renewal for 4417 Oak Hollow (lease ends Feb 28; owner 1031 approved a $50 increase). Check SharePoint for the newest signed lease first. Do not send it.",
-  tl:[["Nov 30","Lease within 90 days","Daily sync"],["Dec 8","Asked owner about renewal terms","Outlook"],["Dec 12","Owner approved +$50/month","Outlook"]]},
- {id:4,cat:"Work Orders",state:"wait",age:"Back on your list Dec 17",title:"Waiting on Dale's quote, 918 Pine Ridge fence",
-  facts:{Property:"918 Pine Ridge Dr",Owner:"1048 - Sample Owner",Vendor:"Dale Richter",WO:"WO-251"},
-  next:"Waiting on Dale's quote until Dec 17. Then send it to the owner.",
-  claude:"Check ClerkChat and email for Dale's fence quote on WO-251 at 918 Pine Ridge Dr. If it's in, draft the owner approval email.",
-  tl:[["Dec 12","Tenant reported a leaning fence panel","AppFolio"],["Dec 14","Dale said quote by Wednesday","ClerkChat"],["Dec 17","Quote due","Expected",1]]},
- {id:5,cat:"Owner Communications",state:"wait",age:"Back on your list Dec 18",title:"Owner deciding on water heater, 3118 Birch Ct",
-  facts:{Property:"3118 Birch Ct",Owner:"1019 - Sample Owner",Vendor:"Sample Plumbing",WO:"WO-238",Quote:"$1,640.00"},
-  next:"Owner said he'll decide after talking to his wife. Follow up Dec 18 if no answer.",
-  claude:"Draft a short follow-up email to owner 1019 about the $1,640 water heater quote on WO-238 at 3118 Birch Ct. Do not send it.",
-  tl:[["Dec 10","Quote sent to owner","Outlook"],["Dec 15","Owner said he needs a couple days","AppFolio text"],["Dec 18","Follow up","Expected",1]]},
- {id:6,cat:"Inspections",state:"fail",age:"Claude couldn't finish",title:"File move-out inspection, 2210 Harlan St",
-  facts:{Property:"2210 Harlan St",Owner:"1052 - Sample Owner"},
-  next:"Mitti needed a login during sync. Sign in, then re-run.",
-  claude:"Run paragon-document-filing for the move-out inspection at 2210 Harlan St. Stop at the Mitti login so I can sign in.",
-  tl:[["Dec 16","Sync could not open Mitti (login needed)","Daily sync"]]},
- {id:7,cat:"Open Accounting Issues",state:"wait",age:"With Emily 4 days",title:"Owner draw didn't go out, 1048",
-  facts:{Owner:"1048 - Sample Owner",Board:"Accounting card #112"},
-  next:"Waiting on Emily. Open the Accounting board card for details.",
-  claude:"Check the status of Accounting Request Board card #112 (owner 1048 draw) in AppFolio and Column and tell me where it stands.",
-  tl:[["Dec 12","Card opened on the Accounting board","Accounting board"],["Dec 14","Emily: reissuing via eCheck","Accounting board"]]},
- {id:8,cat:"Work Orders",state:"done",age:"Done Dec 15",title:"Close WO-240, 4417 Oak Hollow garbage disposal",
-  facts:{Property:"4417 Oak Hollow",Owner:"1031 - Sample Owner",Vendor:"Matt Asher (in-house)",WO:"WO-240"},
-  next:"Closed and billed per the labeling rules.",claude:"",tl:[["Dec 15","Closed by Claude","AppFolio"]]}
+const CATS=[
+ {k:"wo",n:"Work Orders",chip:"Work Orders",ic:"i-wrench"},
+ {k:"inv",n:"Invoicing & Close-outs",chip:"Invoicing",ic:"i-doc"},
+ {k:"del",n:"Delinquency",chip:"Delinquency",ic:"i-alert"},
+ {k:"lease",n:"Leasing & Prospects",chip:"Leasing",ic:"i-house"},
+ {k:"ren",n:"Renewals & Move-ins/outs",chip:"Renewals",ic:"i-renew"},
+ {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
+ {k:"onb",n:"Owner Onboarding",chip:"Owner Onboarding",ic:"i-useradd"},
+ {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
+ {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"}
 ];
-let tab="move",cat="";
+const BOARDS={
+ "Matt Nelson":{meta:"106 Doors<i>|</i>NE &bull; CO &bull; NM"},
+ "Brian Fidler":{meta:"Sample<i>|</i>NE"},
+ "Biquiana Rivas":{meta:"Sample<i>|</i>NE"},
+ "David Tyree":{meta:"Sample<i>|</i>NE"}
+};
+/* state: over = overdue, move = my move, wait = waiting, need = needs me (Claude couldn't finish), done */
+let items=[
+ {id:1,cat:"wo",st:"over",sev:"red",prop:"2618 Weber St",task:"HVAC not heating - no heat since 12/10",owner:"1048 - John Carter",tenant:"R. James",vendor:"Omaha HVAC",wo:"WO-245",amt:"$385.00 (est.)",next:"Next: Approve quote and schedule",sub:"Overdue (due Dec 12)",due:"2026-12-12",
+  claude:"Run the work order workflow for WO-245 at 2618 Weber St (owner 1048 - John Carter, tenant R. James): owner approved the Omaha HVAC quote ($385 est.). Schedule the vendor and draft the tenant text. Do not send anything.",
+  tl:[["Dec 10, 7:40 PM","Tenant reported no heat","AppFolio text"],["Dec 11, 9:10 AM","WO-245 created, Omaha HVAC assigned","AppFolio"],["Dec 11, 3:25 PM","Omaha HVAC quote $385 (igniter)","Outlook"],["Dec 12, 10:02 AM","Quote sent to owner for approval","Outlook"],["Dec 15, 8:47 AM","Owner approved by text","AppFolio text"]]},
+ {id:2,cat:"wo",st:"wait",sev:"orange",prop:"918 Pine Ridge Dr",task:"Water leak - under kitchen sink",owner:"1048 - John Carter",tenant:"D. Invoice",vendor:"Dale Richter",wo:"WO-246",amt:"$612.00",next:"Waiting on vendor quote",sub:"Until Dec 17",due:"2026-12-17",who:"Dale Richter (Vendor)",what:"Quote - 918 Pine Ridge Dr",
+  claude:"Check ClerkChat and email for Dale Richter's quote on WO-246 at 918 Pine Ridge Dr. If it's in, draft the owner approval email to 1048 - John Carter. Do not send it.",
+  tl:[["Dec 13","Tenant reported a leak under the sink","AppFolio"],["Dec 14","Dale inspected, said quote by Wednesday","ClerkChat"],["Dec 17","Quote due","Expected",1]]},
+ {id:3,cat:"inv",st:"move",sev:"orange",prop:"4407 N 33rd Ave",task:"Paint & drywall - work complete",owner:"1160 - Bennett Trust",tenant:"K. Lewis",vendor:"Sample Painting",wo:"WO-239",amt:"$1,240.00",next:"Next: Invoice vendor in AppFolio",sub:"Ready to close",due:"2026-12-16",
+  claude:"Run paragon-work-order-accounting to invoice and close out WO-239 at 4407 N 33rd Ave (owner 1160 - Bennett Trust, vendor invoice $1,240.00).",
+  tl:[["Dec 2","WO-239 created for paint and drywall","AppFolio"],["Dec 12","Vendor marked complete with photos","AppFolio"],["Dec 13","Invoice $1,240.00 emailed","Outlook billing@"]]},
+ {id:4,cat:"del",st:"over",sev:"red",prop:"2210 Harlan St",task:"Rent - 7 days late",owner:"1120 - Miller Investments",tenant:"R. James",wo:"",amt:"$1,350.00",next:"Next: Send late notice (Day 7)",sub:"Overdue (due Dec 12)",due:"2026-12-12",
+  claude:"Draft a late rent notice for the tenant at 2210 Harlan St (owner 1120 - Miller Investments, balance $1,350.00, 7 days late). Check the AppFolio ledger and texts first. Do not send it.",
+  tl:[["Dec 1","Rent posted, not paid","AppFolio ledger"],["Dec 5","Reminder text sent","AppFolio text"],["Dec 6","Tenant said payment Friday","AppFolio text"],["Dec 8","Late fee posted, still unpaid","AppFolio ledger"]]},
+ {id:5,cat:"lease",st:"move",sev:"blue",prop:"6401 Boyd St",task:"Prospect - application under review",owner:"1204 - Greenview LLC",tenant:"",wo:"",amt:"",next:"Next: Review and approve app",sub:"Due today",due:"2026-12-16",
+  claude:"Review the rental application for 6401 Boyd St (owner 1204 - Greenview LLC) in AppFolio against our screening criteria and summarize it for me. Do not approve or deny it.",
+  tl:[["Dec 14","Application submitted","AppFolio"],["Dec 15","Screening report back","AppFolio"]]},
+ {id:6,cat:"ren",st:"move",sev:"orange",prop:"3314 Florence St",task:"Renewal - lease expires Jan 31",owner:"1108 - Lakeside Properties",tenant:"M. Ray",wo:"",amt:"",next:"Next: Send renewal offer",sub:"Due Dec 20",due:"2026-12-20",
+  claude:"Prepare the lease renewal for 3314 Florence St (owner 1108 - Lakeside Properties, tenant M. Ray, lease ends Jan 31). Check SharePoint for the newest signed lease first. Do not send it.",
+  tl:[["Nov 2","Lease within 90 days","Daily sync"],["Dec 9","Owner approved renewal terms","Outlook"]]},
+ {id:7,cat:"insp",st:"wait",sev:"orange",prop:"7711 Curtis Ave",task:"Move-out inspection",owner:"1130 - Sample Owner",tenant:"M. Ray",wo:"",amt:"",next:"Waiting on tenant access",sub:"Until Dec 17",due:"2026-12-18",who:"Tenant (M. Ray)",what:"Access for inspection - 7711 Curtis Ave",
+  claude:"Check AppFolio texts for the tenant's reply about access for the move-out inspection at 7711 Curtis Ave and draft a follow-up text if there's no answer. Do not send it.",
+  tl:[["Dec 12","Asked tenant for access window","AppFolio text"],["Dec 17","Follow up if no reply","Expected",1]]},
+ {id:8,cat:"comm",st:"wait",sev:"orange",prop:"2618 Weber St",task:"Owner approval - HVAC replacement",owner:"1048 - John Carter",tenant:"R. James",vendor:"Omaha HVAC",wo:"WO-247",amt:"$4,850.00",next:"Waiting on owner approval",sub:"Until Dec 16",due:"2026-12-16",who:"Owner (John Carter)",what:"Approve HVAC quote - 2618 Weber St",
+  claude:"Draft a short follow-up email to owner 1048 - John Carter about the $4,850 HVAC replacement quote on WO-247 at 2618 Weber St. Do not send it.",
+  tl:[["Dec 13","Replacement quote sent to owner","Outlook"],["Dec 16","Follow up","Expected",1]]},
+ {id:9,cat:"wo",st:"wait",sev:"blue",prop:"4407 N 33rd Ave",task:"Close confirmation",owner:"1160 - Bennett Trust",tenant:"K. Lewis",wo:"WO-239",amt:"",next:"Waiting on AppFolio close confirmation",sub:"Until Dec 15",due:"2026-12-15",who:"AppFolio",what:"Work order close confirmation - WO-239",
+  claude:"Check whether WO-239 at 4407 N 33rd Ave shows as closed in AppFolio and tell me what's missing if not.",
+  tl:[["Dec 15","Close submitted","AppFolio"]]},
+ {id:10,cat:"onb",st:"move",sev:"blue",prop:"8024 Maple St",task:"New owner - PMA signed",owner:"Pending - Sample Owner",tenant:"",wo:"",amt:"",next:"Next: Finish owner onboarding",sub:"Due Dec 22",due:"2026-12-22",
+  claude:"Run paragon-owner-onboarding for the new owner at 8024 Maple St (PMA signed). Start from the signed PMA in AppFolio.",
+  tl:[["Dec 15","PMA signed","AppFolio"]]},
+ {id:11,cat:"acct",st:"wait",sev:"blue",prop:"Owner 1048",task:"Owner draw didn't go out",owner:"1048 - John Carter",tenant:"",wo:"",amt:"$2,310.00",next:"Waiting on Emily",sub:"Card #112",due:"2026-12-19",who:"Emily (Accounting)",what:"Owner draw reissue - 1048",
+  claude:"Check the status of Accounting Request Board card #112 (owner 1048 draw, $2,310) in AppFolio and Column and tell me where it stands.",
+  tl:[["Dec 12","Card opened on the Accounting board","Accounting board"],["Dec 14","Emily: reissuing via eCheck","Accounting board"]]},
+ {id:12,cat:"insp",st:"need",sev:"red",prop:"5820 Vane St",task:"File move-in inspection",owner:"1204 - Greenview LLC",tenant:"",wo:"",amt:"",next:"Claude couldn't finish: Mitti login expired",sub:"Sign in, then re-run",due:"2026-12-16",
+  claude:"Run paragon-document-filing for the move-in inspection at 5820 Vane St. Stop at the Mitti login so I can sign in.",
+  tl:[["Dec 16, 8:12 AM","Sync could not open Mitti (login needed)","Daily sync"]]}
+];
+const DEADLINES=[["Dec 16","Owner approval - 2618 Weber St"],["Dec 17","Vendor quote - 918 Pine Ridge Dr"],["Dec 18","Move-out inspection - 7711 Curtis Ave"],["Dec 20","Renewal offer - 3314 Florence St"],["Dec 22","Owner onboarding - 8024 Maple St"],["Jan 5","Lease start - 5820 Vane St"]];
+
+let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(),open=null;
 const $=id=>document.getElementById(id);
-const counts=s=>items.filter(i=>s==="move"?(i.state==="move"||i.state==="fail"):i.state===s).length;
-function render(){
-  $("tabs").innerHTML=[["move","My move"],["wait","Waiting on"],["done","Completed"]].map(([k,l])=>`<button class="tab ${tab===k?"on":""}" onclick="tab='${k}';render()">${l}<span>${counts(k)}</span></button>`).join("");
-  const pool=items.filter(i=>tab==="move"?(i.state==="move"||i.state==="fail"):i.state===tab);
-  $("chips").innerHTML=`<button class="chip ${cat?"":"on"}" onclick="cat='';render()">All</button>`+CATS.map(c=>{const n=pool.filter(i=>i.cat===c).length;return `<button class="chip ${cat===c?"on":""}" onclick="cat='${c}';render()">${c} ${n?"("+n+")":""}</button>`}).join("");
-  if(cat&&tab==="move"&&pool.filter(i=>i.cat===cat).length>1)$("chips").innerHTML+=`<button class="ib claude" onclick="copyAll()">Copy all ${cat} for Claude</button>`;
-  const show=pool.filter(i=>!cat||i.cat===cat);
-  const fail=show.filter(i=>i.state==="fail"),rest=show.filter(i=>i.state!=="fail");
-  let h="";
-  if(fail.length)h+=`<h3>Needs you</h3>`+fail.map(card).join("");
-  if(rest.length)h+=(fail.length?`<h3>${tab==="move"?"My move":""}</h3>`:"")+rest.map(card).join("");
-  if(!show.length)h=`<div class="card" style="padding:18px 20px">Nothing here.</div>`;
-  $("list").innerHTML=h;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
+const live=()=>items.filter(i=>i.st!=="done");
+const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
+const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
+const STATES=[["over","Overdue","red","i-alert","Action past due"],["move","My Move","blue","i-play","Requires PM action"],["wait","Waiting","grey","i-clock","Waiting on owner, vendor or tenant"],["need","Needs Me","gold","i-user","Claude started, needs your input"]];
+
+function filtered(){
+  let l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
+  if(view.st!=="all"&&view.st!=="done")l=l.filter(i=>i.st===view.st);
+  if(view.cat)l=l.filter(i=>i.cat===view.cat);
+  if(view.prop)l=l.filter(i=>i.prop===view.prop);
+  if(view.q){const q=view.q.toLowerCase();l=l.filter(i=>[i.prop,i.task,i.owner,i.tenant,i.vendor,i.wo,i.next].join(" ").toLowerCase().includes(q))}
+  const rank={need:0,over:1,move:2,wait:3,done:4};
+  l.sort(view.sort==="prop"?(a,b)=>a.prop.localeCompare(b.prop,undefined,{numeric:true}):view.sort==="due"?(a,b)=>a.due.localeCompare(b.due):(a,b)=>rank[a.st]-rank[b.st]||a.due.localeCompare(b.due));
+  return l;
 }
-function card(i){
-  const cls=i.state==="fail"?"fail":i.state==="wait"?"wait":i.over?"over":"";
-  const ageTag=i.state==="fail"?"red":i.over?"red":i.state==="done"?"green":"grey";
-  const facts=Object.entries(i.facts).map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join("");
-  const tl=i.tl.map(([d,t,s,f])=>`<li class="${f?"future":""}"><div class="when">${d}<span class="src">${s}</span></div>${t}</li>`).join("");
-  const acts=i.state==="done"?`<button class="ib" onclick="reopen(${i.id})">Reopen</button>`:
-    `<button class="ib done" onclick="done(${i.id})">&#10003; Done</button><button class="ib claude" onclick="copyC(${i.id})">Copy for Claude</button>`;
-  return `<div class="card task ${cls}" id="t${i.id}">
-   <div class="t-top"><div class="t-main" onclick="this.closest('.task').classList.toggle('open')">
-    <div class="t-tags"><span class="tag cat">${i.cat}</span><span class="tag ${ageTag}">${i.age}</span></div>
-    <h4 class="t-title">${i.title}</h4><div class="facts">${facts}</div></div>
-    <div class="t-act">${acts}</div></div>
-   <div class="next"><b>${i.state==="wait"?"Waiting:":i.state==="done"?"Result:":"Next:"}</b> ${i.next}</div>
-   <div class="tl"><ol>${tl}</ol><div class="addnote"><input placeholder="Add a note to the timeline"><button class="ib">Add</button></div></div>
+function render(){
+  const L=live();
+  /* sidebar inbox */
+  $("g-inbox").innerHTML=STATES.map(([k,n,c,i])=>`<button class="s-item s-sub ${view.st===k?"on":""}" onclick="setSt('${k}')">${ic(i)}<span>${n}</span><span class="badge ${c}">${L.filter(x=>x.st===k).length}</span></button>`).join("");
+  $("g-cat").innerHTML=CATS.map(c=>`<button class="s-item s-sub ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${ic(c.ic)}<span>${c.n}</span><span class="badge">${L.filter(x=>x.cat===c.k).length}</span></button>`).join("");
+  $("sb-done").classList.toggle("on",view.st==="done");
+  /* stats */
+  $("stats").innerHTML=STATES.map(([k,n,c,i,s])=>`<button class="stat ${c} ${view.st===k?"sel":""}" onclick="setSt('${k}')">${ic(i)}<b>${L.filter(x=>x.st===k).length}</b><span class="lbl"><strong>${n}</strong><span>${s}</span></span></button>`).join("");
+  /* chips */
+  $("chips").innerHTML=`<button class="chip ${!view.cat&&view.st==="all"?"on":""}" onclick="view.cat='';view.st='all';render()">All Actions (${L.length})</button>`+CATS.map(c=>`<button class="chip ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${c.chip} (${L.filter(x=>x.cat===c.k).length})</button>`).join("");
+  /* rows grouped by category */
+  const l=filtered();let h="";
+  CATS.forEach(c=>{
+    const g=l.filter(i=>i.cat===c.k);if(!g.length)return;
+    const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
+    h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n} (${g.length})</span>${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
+    if(!isC)h+=g.map(row).join("");
+  });
+  $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
+  /* right column */
+  $("dlTitle").textContent=`Upcoming Deadlines (${DEADLINES.length})`;
+  $("dl").innerHTML=DEADLINES.map(([d,t])=>`<div><span class="date">${d}</span><span>${esc(t)}</span></div>`).join("");
+  const w=L.filter(i=>i.st==="wait"&&i.who);
+  $("fuTitle").textContent=`Follow-ups Waiting On (${w.length})`;
+  $("fu").innerHTML=w.slice(0,5).map(i=>`<div style="cursor:pointer" onclick="openDr(${i.id})"><span class="clk">${ic("i-clock")}</span><span class="t"><b>${esc(i.who)}</b><span>${esc(i.what)}</span></span><span class="until">${esc(i.sub)}</span></div>`).join("");
+  $("syncN").textContent=L.length;
+  updBatch();
+}
+function row(i){
+  const red=i.st==="over"||i.st==="need";
+  return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
+   <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
+   <span class="cell prop"><span class="sev" style="--bar:${SEV[i.sev][0]}">${sevIcon(i.sev)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${esc(i.task)}</small></span></span>
+   <span class="cell c-own">${esc(i.owner)}</span>
+   <span class="cell c-ten">${esc(i.tenant)||"&mdash;"}</span>
+   <span class="cell c-wo">${esc(i.wo)||"&mdash;"}</span>
+   <span class="cell c-amt">${esc(i.amt)||"&mdash;"}</span>
+   <span class="cell c-nx nx ${red?"red":""}">${esc(i.next)}<small>${esc(i.sub)}</small></span>
+   <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
-function done(id){const i=items.find(x=>x.id===id);i.state="done";i.age="Done today";toast("Moved to Completed: "+i.title);render()}
-function reopen(id){const i=items.find(x=>x.id===id);i.state="move";i.age="Reopened";render()}
-function copyC(id){const i=items.find(x=>x.id===id);navigator.clipboard&&navigator.clipboard.writeText(i.claude).catch(()=>{});toast("Copied. Paste into Claude:<code>"+i.claude+"</code>")}
-function copyAll(){const t=items.filter(i=>i.cat===cat&&i.state==="move").map((i,n)=>(n+1)+". "+i.claude).join("\n");navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast("Copied "+cat+" batch:<code>"+t+"</code>")}
-$("sync").onclick=()=>{const t="Run my Paragon daily sync using the paragon-daily-sync skill and update my board.";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast("Copied. Paste into Claude:<code>"+t+"</code>")};
-$("pm").onchange=e=>{$("boardName").textContent=e.target.value+"'s Board"};
-let tt;function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",4200)}
+function openDr(id){
+  const i=items.find(x=>x.id===id);open=id;const cat=CATS.find(c=>c.k===i.cat);
+  const st={over:["Overdue","red"],move:["My move","gold"],wait:["Waiting","grey"],need:["Needs me","red"],done:["Completed","grey"]}[i.st];
+  const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
+  $("dr").innerHTML=`<div class="dr-head"><button class="x" onclick="closeDr()">${ic("i-x")}</button>
+   <div class="dr-tags"><span class="tag gold">${cat.n}</span><span class="tag ${st[1]}">${st[0]}</span></div>
+   <h2>${esc(i.prop)}</h2><div style="font-size:13px;color:#4E5869">${esc(i.task)}</div>
+   <dl class="facts">${facts.map(f=>`<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>
+   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}</div></div>
+   <div class="dr-body"><h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
+   <div class="addn"><input placeholder="Add a note to the timeline"><button class="btn" style="padding:8px 14px">Add</button></div></div>
+   <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
+  $("dr").classList.add("open");$("dbg").classList.add("open");render();
+}
+function closeDr(){$("dr").classList.remove("open");$("dbg").classList.remove("open");open=null;render()}
+function setSt(k){view.st=view.st===k?"all":k;render()}
+function setCat(k){view.cat=view.cat===k?"":k;render()}
+function toggleGrp(k){closed.has(k)?closed.delete(k):closed.add(k);render()}
+function tog(id,on){on?sel.add(id):sel.delete(id);updBatch()}
+function updBatch(){$("batch").classList.toggle("show",sel.size>0);$("batchN").textContent=sel.size+" selected";$("cball").checked=sel.size>0&&filtered().every(i=>sel.has(i.id))}
+$("cball").onchange=e=>{filtered().forEach(i=>e.target.checked?sel.add(i.id):sel.delete(i.id));render()};
+function clearSel(){sel.clear();render()}
+function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render()}
+function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";render()}
+function doneSelected(){[...sel].forEach(done);sel.clear();render()}
+function copyText(t,label){navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
+function copyOne(id){copyText(items.find(x=>x.id===id).claude,"Copied. Paste into Claude:")}
+function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
+function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
+function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my board.","Copied. Paste into Claude:")}
+let tt;function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",4500)}
+$("q").oninput=e=>{view.q=e.target.value;render()};
+$("sort").onchange=e=>{view.sort=e.target.value;render()};
+[...new Set(items.map(i=>i.prop))].sort().forEach(p=>$("pfilter").insertAdjacentHTML("beforeend",`<option>${esc(p)}</option>`));
+$("pfilter").onchange=e=>{view.prop=e.target.value;render()};
+document.querySelectorAll(".s-head").forEach(b=>b.onclick=()=>{b.classList.toggle("closed");$(b.dataset.g).classList.toggle("closed")});
+/* board switcher (David and Eric only, sample) */
+$("pmmenu").insertAdjacentHTML("beforeend",Object.keys(BOARDS).map(n=>`<button data-n="${n}">${n}</button>`).join(""));
+$("pmname").onclick=e=>{const b=e.target.closest("button[data-n]");if(b){const n=b.dataset.n;$("boardTitle").textContent="PM Task Board - "+n;$("boardMeta").innerHTML=BOARDS[n].meta;$("sb-mine-t").textContent="My Board ("+n.split(" ")[0]+")"}$("pmmenu").classList.toggle("open")};
+document.addEventListener("click",e=>{if(!e.target.closest("#pmname"))$("pmmenu").classList.remove("open")});
+$("sb-mine-t").textContent="My Board (Matt Nelson)";
+$("sb-mine").onclick=()=>{view={...view,st:"all",cat:""};render()};
+$("sb-all").onclick=()=>$("pmmenu").classList.add("open");
+$("sb-done").onclick=()=>setSt("done");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 render();
 </script>
-</div>
 </body>
 </html>
