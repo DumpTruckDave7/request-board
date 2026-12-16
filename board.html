@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Board (beta) - Paragon Team Hub</title>
+<link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EFF7}
+a{color:inherit;text-decoration:none}
+@media (max-width: 900px){header span[style*="font-size: 28px"]{font-size:19px !important}header > div{padding:0 14px !important}header > img{opacity:.45}nav > div{padding:0 8px !important}html,body{overflow-x:hidden}}
+</style>
+<style>
+.wrap *{box-sizing:border-box}
+body{margin:0;background:#E9EFF7;font-family:Montserrat,system-ui,sans-serif;color:#0C1C34}
+.wrap{max-width:1180px;margin:0 auto;padding:30px 40px 60px;display:flex;flex-direction:column;gap:18px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.eyebrow:before{content:"";width:3px;height:16px;background:#C9A24A;border-radius:2px}
+.toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{margin:4px 0 0;font-size:40px;font-weight:800;letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:#4E5869;font-size:15px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(238,243,250,.92));border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 1px 2px rgba(12,28,52,.06),0 10px 26px rgba(12,28,52,.10)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer}
+.btn.gold{background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;border:none}
+.btn.navy{background:#0C1C34;color:#fff;border-color:#0C1C34}
+select.btn{padding-right:30px}
+/* briefing */
+.brief{padding:20px 22px;display:grid;grid-template-columns:1.3fr 1fr;gap:20px;border-top:3px solid #C9A24A}
+.brief h2{margin:0;font-size:18px;font-weight:800}
+.brief p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#33405A}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#F5F8FC;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:800}
+.stat span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4E5869}
+.stat.red b{color:#B3261E}.stat.gold b{color:#8A6A22}
+.asof{font-size:12px;color:#4E5869;margin-top:10px}
+/* filters */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:600 13px Montserrat,system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #D6DEE9;background:rgba(255,255,255,.85);color:#0C1C34;cursor:pointer}
+.tab span{color:#8A94A6;margin-left:4px}
+.tab.on{background:#0C1C34;color:#fff;border-color:#0C1C34}.tab.on span{color:#C9A24A}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 12px Montserrat,system-ui,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;cursor:pointer;color:#33405A}
+.chip.on{background:#F6EBD3;border-color:#E2C98F;color:#6E5418}
+.lane{display:flex;flex-direction:column;gap:10px}
+.lane h3{margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4E5869}
+/* task card */
+.task{padding:16px 18px;display:flex;flex-direction:column;gap:10px;border-left:4px solid #C9A24A}
+.task.over{border-left-color:#B3261E}.task.wait{border-left-color:#8A94A6}.task.fail{border-left-color:#B3261E;background:#FFF7F6}
+.t-top{display:flex;gap:14px;align-items:flex-start}
+.t-main{flex:1;min-width:0;cursor:pointer}
+.t-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:#E7ECF3;color:#4E5869}
+.tag.cat{background:#F6EBD3;color:#8A6A22}
+.tag.red{background:#FBE5E2;color:#9B2C1F}.tag.grey{background:#E7ECF3;color:#4E5869}.tag.green{background:#E3F3E8;color:#1E6B3A}
+.age{font-size:12px;color:#4E5869}
+.t-title{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#33405A;margin-top:6px}
+.facts span b{font-weight:700;color:#0C1C34}
+.next{font-size:14px;background:#F5F8FC;border-radius:10px;padding:8px 12px}
+.next b{color:#8A6A22}
+.task.wait .next b{color:#4E5869}
+.t-act{display:flex;gap:6px;flex:none}
+.ib{height:32px;padding:0 12px;border-radius:9px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;font:600 12px Montserrat,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
+.ib.done{background:#E3F3E8;border-color:#BFE3CB;color:#1E6B3A}
+.ib.claude{background:#0C1C34;color:#fff;border-color:#0C1C34}
+.tl{display:none;border-top:1px solid #E1E7EF;padding-top:12px}
+.task.open .tl{display:block}
+.tl ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #E1E7EF;display:flex;flex-direction:column;gap:12px}
+.tl li{position:relative;font-size:14px;line-height:1.45}
+.tl li:before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:#C9A24A}
+.tl li.future:before{background:#fff;border:2px solid #8A94A6}
+.tl .when{font-size:12px;color:#4E5869;font-weight:600}
+.tl .src{font-size:11px;font-weight:700;color:#1F4E8C;margin-left:6px}
+.tl .addnote{display:flex;gap:8px;margin-top:14px}
+.tl .addnote input{flex:1;font:500 14px Montserrat,system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #D6DEE9}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C1C34;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:640px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
+.toast code{display:block;margin-top:6px;font:12px/1.4 ui-monospace,monospace;color:#E2C98F;white-space:pre-wrap}
+.note-mock{font-size:12px;color:#8A6A22;background:#FFF3D6;border-radius:10px;padding:8px 12px}
+@media(max-width:900px){.wrap{padding:22px 16px}.brief{grid-template-columns:1fr}.t-top{flex-wrap:wrap}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div style="font-family: Montserrat, system-ui, sans-serif; color: #0C1C34; background: #E9EFF7; min-height: 100vh">
+<header style="position: relative; overflow: hidden; background: #022341; color: #FFFFFF; min-height: 78px">
+<img src="img/skyline.jpg" alt="" aria-hidden="true" style="position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%); mask-image: linear-gradient(to right, transparent 0%, #000 32%)"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; z-index: 5"></a>
+<svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 300px; height: 78px"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"></path></svg>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 78px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="home.html" style="display: flex; align-items: center; gap: 18px; color: #FFFFFF">
+<span style="position: relative; display: block; width: 76px; height: 57px">
+<img src="img/house.png" alt="" style="position: absolute; left: 11px; top: 0; width: 54px; height: auto">
+<svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none" style="position: absolute; left: 0; top: 0"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"></path></svg>
+</span>
+<span aria-hidden="true" style="width: 2px; height: 42px; background: #C9A24A"></span>
+<span style="font-size: 28px; letter-spacing: 0.005em"><span style="font-weight: 800">Paragon</span> <span style="font-weight: 500; color: #E4ECF6">Team Hub</span></span>
+</a>
+</div>
+</header>
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E1E7EF"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto"><a href="home.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Home</a><a href="board.html" aria-current="page" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #0C1C34; border-bottom: 3px solid #C9A24A">My Board (beta)</a><a href="apps.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Apps</a><a href="quickinfo.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Quick Info</a><a href="./" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Accounting</a><a href="skills.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Claude Skills (beta)</a><a href="howto.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">How To (beta)</a><a href="inspections.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Inspections</a></div></nav>
+<div class="wrap">
+  <div class="note-mock">Beta: layout preview with sample data. Live boards for each PM are coming next.</div>
+  <div class="toprow">
+    <div>
+      <div class="eyebrow">My Board</div>
+      <h1 id="boardName">David's Board</h1>
+      <p class="sub">Everything on your plate, what you're waiting on, and what's done.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <select class="btn" id="pm" title="Only David and Eric see this switcher">
+        <option>David</option><option>Brian</option><option>Matt Nelson</option><option>Biquiana</option>
+      </select>
+      <button class="btn">+ Add item</button>
+      <button class="btn gold" id="sync">Sync my board</button>
+    </div>
+  </div>
+
+  <div class="card brief">
+    <div>
+      <h2>Today</h2>
+      <p>Two items are past due: WO-245 still needs invoicing, and the late notice at 2210 Harlan St is 3 days overdue. Dale's invoice for 918 Pine Ridge is due back tomorrow. One renewal offer has to go out this week.</p>
+      <div class="asof">Last synced today at 8:12 AM CST by Claude</div>
+    </div>
+    <div class="stats">
+      <div class="stat red"><b>2</b><span>Overdue</span></div>
+      <div class="stat gold"><b>5</b><span>My move</span></div>
+      <div class="stat"><b>3</b><span>Waiting</span></div>
+      <div class="stat"><b>1</b><span>Needs me</span></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list" class="lane"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=["Work Orders","Invoicing & Close-outs","Delinquency","Leasing & Prospects","Renewals & Move-ins/outs","Inspections","Owner Onboarding","Owner Communications","Open Accounting Issues"];
+let items=[
+ {id:1,cat:"Invoicing & Close-outs",state:"move",over:true,age:"Due 2 days ago",title:"Invoice WO-245",
+  facts:{Property:"918 Pine Ridge Dr",Owner:"1048 - Sample Owner",Vendor:"Dale Richter",WO:"WO-245",Amount:"$385.00"},
+  next:"Vendor invoice is in billing@. Enter the bill, file it, close the WO.",
+  claude:"Run paragon-work-order-accounting to invoice and close out WO-245 at 918 Pine Ridge Dr (owner 1048 - Sample Owner, vendor Dale Richter, invoice $385.00 in billing@).",
+  tl:[["Dec 9","Tenant reported a leaking kitchen faucet","AppFolio text"],["Dec 9","WO-245 created, Dale assigned","AppFolio"],["Dec 11","Dale replaced the faucet cartridge, sent photos","ClerkChat"],["Dec 13","Dale emailed invoice $385.00","Outlook billing@"]]},
+ {id:9,cat:"Invoicing & Close-outs",state:"move",age:"Due today",title:"Close out WO-249 (Matt in-house)",
+  facts:{Property:"3118 Birch Ct",Owner:"1019 - Sample Owner",Vendor:"Matt Asher (in-house)",WO:"WO-249",Receipts:"2 in Downloads"},
+  next:"Matt finished the smoke detector swap. File his receipts and close per the labeling rules.",
+  claude:"Run paragon-work-order-accounting to close out WO-249 at 3118 Birch Ct (owner 1019, Matt Asher in-house labor, 2 receipts).",
+  tl:[["Dec 14","WO-249 created, Matt assigned","AppFolio"],["Dec 16","Matt marked complete, uploaded receipts","AppFolio"]]},
+ {id:2,cat:"Delinquency",state:"move",over:true,age:"3 days overdue",title:"Send late notice, 2210 Harlan St",
+  facts:{Property:"2210 Harlan St",Tenant:"Sample Tenant",Owner:"1052 - Sample Owner",Balance:"$1,450.00",Days:"13 days late"},
+  next:"No payment since the Dec 5 reminder. Draft the 3-day notice for your review.",
+  claude:"Draft a late rent notice for the tenant at 2210 Harlan St (balance $1,450.00, 13 days late). Check the AppFolio ledger and texts first. Do not send it.",
+  tl:[["Dec 1","Rent posted, not paid","AppFolio ledger"],["Dec 5","Reminder text sent","AppFolio text"],["Dec 6","Tenant said payment Friday","AppFolio text"],["Dec 13","Still no payment, late fee posted","AppFolio ledger"]]},
+ {id:3,cat:"Renewals & Move-ins/outs",state:"move",age:"Due Dec 20",title:"Send renewal offer, 4417 Oak Hollow",
+  facts:{Property:"4417 Oak Hollow",Tenant:"Sample Tenant",Owner:"1031 - Sample Owner","Lease ends":"Feb 28"},
+  next:"Owner approved a $50 increase. Prepare the renewal in AppFolio.",
+  claude:"Prepare the lease renewal for 4417 Oak Hollow (lease ends Feb 28; owner 1031 approved a $50 increase). Check SharePoint for the newest signed lease first. Do not send it.",
+  tl:[["Nov 30","Lease within 90 days","Daily sync"],["Dec 8","Asked owner about renewal terms","Outlook"],["Dec 12","Owner approved +$50/month","Outlook"]]},
+ {id:4,cat:"Work Orders",state:"wait",age:"Back on your list Dec 17",title:"Waiting on Dale's quote, 918 Pine Ridge fence",
+  facts:{Property:"918 Pine Ridge Dr",Owner:"1048 - Sample Owner",Vendor:"Dale Richter",WO:"WO-251"},
+  next:"Waiting on Dale's quote until Dec 17. Then send it to the owner.",
+  claude:"Check ClerkChat and email for Dale's fence quote on WO-251 at 918 Pine Ridge Dr. If it's in, draft the owner approval email.",
+  tl:[["Dec 12","Tenant reported a leaning fence panel","AppFolio"],["Dec 14","Dale said quote by Wednesday","ClerkChat"],["Dec 17","Quote due","Expected",1]]},
+ {id:5,cat:"Owner Communications",state:"wait",age:"Back on your list Dec 18",title:"Owner deciding on water heater, 3118 Birch Ct",
+  facts:{Property:"3118 Birch Ct",Owner:"1019 - Sample Owner",Vendor:"Sample Plumbing",WO:"WO-238",Quote:"$1,640.00"},
+  next:"Owner said he'll decide after talking to his wife. Follow up Dec 18 if no answer.",
+  claude:"Draft a short follow-up email to owner 1019 about the $1,640 water heater quote on WO-238 at 3118 Birch Ct. Do not send it.",
+  tl:[["Dec 10","Quote sent to owner","Outlook"],["Dec 15","Owner said he needs a couple days","AppFolio text"],["Dec 18","Follow up","Expected",1]]},
+ {id:6,cat:"Inspections",state:"fail",age:"Claude couldn't finish",title:"File move-out inspection, 2210 Harlan St",
+  facts:{Property:"2210 Harlan St",Owner:"1052 - Sample Owner"},
+  next:"Mitti needed a login during sync. Sign in, then re-run.",
+  claude:"Run paragon-document-filing for the move-out inspection at 2210 Harlan St. Stop at the Mitti login so I can sign in.",
+  tl:[["Dec 16","Sync could not open Mitti (login needed)","Daily sync"]]},
+ {id:7,cat:"Open Accounting Issues",state:"wait",age:"With Emily 4 days",title:"Owner draw didn't go out, 1048",
+  facts:{Owner:"1048 - Sample Owner",Board:"Accounting card #112"},
+  next:"Waiting on Emily. Open the Accounting board card for details.",
+  claude:"Check the status of Accounting Request Board card #112 (owner 1048 draw) in AppFolio and Column and tell me where it stands.",
+  tl:[["Dec 12","Card opened on the Accounting board","Accounting board"],["Dec 14","Emily: reissuing via eCheck","Accounting board"]]},
+ {id:8,cat:"Work Orders",state:"done",age:"Done Dec 15",title:"Close WO-240, 4417 Oak Hollow garbage disposal",
+  facts:{Property:"4417 Oak Hollow",Owner:"1031 - Sample Owner",Vendor:"Matt Asher (in-house)",WO:"WO-240"},
+  next:"Closed and billed per the labeling rules.",claude:"",tl:[["Dec 15","Closed by Claude","AppFolio"]]}
+];
+let tab="move",cat="";
+const $=id=>document.getElementById(id);
+const counts=s=>items.filter(i=>s==="move"?(i.state==="move"||i.state==="fail"):i.state===s).length;
+function render(){
+  $("tabs").innerHTML=[["move","My move"],["wait","Waiting on"],["done","Completed"]].map(([k,l])=>`<button class="tab ${tab===k?"on":""}" onclick="tab='${k}';render()">${l}<span>${counts(k)}</span></button>`).join("");
+  const pool=items.filter(i=>tab==="move"?(i.state==="move"||i.state==="fail"):i.state===tab);
+  $("chips").innerHTML=`<button class="chip ${cat?"":"on"}" onclick="cat='';render()">All</button>`+CATS.map(c=>{const n=pool.filter(i=>i.cat===c).length;return `<button class="chip ${cat===c?"on":""}" onclick="cat='${c}';render()">${c} ${n?"("+n+")":""}</button>`}).join("");
+  if(cat&&tab==="move"&&pool.filter(i=>i.cat===cat).length>1)$("chips").innerHTML+=`<button class="ib claude" onclick="copyAll()">Copy all ${cat} for Claude</button>`;
+  const show=pool.filter(i=>!cat||i.cat===cat);
+  const fail=show.filter(i=>i.state==="fail"),rest=show.filter(i=>i.state!=="fail");
+  let h="";
+  if(fail.length)h+=`<h3>Needs you</h3>`+fail.map(card).join("");
+  if(rest.length)h+=(fail.length?`<h3>${tab==="move"?"My move":""}</h3>`:"")+rest.map(card).join("");
+  if(!show.length)h=`<div class="card" style="padding:18px 20px">Nothing here.</div>`;
+  $("list").innerHTML=h;
+}
+function card(i){
+  const cls=i.state==="fail"?"fail":i.state==="wait"?"wait":i.over?"over":"";
+  const ageTag=i.state==="fail"?"red":i.over?"red":i.state==="done"?"green":"grey";
+  const facts=Object.entries(i.facts).map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join("");
+  const tl=i.tl.map(([d,t,s,f])=>`<li class="${f?"future":""}"><div class="when">${d}<span class="src">${s}</span></div>${t}</li>`).join("");
+  const acts=i.state==="done"?`<button class="ib" onclick="reopen(${i.id})">Reopen</button>`:
+    `<button class="ib done" onclick="done(${i.id})">&#10003; Done</button><button class="ib claude" onclick="copyC(${i.id})">Copy for Claude</button>`;
+  return `<div class="card task ${cls}" id="t${i.id}">
+   <div class="t-top"><div class="t-main" onclick="this.closest('.task').classList.toggle('open')">
+    <div class="t-tags"><span class="tag cat">${i.cat}</span><span class="tag ${ageTag}">${i.age}</span></div>
+    <h4 class="t-title">${i.title}</h4><div class="facts">${facts}</div></div>
+    <div class="t-act">${acts}</div></div>
+   <div class="next"><b>${i.state==="wait"?"Waiting:":i.state==="done"?"Result:":"Next:"}</b> ${i.next}</div>
+   <div class="tl"><ol>${tl}</ol><div class="addnote"><input placeholder="Add a note to the timeline"><button class="ib">Add</button></div></div>
+  </div>`;
+}
+function done(id){const i=items.find(x=>x.id===id);i.state="done";i.age="Done today";toast("Moved to Completed: "+i.title);render()}
+function reopen(id){const i=items.find(x=>x.id===id);i.state="move";i.age="Reopened";render()}
+function copyC(id){const i=items.find(x=>x.id===id);navigator.clipboard&&navigator.clipboard.writeText(i.claude).catch(()=>{});toast("Copied. Paste into Claude:<code>"+i.claude+"</code>")}
+function copyAll(){const t=items.filter(i=>i.cat===cat&&i.state==="move").map((i,n)=>(n+1)+". "+i.claude).join("\n");navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast("Copied "+cat+" batch:<code>"+t+"</code>")}
+$("sync").onclick=()=>{const t="Run my Paragon daily sync using the paragon-daily-sync skill and update my board.";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast("Copied. Paste into Claude:<code>"+t+"</code>")};
+$("pm").onchange=e=>{$("boardName").textContent=e.target.value+"'s Board"};
+let tt;function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",4200)}
+render();
+</script>
+</div>
+</body>
+</html>
