@@ -199,7 +199,17 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C2545;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:680px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:60}
 .toast code{display:block;margin-top:6px;font:12px/1.45 ui-monospace,monospace;color:#E6CF98;white-space:pre-wrap}
 .srcs{display:flex;flex-direction:column;gap:9px}
-.src{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.src{display:flex;align-items:center;gap:10px;font-size:12.5px;cursor:pointer;padding:4px 6px;margin:-4px -6px;border-radius:8px}
+.src:hover{background:#F2F5FA}
+.src i.man{background:#7E8DA3}
+.src em{font-style:normal;font-size:10.5px;font-weight:700;color:#A9822F;margin-left:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(12,28,52,.35);display:none;align-items:center;justify-content:center;z-index:70}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:440px;max-width:92vw;padding:22px;box-shadow:0 20px 50px rgba(12,28,52,.3)}
+.modal h3{margin:0 0 6px;font-size:19px}
+.modal p{margin:0 0 10px;font-size:13.5px;color:#33405A;line-height:1.5}
+.modal ol{margin:6px 0 14px 18px;padding:0;font-size:13.5px;line-height:1.6}
+.modal .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .src i{flex:none;width:9px;height:9px;border-radius:50%;background:#22A35A}
 .src i.part{background:#E0A030}.src i.off{background:#C5CDD8}
 .src b{font-weight:700;min-width:0;flex:1}
@@ -343,6 +353,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <div class="drawer-bg" id="dbg" onclick="closeDr()"></div>
 <aside class="drawer" id="dr" aria-label="Task details"></aside>
 <div class="toast" id="toast"></div>
+<div class="modal-bg" id="mbg" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal" id="mdl"></div></div>
 
 <!-- icons -->
 <svg width="0" height="0" style="position:absolute">
@@ -444,13 +455,21 @@ function render(){
   $("fu").innerHTML=w.slice(0,5).map(i=>`<div style="cursor:pointer" onclick="openDr(${i.id})"><span class="clk">${ic("i-clock")}</span><span class="t"><b>${esc(i.who)}</b><span>${esc(i.what)}</span></span><span class="until">${esc(i.sub)}</span></div>`).join("");
   $("syncN").textContent=L.length;
   const S=data.sources||[];
-  $("srcs").innerHTML=S.length?S.map(x=>`<div class="src" title="${esc(x.note||"")}"><i class="${x.ok===true?"":x.ok==="partial"?"part":"off"}"></i><b>${esc(x.name)}</b><span>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
+  $("srcs").innerHTML=S.length?S.map((x,k)=>`<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off"}"></i><b>${esc(x.name)}${x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":""}</b><span>${x.ok==="manual"?"manual":x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
   $("syncSub").textContent="Last synced: "+(data.updated?ago(data.updated)+(data.updatedBy?" by "+data.updatedBy:""):"never");
-  const bad=S.filter(x=>x.ok!==true);$("syncH").textContent=bad.length?"Synced, "+bad.length+" source"+(bad.length>1?"s":"")+" need attention":"Sync complete";
+  const bad=S.filter(x=>x.ok!==true&&x.ok!=="manual");$("syncH").textContent=bad.length?"Synced, "+bad.length+" source"+(bad.length>1?"s":"")+" need attention":"Sync complete";
   $("syncBox").style.background=bad.length?"#FFF6E5":"#EDF6F0";
-  $("syncSrc").textContent=S.filter(x=>x.ok).length+" of "+S.length+" sources";
+  $("syncSrc").textContent=S.filter(x=>x.ok===true).length+" of "+S.length+" sources";
   updBatch();
 }
+const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"https://dumptruckdave7.github.io/request-board/","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com"};
+function srcInfo(k){const x=(data.sources||[])[k];if(!x)return;const url=SRC_URL[x.name]||"";const ok=x.ok===true,man=x.ok==="manual";
+ const prompt=man?`Run paragon-inspection-tracker to pull new ${x.name} inspections, then update my PM Task Board's sync status for ${x.name}.`:`Reconnect ${x.name} for my PM Task Board: open ${url||x.name} in the built-in browser, stop at the sign-in so I can log in, then re-read ${x.name} since its last sync and update my board and its sync status.`;
+ window._srcPrompt=prompt;
+ $("mdl").innerHTML=`<h3>${esc(x.name)}</h3><p><b>${ok?"Connected":man?"Manual for now":x.ok==="partial"?"Partly read":"Not connected"}</b>${x.last?" &middot; last read "+esc(ago(x.last)):""}</p>${x.note?`<p>${esc(x.note)}</p>`:""}
+ ${ok?"<p>Nothing to do. Claude reads this at every sync.</p>":man?"<p>Claude reads this when you run the inspection step. Copy the prompt below and paste it into Claude when you want it pulled.</p>":`<ol><li>Click <b>Open ${esc(x.name)}</b> and sign in if it asks.</li><li>Click <b>Copy reconnect prompt</b> and paste it into Claude (desktop app).</li><li>Claude stops at any sign-in for you, then catches up from the last sync.</li></ol>`}
+ <div class="row2">${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(x.name)}</a>`:""}${ok?"":`<button class="btn gold" onclick="copyText(window._srcPrompt,'Copied. Paste into Claude:')">Copy ${man?"prompt":"reconnect prompt"}</button>`}<button class="btn" onclick="$('mbg').classList.remove('open')">Close</button></div>`;
+ $("mbg").classList.add("open")}
 function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" hr ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
 function row(i){
   const red=i.st==="over"||i.st==="need";
@@ -512,8 +531,9 @@ async function start(){
   msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
   account=msal.getAllAccounts()[0]||null;
   const go=async()=>{me=whoAmI();if(!me){$("siMsg").textContent="This account doesn't have a PM board.";return}
-    if(ADMINS.includes(me)){const names=await listBoards();$("pmmenu").innerHTML='<small>Switch board (David and Eric only)</small>'+names.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}else{$("pmname").querySelector("svg").style.display="none";$("sb-all").style.display="none"}
-    try{await loadBoard(ADMINS.includes(me)&&me==="Eric Bonick"?"David Tyree":me)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}};
+    if(ADMINS.includes(me)){const names=(await listBoards()).filter(n=>me==="David Tyree"||n!=="David Tyree");$("pmmenu").innerHTML='<small>Switch board (David and Eric only)</small>'+names.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}else{$("pmname").querySelector("svg").style.display="none";$("sb-all").style.display="none"}
+    let first=me;if(me==="Eric Bonick"){const n=(await listBoards()).filter(x=>x!=="David Tyree");first=n.includes("Eric Bonick")?"Eric Bonick":n[0];if(!first){$("siMsg").textContent="No PM boards yet.";return}}
+    try{await loadBoard(first)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}};
   $("siBtn").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await go()}catch(e){$("siMsg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};
   if(account)await go();
 }
