@@ -41,7 +41,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .s-sub>span:not(.badge){overflow:hidden;text-overflow:ellipsis}
 .s-sub.on{background:rgba(255,255,255,.10);box-shadow:none;color:#fff}
 .badge{margin-left:auto;min-width:26px;height:20px;padding:0 7px;border-radius:6px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff}
-.badge.red{background:#E03A2F}.badge.blue{background:#2F7CE0}.badge.grey{background:#5A6B84}.badge.gold{background:#C9A24A}
+.badge.yellow{background:#E5A500}.badge.green{background:#22A35A}.badge.purple{background:#7B4FD1}.badge.red{background:#E03A2F}.badge.blue{background:#2F7CE0}.badge.grey{background:#5A6B84}.badge.gold{background:#C9A24A}
 .mtn{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0}
 
 /* ---------- top nav ---------- */
@@ -80,7 +80,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .right{grid-column:2/3;grid-row:1/4;display:flex;flex-direction:column;gap:18px}
 
 /* stat cards */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stat{padding:14px 12px!important;gap:10px!important}.stat svg.i{width:28px!important;height:28px!important}.stat b{font-size:24px!important}.stat .lbl strong{font-size:14px!important}.stat .lbl span{font-size:11px!important}
 .stat{display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:12px;border-left:5px solid;box-shadow:0 1px 2px rgba(12,28,52,.05),0 6px 16px rgba(12,28,52,.06);cursor:pointer;text-align:left;border-top:none;border-right:none;border-bottom:none;font-family:inherit}
 .stat svg.i{width:34px;height:34px;stroke-width:2.2}
 .stat b{font-size:28px;font-weight:800;line-height:1}
@@ -91,6 +92,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .stat.blue{background:#EAF2FD;border-color:#2F7CE0}.stat.blue svg.i{color:#1F5FBF}
 .stat.grey{background:#F1F4F8;border-color:#7E8DA3}.stat.grey svg.i{color:#33405A}
 .stat.gold{background:#FBF3E2;border-color:#C9A24A}.stat.gold svg.i{color:#8A6A22}
+.stat.yellow{background:#FFF7DB;border-color:#E5A500}.stat.yellow svg.i,.stat.yellow b,.stat.yellow strong{color:#9A6B00}
+.stat.blue{background:#EAF2FD;border-color:#2F7CE0}.stat.blue svg.i,.stat.blue b,.stat.blue strong{color:#1F5FBF}
+.stat.green{background:#E9F6EE;border-color:#22A35A}.stat.green svg.i,.stat.green b,.stat.green strong{color:#1E7A45}
+.stat.purple{background:#F1EBFB;border-color:#7B4FD1}.stat.purple svg.i,.stat.purple b,.stat.purple strong{color:#5B33B0}
 .stat.sel{outline:2px solid currentColor;outline-offset:-2px}
 
 /* chips */
@@ -112,7 +117,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 /* table */
 .tbl{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);overflow:hidden}
-.row{display:grid;grid-template-columns:34px minmax(170px,2.1fr) minmax(120px,1.3fr) minmax(80px,.8fr) 70px 100px minmax(160px,1.7fr) 86px;align-items:center;gap:10px;padding:0 14px}
+.row{display:grid;grid-template-columns:30px minmax(150px,2fr) minmax(100px,1.2fr) minmax(70px,.8fr) 66px 76px minmax(140px,1.7fr) 78px;align-items:center;gap:8px;padding:0 12px}
 .thead{font-size:13.5px;font-weight:700;color:#0C1C34;background:#F6F8FB;border-bottom:1px solid #E6EBF2;height:42px}
 .grp{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#E6ECF4;border-top:1px solid #DCE3ED;cursor:pointer;font-size:15px;font-weight:700}
 .grp.hot{background:#FBE3E3}
@@ -130,10 +135,12 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sev{position:relative;padding-left:12px;display:flex;align-items:center}
 .sev:before{content:"";position:absolute;left:0;top:-14px;bottom:-14px;width:4px;border-radius:2px;background:var(--bar)}
 .sev svg{width:20px;height:20px}
+.sti{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.sti svg.i{width:16px!important;height:16px!important;stroke-width:2.4}
 .prop b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prop small{display:block;font-size:11.5px;color:#4E5869;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx{font-size:12px;line-height:1.35}
-.nx.red{color:#D0271D;font-weight:600}
+.nx.red{color:#D0271D;font-weight:600}.nx.amber{color:#9A6B00;font-weight:600}
 .nx small{display:block;font-weight:500}
 .acts{display:flex;gap:8px;justify-content:flex-end}
 .act{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid}
@@ -177,7 +184,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .dr-head h2{margin:6px 0 4px;font-size:20px;font-weight:800}
 .dr-tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:#EEF2F8;color:#33405A}
-.tag.red{background:#FBE3E3;color:#B3261E}.tag.gold{background:#FBF3E2;color:#8A6A22}
+.tag.red{background:#FBE3E3;color:#B3261E}.tag.blue{background:#EAF2FD;color:#1F5FBF}.tag.green{background:#E9F6EE;color:#1E7A45}.tag.purple{background:#F1EBFB;color:#5B33B0}.tag.gold{background:#FBF3E2;color:#8A6A22}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-top:14px}
 .facts dt{color:#4E5869}.facts dd{margin:0;font-weight:600}
 .dr-next{margin-top:14px;background:#F4F7FC;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
@@ -336,7 +343,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
       </div>
       <div class="batch" id="batch"><span id="batchN">0 selected</span><button class="btn gold" onclick="copySelected()">Copy selected for Claude</button><button class="btn" onclick="doneSelected()">Mark done</button><button class="btn" onclick="clearSel()">Clear</button></div>
       <div class="tbl">
-        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span>Property / Task</span><span class="c-own">Owner (Client #)</span><span class="c-ten">Tenant</span><span class="c-wo">WO #</span><span class="c-amt">Amount / Balance</span><span class="c-nx">Next / Status</span><span></span></div>
+        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span>Property / Task</span><span class="c-own">Owner (Client #)</span><span class="c-ten">Tenant</span><span class="c-wo">WO #</span><span class="c-amt">Amount</span><span class="c-nx">Next / Status</span><span></span></div>
         <div id="rows"></div>
       </div>
     </div>
@@ -402,6 +409,12 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <symbol id="i-useradd" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></symbol>
  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol>
  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16v0"/></symbol>
+ <symbol id="i-st-over" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+ <symbol id="i-st-today" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+ <symbol id="i-st-todo" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6"/></symbol>
+ <symbol id="i-st-wait" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol>
+ <symbol id="i-st-need" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M3 13v2M21 13v2"/></symbol>
+ <symbol id="i-st-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -433,10 +446,13 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
 const live=()=>items.filter(i=>i.st!=="done");
-function norm(){items.forEach(i=>{if(i.st==="move"&&i.due&&i.due<TODAY)i.st="over";if(i.st==="over"&&i.due&&i.due>=TODAY)i.st="move"})}
+function norm(){items.forEach(i=>{if(["move","over","today"].includes(i.st)){i.st=!i.due?"move":i.due<TODAY?"over":i.due===TODAY?"today":"move"}})}
 const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
+const stIcon=st=>`<span class="sti" style="background:${ST_COLOR[st]}"><svg class="i"><use href="#${ST_ICON[st]}"/></svg></span>`;
 const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
-const STATES=[["over","Overdue","red","i-alert","Action past due"],["move","My Move","blue","i-play","Requires PM action"],["wait","Waiting","grey","i-clock","Waiting on owner, vendor or tenant"],["need","Help the Clanker","gold","i-user","Claude started, needs your input"]];
+const STATES=[["over","Overdue","red","i-st-over","Past its due date"],["today","Action Today","yellow","i-st-today","Due today"],["move","To Do","blue","i-st-todo","Coming up, your move"],["wait","Waiting","green","i-st-wait","On a vendor, owner or tenant"],["need","Help the Clanker","purple","i-st-need","Claude started, needs your input"]];
+const ST_COLOR={over:"#E03A2F",today:"#E5A500",move:"#2F7CE0",wait:"#22A35A",need:"#7B4FD1",done:"#8A94A6"};
+const ST_ICON={over:"i-st-over",today:"i-st-today",move:"i-st-todo",wait:"i-st-wait",need:"i-st-need",done:"i-st-done"};
 
 function filtered(){
   let l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
@@ -444,20 +460,20 @@ function filtered(){
   if(view.cat)l=l.filter(i=>i.cat===view.cat);
   if(view.prop)l=l.filter(i=>i.prop===view.prop);
   if(view.q){const q=view.q.toLowerCase();l=l.filter(i=>[i.prop,i.task,i.owner,i.tenant,i.vendor,i.wo,i.next].join(" ").toLowerCase().includes(q))}
-  const rank={need:0,over:1,move:2,wait:3,done:4};
+  const rank={need:0,over:1,today:2,move:3,wait:4,done:5};
   l.sort(view.sort==="prop"?(a,b)=>a.prop.localeCompare(b.prop,undefined,{numeric:true}):view.sort==="due"?(a,b)=>a.due.localeCompare(b.due):(a,b)=>rank[a.st]-rank[b.st]||a.due.localeCompare(b.due));
   return l;
 }
 function render(){
   const L=live();
   /* sidebar inbox */
-  $("g-inbox").innerHTML=STATES.map(([k,n,c,i])=>`<button class="s-item s-sub ${view.st===k?"on":""}" onclick="setSt('${k}')">${ic(i)}<span>${n}</span><span class="badge ${c}">${L.filter(x=>x.st===k).length}</span></button>`).join("");
+  $("g-inbox").innerHTML=STATES.map(([k,n,c,i])=>`<button class="s-item s-sub ${view.st===k?"on":""}" onclick="setSt('${k}')">${ic(i)}<span>${n}</span><span class="badge ${c}">${L.filter(x=>x.st===k).length}</span></button>`).join("")+`<button class="s-item s-sub ${view.st==="done"?"on":""}" onclick="setSt('done')">${ic("i-st-done")}<span>Completed</span><span class="badge">${items.filter(x=>x.st==="done").length}</span></button>`;
   $("g-cat").innerHTML=CATS.map(c=>`<button class="s-item s-sub ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${ic(c.ic)}<span>${c.n}</span><span class="badge">${L.filter(x=>x.cat===c.k).length}</span></button>`).join("");
   $("sb-done").classList.toggle("on",view.st==="done");
   /* stats */
   $("stats").innerHTML=STATES.map(([k,n,c,i,s])=>`<button class="stat ${c} ${view.st===k?"sel":""}" onclick="setSt('${k}')">${ic(i)}<b>${L.filter(x=>x.st===k).length}</b><span class="lbl"><strong>${n}</strong><span>${s}</span></span></button>`).join("");
   /* chips */
-  $("chips").innerHTML=`<button class="chip ${!view.cat&&view.st==="all"?"on":""}" onclick="view.cat='';view.st='all';render()">All Actions (${L.length})</button>`+CATS.map(c=>`<button class="chip ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${c.chip} (${L.filter(x=>x.cat===c.k).length})</button>`).join("");
+  $("chips").innerHTML=`<button class="chip ${!view.cat&&view.st==="all"?"on":""}" onclick="view.cat='';view.st='all';render()">All Actions (${L.length})</button>`+`<button class="chip done-chip ${view.st==="done"?"on":""}" onclick="setSt('done')">Completed (${items.filter(x=>x.st==="done").length})</button>`+CATS.map(c=>`<button class="chip ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${c.chip} (${L.filter(x=>x.cat===c.k).length})</button>`).join("");
   /* rows grouped by category */
   const l=filtered();let h="";
   CATS.forEach(c=>{
@@ -509,21 +525,21 @@ setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{})},6
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadData(true).catch(()=>{})});
 function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60),mm=m%60;if(h<24)return h+" hr"+(mm?" "+mm+" min":"")+" ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
 function row(i){
-  const red=i.st==="over"||i.st==="need";
+  const red=i.st==="over";
   return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
-   <span class="cell prop"><span class="sev" style="--bar:${SEV[i.sev][0]}">${sevIcon(i.sev)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${esc(i.task)}</small></span></span>
+   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${esc(i.task)}</small></span></span>
    <span class="cell c-own">${esc(i.owner)}</span>
    <span class="cell c-ten">${esc(i.tenant)||"&mdash;"}</span>
    <span class="cell c-wo">${esc(i.wo)||"&mdash;"}</span>
-   <span class="cell c-amt">${esc(i.amt)||"&mdash;"}</span>
-   <span class="cell c-nx nx ${red?"red":""}">${esc(i.next)}<small>${esc(i.sub)}</small></span>
+   <span class="cell c-amt">${i.cat==="del"&&i.amt?esc(i.amt):""}</span>
+   <span class="cell c-nx nx ${red?"red":i.st==="today"?"amber":""}">${esc(i.next)}<small>${esc(i.sub)}</small></span>
    <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
 function openDr(id){
   const i=items.find(x=>x.id===id);open=id;const cat=CATS.find(c=>c.k===i.cat);
-  const st={over:["Overdue","red"],move:["My move","gold"],wait:["Waiting","grey"],need:["Needs me","red"],done:["Completed","grey"]}[i.st];
+  const st={over:["Overdue","red"],today:["Action today","gold"],move:["To do","blue"],wait:["Waiting","green"],need:["Help the Clanker","purple"],done:["Completed","grey"]}[i.st];
   const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
   $("dr").innerHTML=`<div class="dr-head"><button class="x" onclick="closeDr()">${ic("i-x")}</button>
    <div class="dr-tags"><span class="tag gold">${cat.n}</span><span class="tag ${st[1]}">${st[0]}</span></div>
