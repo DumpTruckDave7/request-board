@@ -205,7 +205,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .dr-foot .btn{flex:1;justify-content:center}
 .btn.navy{background:#0C2545;border-color:#0C2545;color:#fff}
 
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C2545;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:680px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:60}
+.toast{cursor:default;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C2545;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:680px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:60}
 .toast code{display:block;margin-top:6px;font:12px/1.45 ui-monospace,monospace;color:#E6CF98;white-space:pre-wrap}
 .srcs{display:flex;flex-direction:column;gap:9px}
 .src{display:flex;align-items:center;gap:10px;font-size:12.5px;cursor:pointer;padding:4px 6px;margin:-4px -6px;border-radius:8px}
@@ -617,7 +617,10 @@ function copyOne(id){copyText(items.find(x=>x.id===id).claude+CHECK_ALL(1),"Copi
 function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my PM Task Board in SharePoint (Claude Tools/PM Task Board), including the sync status for each system.","Copied. Paste into Claude:")}
-let tt;function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",4500)}
+let tt,tHover=false;function hideSoon(ms){clearTimeout(tt);tt=setTimeout(()=>{if(!tHover)$("toast").style.display="none"},ms)}
+function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";hideSoon(4500)}
+document.addEventListener("mouseover",e=>{const on=e.target.closest&&(e.target.closest("#toast")||e.target.closest(".btn.brief"));if(on&&$("toast").style.display==="block"){tHover=true;clearTimeout(tt)}});
+document.addEventListener("mouseout",e=>{const from=e.target.closest&&(e.target.closest("#toast")||e.target.closest(".btn.brief"));const to=e.relatedTarget&&e.relatedTarget.closest&&(e.relatedTarget.closest("#toast")||e.relatedTarget.closest(".btn.brief"));if(from&&!to){tHover=false;hideSoon(1500)}});
 $("q").oninput=e=>{view.q=e.target.value;render()};
 $("sort").onchange=e=>{view.sort=e.target.value;render()};
 $("pfilter").onchange=e=>{view.prop=e.target.value;render()};
