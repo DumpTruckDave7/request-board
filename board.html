@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Paragon Hub">
 <link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -197,6 +198,16 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C2545;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:680px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:60}
 .toast code{display:block;margin-top:6px;font:12px/1.45 ui-monospace,monospace;color:#E6CF98;white-space:pre-wrap}
+.srcs{display:flex;flex-direction:column;gap:9px}
+.src{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.src i{flex:none;width:9px;height:9px;border-radius:50%;background:#22A35A}
+.src i.part{background:#E0A030}.src i.off{background:#C5CDD8}
+.src b{font-weight:700;min-width:0;flex:1}
+.src span{color:#4E5869;font-size:11.5px;white-space:nowrap}
+.signin{grid-column:1/2;grid-row:3;background:#fff;border-radius:14px;padding:40px;text-align:center;box-shadow:0 8px 22px rgba(12,28,52,.07)}
+.signin h2{margin:0 0 8px}.signin p{color:#4E5869;margin:0 0 18px}
+.sumbox{margin-top:16px;background:#EDF6F0;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.sumbox h4{color:#1E6B3A!important;margin-bottom:6px!important}
 .beta{grid-column:1/2;grid-row:1;font-size:12px;color:#8A6A22;background:#FFF3D6;border-radius:10px;padding:8px 12px}
 
 @media (max-width:1280px){.content{grid-template-columns:1fr}.right{grid-column:1/2;grid-row:4;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
@@ -272,13 +283,14 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   </header>
 
   <div class="content">
-    <div class="beta">Beta: layout preview with sample data. Live boards for each PM are coming next.</div>
+    <div class="beta" id="beta">Beta: your board loads from SharePoint after you sign in with your Paragon Microsoft account.</div>
+    <div class="signin" id="signin" style="display:none"><div><h2>Sign in to see your board</h2><p id="siMsg">Use your Paragon Microsoft account. Your board is private to you; David and Eric can view all boards.</p><button class="btn gold" id="siBtn">Sign in with Microsoft</button></div></div>
     <div class="titlebar">
       <div>
-        <div class="tb-name" id="pmname"><h1 id="boardTitle">PM Task Board - Matt Nelson</h1><svg class="i"><use href="#i-down"/></svg>
+        <div class="tb-name" id="pmname"><h1 id="boardTitle">PM Task Board</h1><svg class="i"><use href="#i-down"/></svg>
           <div class="pm-menu" id="pmmenu"><small>Switch board (David and Eric only)</small></div>
         </div>
-        <div class="tb-meta" id="boardMeta">106 Doors<i>|</i>NE &bull; CO &bull; NM</div>
+        <div class="tb-meta" id="boardMeta"></div>
       </div>
       <div class="tb-btns">
         <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
@@ -304,6 +316,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
     <div class="right">
       <div class="rcard">
+        <h3><svg class="i"><use href="#i-sync"/></svg>Sync Status</h3>
+        <div class="srcs" id="srcs"></div>
+      </div>
+      <div class="rcard">
         <h3><svg class="i"><use href="#i-cal"/></svg><span id="dlTitle">Upcoming Deadlines</span></h3>
         <div class="dl" id="dl"></div>
       </div>
@@ -313,9 +329,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
       </div>
       <div class="rcard">
         <h3><svg class="i"><use href="#i-layers"/></svg>Daily Sync</h3>
-        <div class="sync-sub">Last synced: Today at 8:12 AM</div>
-        <div class="sync-ok"><div class="h"><span><svg class="i" style="width:16px;height:16px;stroke-width:3"><use href="#i-check"/></svg></span>Sync complete</div>
-        <p><span id="syncN">41</span> items checked across AppFolio, ClerkChat, Mitti, Column and Outlook.</p></div>
+        <div class="sync-sub" id="syncSub">Last synced: -</div>
+        <div class="sync-ok" id="syncBox"><div class="h"><span><svg class="i" style="width:16px;height:16px;stroke-width:3"><use href="#i-check"/></svg></span><b id="syncH">Sync complete</b></div>
+        <p><span id="syncN">0</span> open items across <span id="syncSrc">your systems</span>.</p></div>
         <button class="btn gold sync-now" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board Now</button>
       </div>
     </div>
@@ -373,61 +389,23 @@ const CATS=[
  {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
  {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"}
 ];
-const BOARDS={
- "Matt Nelson":{meta:"106 Doors<i>|</i>NE &bull; CO &bull; NM"},
- "Brian Fidler":{meta:"Sample<i>|</i>NE"},
- "Biquiana Rivas":{meta:"Sample<i>|</i>NE"},
- "David Tyree":{meta:"Sample<i>|</i>NE"}
-};
-/* state: over = overdue, move = my move, wait = waiting, need = needs me (Claude couldn't finish), done */
-let items=[
- {id:1,cat:"wo",st:"over",sev:"red",prop:"2618 Weber St",task:"HVAC not heating - no heat since 12/10",owner:"1048 - John Carter",tenant:"R. James",vendor:"Omaha HVAC",wo:"WO-245",amt:"$385.00 (est.)",next:"Next: Approve quote and schedule",sub:"Overdue (due Dec 12)",due:"2026-12-12",
-  claude:"Run the work order workflow for WO-245 at 2618 Weber St (owner 1048 - John Carter, tenant R. James): owner approved the Omaha HVAC quote ($385 est.). Schedule the vendor and draft the tenant text. Do not send anything.",
-  tl:[["Dec 10, 7:40 PM","Tenant reported no heat","AppFolio text"],["Dec 11, 9:10 AM","WO-245 created, Omaha HVAC assigned","AppFolio"],["Dec 11, 3:25 PM","Omaha HVAC quote $385 (igniter)","Outlook"],["Dec 12, 10:02 AM","Quote sent to owner for approval","Outlook"],["Dec 15, 8:47 AM","Owner approved by text","AppFolio text"]]},
- {id:2,cat:"wo",st:"wait",sev:"orange",prop:"918 Pine Ridge Dr",task:"Water leak - under kitchen sink",owner:"1048 - John Carter",tenant:"D. Invoice",vendor:"Dale Richter",wo:"WO-246",amt:"$612.00",next:"Waiting on vendor quote",sub:"Until Dec 17",due:"2026-12-17",who:"Dale Richter (Vendor)",what:"Quote - 918 Pine Ridge Dr",
-  claude:"Check ClerkChat and email for Dale Richter's quote on WO-246 at 918 Pine Ridge Dr. If it's in, draft the owner approval email to 1048 - John Carter. Do not send it.",
-  tl:[["Dec 13","Tenant reported a leak under the sink","AppFolio"],["Dec 14","Dale inspected, said quote by Wednesday","ClerkChat"],["Dec 17","Quote due","Expected",1]]},
- {id:3,cat:"inv",st:"move",sev:"orange",prop:"4407 N 33rd Ave",task:"Paint & drywall - work complete",owner:"1160 - Bennett Trust",tenant:"K. Lewis",vendor:"Sample Painting",wo:"WO-239",amt:"$1,240.00",next:"Next: Invoice vendor in AppFolio",sub:"Ready to close",due:"2026-12-16",
-  claude:"Run paragon-work-order-accounting to invoice and close out WO-239 at 4407 N 33rd Ave (owner 1160 - Bennett Trust, vendor invoice $1,240.00).",
-  tl:[["Dec 2","WO-239 created for paint and drywall","AppFolio"],["Dec 12","Vendor marked complete with photos","AppFolio"],["Dec 13","Invoice $1,240.00 emailed","Outlook billing@"]]},
- {id:4,cat:"del",st:"over",sev:"red",prop:"2210 Harlan St",task:"Rent - 7 days late",owner:"1120 - Miller Investments",tenant:"R. James",wo:"",amt:"$1,350.00",next:"Next: Send late notice (Day 7)",sub:"Overdue (due Dec 12)",due:"2026-12-12",
-  claude:"Draft a late rent notice for the tenant at 2210 Harlan St (owner 1120 - Miller Investments, balance $1,350.00, 7 days late). Check the AppFolio ledger and texts first. Do not send it.",
-  tl:[["Dec 1","Rent posted, not paid","AppFolio ledger"],["Dec 5","Reminder text sent","AppFolio text"],["Dec 6","Tenant said payment Friday","AppFolio text"],["Dec 8","Late fee posted, still unpaid","AppFolio ledger"]]},
- {id:5,cat:"lease",st:"move",sev:"blue",prop:"6401 Boyd St",task:"Prospect - application under review",owner:"1204 - Greenview LLC",tenant:"",wo:"",amt:"",next:"Next: Review and approve app",sub:"Due today",due:"2026-12-16",
-  claude:"Review the rental application for 6401 Boyd St (owner 1204 - Greenview LLC) in AppFolio against our screening criteria and summarize it for me. Do not approve or deny it.",
-  tl:[["Dec 14","Application submitted","AppFolio"],["Dec 15","Screening report back","AppFolio"]]},
- {id:6,cat:"ren",st:"move",sev:"orange",prop:"3314 Florence St",task:"Renewal - lease expires Jan 31",owner:"1108 - Lakeside Properties",tenant:"M. Ray",wo:"",amt:"",next:"Next: Send renewal offer",sub:"Due Dec 20",due:"2026-12-20",
-  claude:"Prepare the lease renewal for 3314 Florence St (owner 1108 - Lakeside Properties, tenant M. Ray, lease ends Jan 31). Check SharePoint for the newest signed lease first. Do not send it.",
-  tl:[["Nov 2","Lease within 90 days","Daily sync"],["Dec 9","Owner approved renewal terms","Outlook"]]},
- {id:7,cat:"insp",st:"wait",sev:"orange",prop:"7711 Curtis Ave",task:"Move-out inspection",owner:"1130 - Sample Owner",tenant:"M. Ray",wo:"",amt:"",next:"Waiting on tenant access",sub:"Until Dec 17",due:"2026-12-18",who:"Tenant (M. Ray)",what:"Access for inspection - 7711 Curtis Ave",
-  claude:"Check AppFolio texts for the tenant's reply about access for the move-out inspection at 7711 Curtis Ave and draft a follow-up text if there's no answer. Do not send it.",
-  tl:[["Dec 12","Asked tenant for access window","AppFolio text"],["Dec 17","Follow up if no reply","Expected",1]]},
- {id:8,cat:"comm",st:"wait",sev:"orange",prop:"2618 Weber St",task:"Owner approval - HVAC replacement",owner:"1048 - John Carter",tenant:"R. James",vendor:"Omaha HVAC",wo:"WO-247",amt:"$4,850.00",next:"Waiting on owner approval",sub:"Until Dec 16",due:"2026-12-16",who:"Owner (John Carter)",what:"Approve HVAC quote - 2618 Weber St",
-  claude:"Draft a short follow-up email to owner 1048 - John Carter about the $4,850 HVAC replacement quote on WO-247 at 2618 Weber St. Do not send it.",
-  tl:[["Dec 13","Replacement quote sent to owner","Outlook"],["Dec 16","Follow up","Expected",1]]},
- {id:9,cat:"wo",st:"wait",sev:"blue",prop:"4407 N 33rd Ave",task:"Close confirmation",owner:"1160 - Bennett Trust",tenant:"K. Lewis",wo:"WO-239",amt:"",next:"Waiting on AppFolio close confirmation",sub:"Until Dec 15",due:"2026-12-15",who:"AppFolio",what:"Work order close confirmation - WO-239",
-  claude:"Check whether WO-239 at 4407 N 33rd Ave shows as closed in AppFolio and tell me what's missing if not.",
-  tl:[["Dec 15","Close submitted","AppFolio"]]},
- {id:10,cat:"onb",st:"move",sev:"blue",prop:"8024 Maple St",task:"New owner - PMA signed",owner:"Pending - Sample Owner",tenant:"",wo:"",amt:"",next:"Next: Finish owner onboarding",sub:"Due Dec 22",due:"2026-12-22",
-  claude:"Run paragon-owner-onboarding for the new owner at 8024 Maple St (PMA signed). Start from the signed PMA in AppFolio.",
-  tl:[["Dec 15","PMA signed","AppFolio"]]},
- {id:11,cat:"acct",st:"wait",sev:"blue",prop:"Owner 1048",task:"Owner draw didn't go out",owner:"1048 - John Carter",tenant:"",wo:"",amt:"$2,310.00",next:"Waiting on Emily",sub:"Card #112",due:"2026-12-19",who:"Emily (Accounting)",what:"Owner draw reissue - 1048",
-  claude:"Check the status of Accounting Request Board card #112 (owner 1048 draw, $2,310) in AppFolio and Column and tell me where it stands.",
-  tl:[["Dec 12","Card opened on the Accounting board","Accounting board"],["Dec 14","Emily: reissuing via eCheck","Accounting board"]]},
- {id:12,cat:"insp",st:"need",sev:"red",prop:"5820 Vane St",task:"File move-in inspection",owner:"1204 - Greenview LLC",tenant:"",wo:"",amt:"",next:"Claude couldn't finish: Mitti login expired",sub:"Sign in, then re-run",due:"2026-12-16",
-  claude:"Run paragon-document-filing for the move-in inspection at 5820 Vane St. Stop at the Mitti login so I can sign in.",
-  tl:[["Dec 16, 8:12 AM","Sync could not open Mitti (login needed)","Daily sync"]]}
-];
-const DEADLINES=[["Dec 16","Owner approval - 2618 Weber St"],["Dec 17","Vendor quote - 918 Pine Ridge Dr"],["Dec 18","Move-out inspection - 7711 Curtis Ave"],["Dec 20","Renewal offer - 3314 Florence St"],["Dec 22","Owner onboarding - 8024 Maple St"],["Jan 5","Lease start - 5820 Vane St"]];
-
+const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
+ REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+ FOLDER:"Claude Tools/PM Task Board"};
+const SCOPES=["Sites.ReadWrite.All"];
+const PEOPLE={david:"David Tyree",eric:"Eric Bonick",brian:"Brian Fidler",matthew:"Matt Nelson",matt:"Matt Nelson",biquiana:"Biquiana Rivas"};
+const ADMINS=["David Tyree","Eric Bonick"];
+let msal,account,me="",boardFile="",data={items:[],sources:[],deadlines:[]},items=[],DEADLINES=[];
+const TODAY=new Date().toISOString().slice(0,10);
 let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(),open=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
 const live=()=>items.filter(i=>i.st!=="done");
+function norm(){items.forEach(i=>{if(i.st==="move"&&i.due&&i.due<TODAY)i.st="over";if(i.st==="over"&&i.due&&i.due>=TODAY)i.st="move"})}
 const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
 const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
-const STATES=[["over","Overdue","red","i-alert","Action past due"],["move","My Move","blue","i-play","Requires PM action"],["wait","Waiting","grey","i-clock","Waiting on owner, vendor or tenant"],["need","Needs Me","gold","i-user","Claude started, needs your input"]];
+const STATES=[["over","Overdue","red","i-alert","Action past due"],["move","My Move","blue","i-play","Requires PM action"],["wait","Waiting","grey","i-clock","Waiting on owner, vendor or tenant"],["need","Help the Clanker","gold","i-user","Claude started, needs your input"]];
 
 function filtered(){
   let l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
@@ -465,8 +443,15 @@ function render(){
   $("fuTitle").textContent=`Follow-ups Waiting On (${w.length})`;
   $("fu").innerHTML=w.slice(0,5).map(i=>`<div style="cursor:pointer" onclick="openDr(${i.id})"><span class="clk">${ic("i-clock")}</span><span class="t"><b>${esc(i.who)}</b><span>${esc(i.what)}</span></span><span class="until">${esc(i.sub)}</span></div>`).join("");
   $("syncN").textContent=L.length;
+  const S=data.sources||[];
+  $("srcs").innerHTML=S.length?S.map(x=>`<div class="src" title="${esc(x.note||"")}"><i class="${x.ok===true?"":x.ok==="partial"?"part":"off"}"></i><b>${esc(x.name)}</b><span>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
+  $("syncSub").textContent="Last synced: "+(data.updated?ago(data.updated)+(data.updatedBy?" by "+data.updatedBy:""):"never");
+  const bad=S.filter(x=>x.ok!==true);$("syncH").textContent=bad.length?"Synced, "+bad.length+" source"+(bad.length>1?"s":"")+" need attention":"Sync complete";
+  $("syncBox").style.background=bad.length?"#FFF6E5":"#EDF6F0";
+  $("syncSrc").textContent=S.filter(x=>x.ok).length+" of "+S.length+" sources";
   updBatch();
 }
+function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" hr ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
 function row(i){
   const red=i.st==="over"||i.st==="need";
   return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
@@ -488,9 +473,9 @@ function openDr(id){
    <div class="dr-tags"><span class="tag gold">${cat.n}</span><span class="tag ${st[1]}">${st[0]}</span></div>
    <h2>${esc(i.prop)}</h2><div style="font-size:13px;color:#4E5869">${esc(i.task)}</div>
    <dl class="facts">${facts.map(f=>`<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>
-   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}</div></div>
-   <div class="dr-body"><h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
-   <div class="addn"><input placeholder="Add a note to the timeline"><button class="btn" style="padding:8px 14px">Add</button></div></div>
+   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}</div>${i.link?`<div style="margin-top:10px"><a href="${esc(i.link)}" target="_blank" rel="noopener" style="color:#1F5FBF;font-weight:700;font-size:13px">Open in AppFolio &rarr;</a></div>`:""}</div>
+   <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
+   <div class="addn"><input id="noteIn" placeholder="Add a note (calls, updates)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
    <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
   $("dr").classList.add("open");$("dbg").classList.add("open");render();
 }
@@ -502,30 +487,56 @@ function tog(id,on){on?sel.add(id):sel.delete(id);updBatch()}
 function updBatch(){$("batch").classList.toggle("show",sel.size>0);$("batchN").textContent=sel.size+" selected";$("cball").checked=sel.size>0&&filtered().every(i=>sel.has(i.id))}
 $("cball").onchange=e=>{filtered().forEach(i=>e.target.checked?sel.add(i.id):sel.delete(i.id));render()};
 function clearSel(){sel.clear();render()}
-function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render()}
-function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";render()}
-function doneSelected(){[...sel].forEach(done);sel.clear();render()}
+const stamp=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
+function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();save()}
+function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);i.tl.push([stamp(),v+" ("+(me.split(" ")[0]||"note")+")","Note"]);save();openDr(id)}
+async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
+const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
+async function save(){if(!boardFile)return;try{data.items=items;const r=await fetch(fpath(boardFile)+"/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(data,null,1)});if(!r.ok)throw new Error(r.status)}catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}
+async function loadBoard(name){
+  boardFile=CFG.FOLDER+"/"+name+".json";
+  const r=await fetch(fpath(boardFile)+"/content",{headers:{Authorization:"Bearer "+await token()}});
+  if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
+  items=data.items||[];DEADLINES=data.deadlines||[];norm();
+  $("boardTitle").textContent="PM Task Board - "+(data.pm||name);$("boardMeta").innerHTML=esc(data.meta||"");
+  $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
+  $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
+  $("signin").style.display="none";$(".left")&&0;document.querySelector(".left").style.display="";document.querySelector(".right").style.display="";
+  render();
+}
+async function listBoards(){try{const r=await fetch(fpath(CFG.FOLDER)+"/children?$select=name",{headers:{Authorization:"Bearer "+await token()}});const j=await r.json();return (j.value||[]).map(f=>f.name).filter(n=>/\.json$/.test(n)).map(n=>n.replace(/\.json$/,""))}catch(e){return []}}
+function whoAmI(){const n=((account&&(account.name||account.username))||"").trim();const f=n.split(/[\s@.]+/)[0].toLowerCase();if(/asher/i.test(n))return "";return PEOPLE[f]||n}
+async function start(){
+  document.querySelector(".left").style.display="none";document.querySelector(".right").style.display="none";$("signin").style.display="";
+  if(!window.msal){$("siMsg").textContent="Microsoft sign-in didn't load. Refresh the page.";return}
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  account=msal.getAllAccounts()[0]||null;
+  const go=async()=>{me=whoAmI();if(!me){$("siMsg").textContent="This account doesn't have a PM board.";return}
+    if(ADMINS.includes(me)){const names=await listBoards();$("pmmenu").innerHTML='<small>Switch board (David and Eric only)</small>'+names.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}else{$("pmname").querySelector("svg").style.display="none";$("sb-all").style.display="none"}
+    try{await loadBoard(ADMINS.includes(me)&&me==="Eric Bonick"?"David Tyree":me)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}};
+  $("siBtn").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await go()}catch(e){$("siMsg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};
+  if(account)await go();
+}
+function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();save()}
+function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 function copyText(t,label){navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 function copyOne(id){copyText(items.find(x=>x.id===id).claude,"Copied. Paste into Claude:")}
 function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n"),"Copied "+l.length+" tasks. Paste into Claude:")}
-function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my board.","Copied. Paste into Claude:")}
+function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my PM Task Board in SharePoint (Claude Tools/PM Task Board), including the sync status for each system.","Copied. Paste into Claude:")}
 let tt;function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",4500)}
 $("q").oninput=e=>{view.q=e.target.value;render()};
 $("sort").onchange=e=>{view.sort=e.target.value;render()};
-[...new Set(items.map(i=>i.prop))].sort().forEach(p=>$("pfilter").insertAdjacentHTML("beforeend",`<option>${esc(p)}</option>`));
 $("pfilter").onchange=e=>{view.prop=e.target.value;render()};
 document.querySelectorAll(".s-head").forEach(b=>b.onclick=()=>{b.classList.toggle("closed");$(b.dataset.g).classList.toggle("closed")});
 /* board switcher (David and Eric only, sample) */
-$("pmmenu").insertAdjacentHTML("beforeend",Object.keys(BOARDS).map(n=>`<button data-n="${n}">${n}</button>`).join(""));
-$("pmname").onclick=e=>{const b=e.target.closest("button[data-n]");if(b){const n=b.dataset.n;$("boardTitle").textContent="PM Task Board - "+n;$("boardMeta").innerHTML=BOARDS[n].meta;$("sb-mine-t").textContent="My Board ("+n.split(" ")[0]+")"}$("pmmenu").classList.toggle("open")};
+$("pmname").onclick=async e=>{const b=e.target.closest("button[data-n]");if(b){$("pmmenu").classList.remove("open");try{await loadBoard(b.dataset.n)}catch(x){toast(x.message)}return}if(ADMINS.includes(me))$("pmmenu").classList.toggle("open")};
 document.addEventListener("click",e=>{if(!e.target.closest("#pmname"))$("pmmenu").classList.remove("open")});
-$("sb-mine-t").textContent="My Board (Matt Nelson)";
-$("sb-mine").onclick=()=>{view={...view,st:"all",cat:""};render()};
+$("sb-mine").onclick=async()=>{view={...view,st:"all",cat:""};if(me&&boardFile!==CFG.FOLDER+"/"+me+".json"&&me!=="Eric Bonick"){try{await loadBoard(me)}catch(e){}}render()};
 $("sb-all").onclick=()=>$("pmmenu").classList.add("open");
 $("sb-done").onclick=()=>setSt("done");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
-render();
+start();
 </script>
 </body>
 </html>
