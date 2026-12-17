@@ -590,7 +590,8 @@ const dueDay=d=>String(d||"").slice(0,10);
 const dueTimed=d=>/T\d{2}:\d{2}/.test(String(d||""));
 const dueKey=i=>i.due?String(i.due):"9999-12-31";
 function norm(){const now=Date.now();items.forEach(i=>{if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
- i.waitLate=i.st==="wait"&&!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)})}
+ const sent=i.noReplySince?new Date(i.noReplySince).getTime():NaN;i.noReplyHrs=isNaN(sent)?null:Math.floor((now-sent)/36e5);
+ i.waitLate=i.st==="wait"&&((i.noReplyHrs!==null&&i.noReplyHrs>=48)||(!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)))})}
 const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
 const stIcon=st=>`<span class="sti" style="background:${ST_COLOR[st]}"><svg class="i"><use href="#${ST_ICON[st]}"/></svg></span>`;
 const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
@@ -615,7 +616,7 @@ function hello(L){const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good
  let m=[];if(!mine)m.push("You're looking at "+esc(owner.split(" ")[0])+"'s board.");
  const now=[];if(o)now.push("<b>"+pl(o,"thing is","things are")+" past due</b>");if(t)now.push("<b>"+t+" need"+(t===1?"s":"")+" you today</b>");
  if(now.length)m.push((mine?"":"For them, ")+now.join(" and ")+".");else m.push(mine?"Nothing is past due or due today. Nice work.":"Nothing is past due or due today.");
- if(c)m.push("Claude needs your input on "+c+".");if(w)m.push(pl(w,"item is","items are")+" waiting on someone else, so nothing to do there yet.");
+ if(c)m.push("Claude needs your input on "+c+".");const nr=L.filter(x=>x.st==="wait"&&x.noReplyHrs!==null&&x.noReplyHrs>=48).length;if(nr)m.push("<b>"+pl(nr,"person hasn't","people haven't")+" replied in 48+ hours.</b>");if(w)m.push(pl(w,"item is","items are")+" waiting on someone else, so nothing to do there yet.");
  $("boardMeta").innerHTML=m.join(" ")}
 function render(){
   const L=live();
@@ -706,6 +707,7 @@ function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replac
 function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
 function dueTxt(i){if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(dueDay(i.due)+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
  if(isNaN(d))return "Due date unreadable: "+String(i.due);
+ if(i.st==="wait"&&i.noReplyHrs!==null){const sd=new Date(i.noReplySince).toLocaleDateString("en-US",{month:"short",day:"numeric"});return i.noReplyHrs>=48?"LATE: no reply in "+i.noReplyHrs+" hrs (sent "+sd+")":"Sent "+sd+", no reply yet; late at 48 hrs"}
  if(i.st==="wait")return i.waitLate?"Waited past "+md+": follow up":"Waiting until "+md;
  if(dueTimed(i.due)){const at=new Date(i.due),hrs=Math.round((Date.now()-at)/36e5),tm=at.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});if(hrs>0)return "Due "+md+" "+tm+" ("+hrs+" hour"+(hrs>1?"s":"")+" late)";return "Due "+(n===0?"today":n===-1?"tomorrow":md)+" at "+tm}if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
 function showTip(e,id){const i=items.find(x=>x.id===id);if(!i)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=`<b>${esc(i.prop)}</b><div class="k">${esc(i.task)}</div>${[i.owner&&"Owner: "+esc(i.owner),i.tenant&&"Tenant: "+esc(i.tenant),i.vendor&&"Vendor: "+esc(i.vendor),i.wo&&"WO: "+esc(i.wo)].filter(Boolean).map(x=>`<div class="k">${x}</div>`).join("")}<div class="nx">${nextTxt(i)}</div>${i.sub?`<div class="k">${esc(i.sub)}</div>`:""}${dueTxt(i)?`<div class="k" style="font-weight:700;color:${ST_TX[i.st]}">${dueTxt(i)}</div>`:""}<div class="k" style="margin-top:6px">Click to open the card</div>`;t.style.display="block";moveTip(e)}
@@ -831,7 +833,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-53";
+const BOARD_VERSION="2026.12.17-54";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
