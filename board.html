@@ -419,12 +419,10 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
       </div>
       <div class="rcard">
         <h3><svg class="i"><use href="#i-cal"/></svg><span id="dlTitle">Today's Schedule</span></h3>
-        <p class="rdesc">Everything on the calendar for you and your properties today: inspections, showings, Matt's visits and vendor appointments. Hover for details.</p>
         <div class="dl" id="dl"></div>
       </div>
       <div class="rcard">
         <h3><svg class="i"><use href="#i-chat"/></svg><span id="fuTitle">Waiting on a Reply</span></h3>
-        <p class="rdesc">People you asked something and haven't heard back from yet. Hover for the full story, click to open the message.</p>
         <div class="fu" id="fu"></div>
       </div>
       <div class="rcard">
@@ -567,11 +565,11 @@ function render(){
   });
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
   /* right column */
-  const tk=x=>{const m=/^(\d+):(\d+)\s*(AM|PM)/i.exec(x.time||"");if(!m)return "00:00";let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return String(h).padStart(2,"0")+":"+m[2]};const SCH=(data.schedule||[]).slice().sort((a,b)=>(a.date+tk(a)).localeCompare(b.date+tk(b)));
+  const tk=x=>{const m=/^(\d+):(\d+)\s*(AM|PM)/i.exec(x.time||"");if(!m)return "00:00";let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return String(h).padStart(2,"0")+":"+m[2]};const SCH=((LIVECAL&&LIVECAL.owner===((data&&data.pm)||me))?LIVECAL.items:(data.schedule||[])).slice().sort((a,b)=>(a.date+tk(a)).localeCompare(b.date+tk(b)));
   let sDay=SCH.find(x=>x.date>=TODAY);sDay=sDay?sDay.date:TODAY;const todays=SCH.filter(x=>x.date===sDay);
   const dLabel=sDay===TODAY?"Today":new Date(sDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   $("dlTitle").textContent=`${dLabel}'s Schedule (${todays.length})`;
-  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.time||"All day")}</b><div>${esc(x.what)}</div>${x.where?`<div class='k'>Where: ${esc(x.where)}</div>`:""}${x.who?`<div class='k'>Who: ${esc(x.who)}</div>`:""}${x.note?`<div class='k' style='margin-top:6px'>${esc(x.note)}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${esc(x.time||"All day")}</span><span>${esc(x.what)}${x.who?` <em style="color:#4E5869;font-style:normal">(${esc(x.who)})</em>`:""}</span></div>`).join("")||`<div style="color:#8A94A6">Nothing scheduled. Updates at each sync.</div>`;
+  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.time||"All day")}</b><div>${esc(x.what)}</div>${x.where?`<div class='k'>Where: ${esc(x.where)}</div>`:""}${x.who?`<div class='k'>Who: ${esc(x.who)}</div>`:""}${x.note?`<div class='k' style='margin-top:6px'>${esc(x.note)}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${esc(x.time||"All day")}</span><span>${esc(x.what)}${x.who?` <em style="color:#4E5869;font-style:normal">(${esc(x.who)})</em>`:""}</span></div>`).join("")||(CALNEED?`<button class="more" onclick="connectCal()">Connect my Outlook calendar</button>`:`<div style="color:#8A94A6">Nothing on your calendar.</div>`);
   if(todays.length>5)$("dl").innerHTML+=`<button class="more" onclick="view.dlAll=!view.dlAll;render()">${view.dlAll?"Show less &#9650;":"Show "+(todays.length-5)+" more &#9660;"}</button>`;
   const w=(data.replies||[]).filter(x=>!x.done);
   $("fuTitle").textContent=`Waiting on a Reply (${w.length})`;
@@ -673,6 +671,19 @@ function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i
  copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
 function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);save();toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
 const pendingNotes=i=>(i.notes||[]).filter(n=>!n.checked);
+
+/* ---- live Outlook calendar for your own board (every calendar you have in Outlook) ---- */
+let LIVECAL=null,CALNEED=false;const CAL_SCOPES=["Calendars.Read"];
+async function calToken(popup){const r={scopes:CAL_SCOPES,account,redirectUri:CFG.REDIRECT};return (popup?await msal.acquireTokenPopup(r):await msal.acquireTokenSilent(r)).accessToken}
+async function loadCal(popup){const owner=(data&&data.pm)||me;if(owner!==me)return;let t;try{t=await calToken(popup)}catch(e){CALNEED=true;render();return}
+ CALNEED=false;const H={Authorization:"Bearer "+t,Prefer:'outlook.timezone="America/Chicago"'};
+ const st=new Date();st.setHours(0,0,0,0);const en=new Date(st);en.setDate(en.getDate()+4);const iso=d=>d.toISOString();
+ try{const cals=((await (await fetch("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name&$top=50",{headers:H})).json()).value)||[];const out=[];
+  await Promise.all(cals.map(async c=>{try{const j=await (await fetch(`https://graph.microsoft.com/v1.0/me/calendars/${c.id}/calendarView?startDateTime=${iso(st)}&endDateTime=${iso(en)}&$select=subject,start,end,isAllDay,location,isCancelled,showAs,bodyPreview&$top=200`,{headers:H})).json();
+   (j.value||[]).filter(e=>!e.isCancelled).forEach(e=>{const s0=e.start.dateTime;const date=s0.slice(0,10);let time="All day";if(!e.isAllDay){const [h,m]=s0.slice(11,16).split(":").map(Number);time=((h%12)||12)+":"+String(m).padStart(2,"0")+" "+(h<12?"AM":"PM")}
+    out.push({date,time,what:e.subject||"(No title)",where:(e.location&&e.location.displayName)||"",who:(cals.length>1&&!/^calendar$/i.test(c.name))?c.name:"",note:(e.bodyPreview||"").slice(0,180)})})}catch(x){}}));
+  LIVECAL={owner:me,items:out};render()}catch(e){}}
+async function connectCal(){await loadCal(true)}
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
 async function save(){if(!boardFile)return;try{data.items=items;const r=await fetch(fpath(boardFile)+"/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(data,null,1)});if(!r.ok)throw new Error(r.status)}catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}
@@ -685,7 +696,7 @@ async function loadBoard(name){
   $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
   $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
   $("signin").style.display="none";$(".left")&&0;document.querySelector(".left").style.display="";document.querySelector(".right").style.display="";
-  render();
+  render();loadCal(false);
 }
 async function listBoards(){try{const r=await fetch(fpath(CFG.FOLDER)+"/children?$select=name",{headers:{Authorization:"Bearer "+await token()}});const j=await r.json();return (j.value||[]).map(f=>f.name).filter(n=>/\.json$/.test(n)).map(n=>n.replace(/\.json$/,""))}catch(e){return []}}
 function whoAmI(){const n=((account&&(account.name||account.username))||"").trim();const f=n.split(/[\s@.]+/)[0].toLowerCase();if(/asher/i.test(n))return "";return PEOPLE[f]||n}
@@ -709,7 +720,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-28";
+const BOARD_VERSION="2026.12.16-29";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
