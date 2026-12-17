@@ -84,6 +84,16 @@ svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pagebg{position:absolute;left:0;right:0;top:129px;bottom:0;overflow:hidden;background:#e9eff7;z-index:-1;pointer-events:none}
 .pagebg img{position:absolute;left:0;top:-90px;width:100%;height:auto;min-width:1200px;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 70%,transparent 100%)}
 .content{max-width:1600px;width:100%;margin:0 auto}
+.rdesc{margin:-6px 0 12px;font-size:14.5px;line-height:1.45;color:#4E5869}
+.content{position:relative}
+#rtog{position:absolute;top:2px;right:8px;z-index:6;width:30px;height:20px;border:none;border-radius:8px;background:#C9A24A;color:#0C2545;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(12,28,52,.18);padding:0}#rtog:hover{background:#D9B55C}#rtog svg.i{width:18px!important;height:18px!important;transform:rotate(-90deg);transition:transform .2s}
+body.rcol #rtog svg.i{transform:rotate(90deg)}
+body.rcol .right{display:none!important}body.rcol .content{grid-template-columns:minmax(0,1fr)!important}
+.fu .t b,.fu .t span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.fu .t b{font-size:16px!important}
+.fu .t small{display:block;font-size:13px;font-weight:700;color:#8A6A22;margin:1px 0 3px}
+.fu .t span{color:#33405A!important;font-size:14.5px;line-height:1.45;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden!important}
+.fu>div{padding:8px;border-radius:10px;background:#F7F9FC}.fu>div:hover{background:#EEF3FA}
 /* ---------- friendly greeting ---------- */
 .hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
 .hello span{color:#A9822F}
@@ -193,9 +203,9 @@ svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .rcard h3 svg.i{width:25px;height:25px}
 .dl{display:flex;flex-direction:column;gap:6px}
 .dl div{display:flex;align-items:center;gap:10px;font-size:15px;white-space:nowrap;cursor:pointer;border-radius:8px;padding:2px}.dl div:hover{background:#F4F7FC}
-#tip{position:fixed;z-index:95;max-width:340px;background:#fff;border:1px solid #DCE3ED;border-radius:12px;box-shadow:0 12px 30px rgba(12,28,52,.18);padding:12px 14px;font-size:15.5px;line-height:1.45;color:#0C1C34;display:none;pointer-events:none}#tip b{display:block;font-size:16.5px;margin-bottom:2px}#tip .k{color:#4E5869;font-size:14.5px}#tip .nx{margin-top:6px}
+#tip{position:fixed;z-index:95;width:400px;max-width:calc(100vw - 24px);min-height:120px;background:#fff;border:1px solid #DCE3ED;border-radius:12px;box-shadow:0 12px 30px rgba(12,28,52,.18);padding:18px 20px;font-size:18px;line-height:1.5;color:#0C1C34;display:none;pointer-events:none;white-space:normal}#tip b{display:block;font-size:20px;margin-bottom:4px}#tip .k{color:#33405A;font-size:17px}#tip .nx{margin-top:6px}
 .dl div span:last-child{overflow:hidden;text-overflow:ellipsis}
-.date{flex:none;width:56px;text-align:center;padding:4px 0;border-radius:6px;background:#EEF2F8;font-weight:700;font-size:14px}
+.date{flex:none;min-width:92px;padding-left:8px!important;padding-right:8px!important;white-space:nowrap;text-align:center;padding:4px 0;border-radius:6px;background:#EEF2F8;font-weight:700;font-size:14px}
 .fu{display:flex;flex-direction:column;gap:14px}
 .fu div{display:flex;gap:10px;align-items:flex-start}
 .fu .clk{color:#C9A24A;margin-top:2px}
@@ -342,6 +352,7 @@ svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <div class="pagebg" aria-hidden="true"><img src="img/runway.jpg" alt=""></div>
 
   <div class="content">
+    <button id="rtog" onclick="togRight()" title="Hide the right side"><svg class="i"><use href="#i-down"/></svg></button>
     <div class="beta" id="beta">Beta: your board loads from SharePoint after you sign in with your Paragon Microsoft account.</div>
     <div class="signin" id="signin" style="display:none"><div><h2>Sign in to see your board</h2><p id="siMsg">Use your Paragon Microsoft account. Your board is private to you; David and Eric can view all boards.</p><button class="btn gold" id="siBtn">Sign in with Microsoft</button></div></div>
     <div class="titlebar">
@@ -380,10 +391,12 @@ svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-widt
       </div>
       <div class="rcard">
         <h3><svg class="i"><use href="#i-cal"/></svg><span id="dlTitle">Today's Schedule</span></h3>
+        <p class="rdesc">Everything on the calendar for you and your properties today: inspections, showings, Matt's visits and vendor appointments. Hover for details.</p>
         <div class="dl" id="dl"></div>
       </div>
       <div class="rcard">
         <h3><svg class="i"><use href="#i-chat"/></svg><span id="fuTitle">Waiting on a Reply</span></h3>
+        <p class="rdesc">People you asked something and haven't heard back from yet. Hover for the full story, click to open the message.</p>
         <div class="fu" id="fu"></div>
       </div>
       <div class="rcard">
@@ -510,7 +523,7 @@ function render(){
   $("g-inbox").innerHTML=STATES.map(([k,n,c,i])=>`<button class="s-item s-sub ${view.st===k?"on":""}" onclick="setSt('${k}')">${ic(i)}<span>${n}</span><span class="badge ${c}">${L.filter(x=>x.st===k).length}</span></button>`).join("")+`<button class="s-item s-sub ${view.st==="done"?"on":""}" onclick="setSt('done')">${ic("i-st-done")}<span>Completed</span><span class="badge">${items.filter(x=>x.st==="done").length}</span></button>`;
   $("g-cat").innerHTML=CATS.map(c=>`<button class="s-item s-sub ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${ic(c.ic)}<span>${c.n}</span><span class="badge">${L.filter(x=>x.cat===c.k).length}</span></button>`).join("");
   if($("sb-done"))$("sb-done").classList.toggle("on",view.st==="done");
-  hello(L);
+  hello(L);TIPS.length=0;
   /* stats */
   $("stats").innerHTML=STATES.map(([k,n,c,i,s])=>`<button class="stat ${c} ${view.st===k?"sel":""}" onclick="setSt('${k}')">${ic(i)}<b>${L.filter(x=>x.st===k).length}</b><span class="lbl"><strong>${n}</strong><span>${s}</span></span></button>`).join("");
   /* chips */
@@ -529,11 +542,11 @@ function render(){
   let sDay=SCH.find(x=>x.date>=TODAY);sDay=sDay?sDay.date:TODAY;const todays=SCH.filter(x=>x.date===sDay);
   const dLabel=sDay===TODAY?"Today":new Date(sDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   $("dlTitle").textContent=`${dLabel}'s Schedule (${todays.length})`;
-  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div title="${esc([x.what,x.where,x.who,x.note].filter(Boolean).join(" | "))}"><span class="date">${esc(x.time||"All day")}</span><span>${esc(x.what)}${x.who?` <em style="color:#4E5869;font-style:normal">(${esc(x.who)})</em>`:""}</span></div>`).join("")||`<div style="color:#8A94A6">Nothing scheduled. Updates at each sync.</div>`;
+  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.time||"All day")}</b><div>${esc(x.what)}</div>${x.where?`<div class='k'>Where: ${esc(x.where)}</div>`:""}${x.who?`<div class='k'>Who: ${esc(x.who)}</div>`:""}${x.note?`<div class='k' style='margin-top:6px'>${esc(x.note)}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${esc(x.time||"All day")}</span><span>${esc(x.what)}${x.who?` <em style="color:#4E5869;font-style:normal">(${esc(x.who)})</em>`:""}</span></div>`).join("")||`<div style="color:#8A94A6">Nothing scheduled. Updates at each sync.</div>`;
   if(todays.length>5)$("dl").innerHTML+=`<button class="more" onclick="view.dlAll=!view.dlAll;render()">${view.dlAll?"Show less &#9650;":"Show "+(todays.length-5)+" more &#9660;"}</button>`;
   const w=(data.replies||[]).filter(x=>!x.done);
   $("fuTitle").textContent=`Waiting on a Reply (${w.length})`;
-  $("fu").innerHTML=(view.fuAll?w:w.slice(0,5)).map(x=>`<div style="cursor:pointer" title="${esc(x.summary||"")}" onclick="${x.link?`window.open('${esc(x.link)}','_blank')`:""}"><span class="clk">${ic(x.channel==="Email"?"i-doc":"i-chat")}</span><span class="t"><b>${esc(x.who)}</b><span>${esc(x.summary)}</span></span><span class="until">${esc((x.channel||"")+(x.since?" · "+x.since:""))}</span></div>`).join("")+(w.length>5?`<button class="more" onclick="view.fuAll=!view.fuAll;render()">${view.fuAll?"Show less &#9650;":"Show "+(w.length-5)+" more &#9660;"}</button>`:"")||`<div style="color:#8A94A6">Nobody waiting on you. Updates at each sync.</div>`;
+  $("fu").innerHTML=(view.fuAll?w:w.slice(0,5)).map(x=>`<div style="cursor:pointer" onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.who)}</b><div class='k'>${esc((x.channel||"")+(x.since?" · "+x.since:""))}</div><div style='margin-top:6px'>${esc(x.summary||"")}</div>${x.link?`<div class='k' style='margin-top:6px'>Click to open</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()" onclick="${x.link?`window.open('${esc(x.link)}','_blank')`:""}"><span class="clk">${ic(x.channel==="Email"?"i-doc":"i-chat")}</span><span class="t"><b>${esc(x.who)}</b><small>${esc((x.channel||"")+(x.since?" · "+x.since:""))}</small><span>${esc(x.summary)}</span></span></div>`).join("")+(w.length>5?`<button class="more" onclick="view.fuAll=!view.fuAll;render()">${view.fuAll?"Show less &#9650;":"Show "+(w.length-5)+" more &#9660;"}</button>`:"")||`<div style="color:#8A94A6">Nobody waiting on you. Updates at each sync.</div>`;
   $("syncN").textContent=L.length;
   const S=allSources();
   $("srcs").innerHTML=S.length?S.map((x,k)=>`<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off"}"></i><b>${esc(x.name)}${x.ok==="manual"?" (manual)":""}${x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":""}</b><span${x.last&&Date.now()-new Date(x.last)>864e5?' class="stale" title="Last checked over 24 hours ago"':""}>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
@@ -585,7 +598,9 @@ function factLine(i){const f=[];if(i.owner)f.push(`<span class="f" title="Owner"
 function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
 function dueTxt(i){if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(i.due+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});if(i.st==="wait")return "Waiting until "+md;if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
 function showTip(e,id){const i=items.find(x=>x.id===id);if(!i)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=`<b>${esc(i.prop)}</b><div class="k">${esc(i.task)}</div>${[i.owner&&"Owner: "+esc(i.owner),i.tenant&&"Tenant: "+esc(i.tenant),i.vendor&&"Vendor: "+esc(i.vendor),i.wo&&"WO: "+esc(i.wo)].filter(Boolean).map(x=>`<div class="k">${x}</div>`).join("")}<div class="nx">${nextTxt(i)}</div>${i.sub?`<div class="k">${esc(i.sub)}</div>`:""}${dueTxt(i)?`<div class="k" style="font-weight:700;color:${ST_TX[i.st]}">${dueTxt(i)}</div>`:""}<div class="k" style="margin-top:6px">Click to open the card</div>`;t.style.display="block";moveTip(e)}
-function moveTip(e){const t=document.getElementById("tip");if(!t)return;const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX-w-16,y=e.clientY+12;if(x<8)x=e.clientX+16;if(y+h>innerHeight-8)y=innerHeight-h-8;t.style.left=x+"px";t.style.top=y+"px"}
+function showTipH(e,html){let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=html;t.style.display="block";moveTip(e)}
+const TIPS=[];
+function moveTip(e){const t=document.getElementById("tip");if(!t)return;const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX-w-28,y=e.clientY-h-18;if(x<8)x=Math.max(8,Math.min(e.clientX+20,innerWidth-w-8));if(y<8)y=Math.min(e.clientY+20,innerHeight-h-8);t.style.left=x+"px";t.style.top=y+"px"}
 function hideTip(){const t=document.getElementById("tip");if(t)t.style.display="none"}
 function row(i){
   const red=i.st==="over";
@@ -659,9 +674,11 @@ function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.pu
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
+function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").title=c?"Show the right side":"Hide the right side";try{localStorage.setItem("pmRightCol",c?"1":"0")}catch(e){}}
+try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-21";
+const BOARD_VERSION="2026.12.16-22";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
