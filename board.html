@@ -456,7 +456,7 @@ const SCOPES=["Sites.ReadWrite.All"];
 const PEOPLE={david:"David Tyree",eric:"Eric Bonick",brian:"Brian Fidler",matthew:"Matt Nelson",matt:"Matt Nelson",biquiana:"Biquiana Rivas"};
 const ADMINS=["David Tyree","Eric Bonick"];
 let msal,account,me="",boardFile="",data={items:[],sources:[],deadlines:[]},items=[],DEADLINES=[];
-const TODAY=new Date().toISOString().slice(0,10);
+const TODAY=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
 let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(["wo","inv","del","lease","ren","insp","onb","comm","acct"]),open=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -500,7 +500,7 @@ function render(){
   });
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
   /* right column */
-  const SCH=(data.schedule||[]).slice().sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  const tk=x=>{const m=/^(\d+):(\d+)\s*(AM|PM)/i.exec(x.time||"");if(!m)return "00:00";let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return String(h).padStart(2,"0")+":"+m[2]};const SCH=(data.schedule||[]).slice().sort((a,b)=>(a.date+tk(a)).localeCompare(b.date+tk(b)));
   let sDay=SCH.find(x=>x.date>=TODAY);sDay=sDay?sDay.date:TODAY;const todays=SCH.filter(x=>x.date===sDay);
   const dLabel=sDay===TODAY?"Today":new Date(sDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   $("dlTitle").textContent=`${dLabel}'s Schedule (${todays.length})`;
@@ -636,7 +636,7 @@ const RULES="\n\nRules for this request: If the issue is complex, give me the su
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-19";
+const BOARD_VERSION="2026.12.16-20";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
