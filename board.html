@@ -136,7 +136,7 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 .btn.team{background:#0C2545;color:#fff;border:1px solid #C9A24A}.btn.team:hover{background:#13315A}
 .teamb .pm-menu{left:0;right:auto;top:52px;z-index:40}
 .pm-menu button.cur{background:#FBF3E2;color:#8A6A22}
-.facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;gap:8px 14px!important;align-items:center}
+#rows .facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;gap:8px 14px!important;align-items:center}
 .facts .f{display:grid!important;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center!important;gap:8px!important;min-width:0;white-space:normal!important}
 .facts .f .fn{min-width:0;line-height:1.25;overflow-wrap:anywhere}
 .facts .f .alk{margin:0!important}
@@ -774,7 +774,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-43";
+const BOARD_VERSION="2026.12.16-44";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
