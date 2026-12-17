@@ -160,14 +160,15 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .rcard h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:17px;font-weight:700}
 .rcard h3 svg.i{width:22px;height:22px}
 .dl{display:flex;flex-direction:column;gap:6px}
-.dl div{display:flex;align-items:center;gap:10px;font-size:11.5px;white-space:nowrap}
+.dl div{display:flex;align-items:center;gap:10px;font-size:13px;white-space:nowrap;cursor:pointer;border-radius:8px;padding:2px}.dl div:hover{background:#F4F7FC}
+#tip{position:fixed;z-index:95;max-width:340px;background:#fff;border:1px solid #DCE3ED;border-radius:12px;box-shadow:0 12px 30px rgba(12,28,52,.18);padding:12px 14px;font-size:13.5px;line-height:1.45;color:#0C1C34;display:none;pointer-events:none}#tip b{display:block;font-size:14.5px;margin-bottom:2px}#tip .k{color:#4E5869;font-size:12.5px}#tip .nx{margin-top:6px}
 .dl div span:last-child{overflow:hidden;text-overflow:ellipsis}
 .date{flex:none;width:56px;text-align:center;padding:4px 0;border-radius:6px;background:#EEF2F8;font-weight:700;font-size:12px}
 .fu{display:flex;flex-direction:column;gap:14px}
 .fu div{display:flex;gap:10px;align-items:flex-start}
 .fu .clk{color:#C9A24A;margin-top:2px}
 .fu .clk svg.i{width:16px;height:16px}
-.fu .t{flex:1;min-width:0;font-size:12px;line-height:1.35}
+.fu .t{flex:1;min-width:0;font-size:13px;line-height:1.4}
 .fu .t b{display:block;font-size:12.5px}
 .fu .t span{color:#4E5869;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fu .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -496,10 +497,13 @@ function render(){
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
   /* right column */
   $("dlTitle").textContent=`Upcoming Deadlines (${DEADLINES.length})`;
-  $("dl").innerHTML=DEADLINES.map(([d,t])=>`<div><span class="date">${d}</span><span>${esc(t)}</span></div>`).join("");
-  const w=L.filter(i=>i.st==="wait"&&i.who);
+  const lim=new Date(new Date(TODAY+"T12:00:00").getTime()+14*864e5).toISOString().slice(0,10);
+  const DL=L.filter(i=>i.due&&i.due>=TODAY&&i.due<=lim).sort((a,b)=>a.due.localeCompare(b.due));
+  $("dlTitle").textContent=`Upcoming Deadlines (${DL.length})`;
+  $("dl").innerHTML=DL.map(i=>`<div onclick="openDr(${i.id})" onmouseenter="showTip(event,${i.id})" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${new Date(i.due+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}</span><span>${esc(i.prop)} - ${esc(i.task)}</span></div>`).join("")||`<div style="color:#8A94A6">Nothing due in the next 2 weeks</div>`;
+  const w=L.filter(i=>i.st==="wait").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
   $("fuTitle").textContent=`Follow-ups Waiting On (${w.length})`;
-  $("fu").innerHTML=w.slice(0,5).map(i=>`<div style="cursor:pointer" onclick="openDr(${i.id})"><span class="clk">${ic("i-clock")}</span><span class="t"><b>${esc(i.who)}</b><span>${esc(i.what)}</span></span><span class="until">${esc(i.sub)}</span></div>`).join("");
+  $("fu").innerHTML=w.map(i=>`<div style="cursor:pointer" onclick="openDr(${i.id})" onmouseenter="showTip(event,${i.id})" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="clk">${ic("i-clock")}</span><span class="t"><b>${esc(i.who||i.prop)}</b><span>${esc(i.what||i.next)}</span></span><span class="until">${esc(dueTxt(i))}</span></div>`).join("");
   $("syncN").textContent=L.length;
   const S=allSources();
   $("srcs").innerHTML=S.length?S.map((x,k)=>`<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off"}"></i><b>${esc(x.name)}${x.ok==="manual"?" (manual)":""}${x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":""}</b><span>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
@@ -543,6 +547,9 @@ const ST_TX={over:"#C62828",today:"#8A5F00",move:"#1F5FBF",wait:"#1E7A45",need:"
 function factLine(i){const f=[];if(i.owner)f.push(`<span class="f" title="Owner">${ic("i-house")}<b>${esc(i.owner)}</b></span>`);if(i.tenant)f.push(`<span class="f" title="Tenant">${ic("i-user")}${esc(i.tenant)}</span>`);if(i.vendor)f.push(`<span class="f" title="Vendor">${ic(isInHouse(i.vendor)?"i-tech":"i-tools")}${esc(i.vendor)}</span>`);if(i.wo)f.push(`<span class="f" title="WO #">${ic("i-doc")}${esc(i.wo)}</span>`);if(i.cat==="del"&&i.amt)f.push(`<span class="f amt" title="Amount">${ic("i-coins")}<b>${esc(i.amt)}</b></span>`);return f.join("")||`<span class="f" style="color:#8A94A6">&mdash;</span>`}
 function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
 function dueTxt(i){if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(i.due+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});if(i.st==="wait")return "Waiting until "+md;if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
+function showTip(e,id){const i=items.find(x=>x.id===id);if(!i)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=`<b>${esc(i.prop)}</b><div class="k">${esc(i.task)}</div>${[i.owner&&"Owner: "+esc(i.owner),i.tenant&&"Tenant: "+esc(i.tenant),i.vendor&&"Vendor: "+esc(i.vendor),i.wo&&"WO: "+esc(i.wo)].filter(Boolean).map(x=>`<div class="k">${x}</div>`).join("")}<div class="nx">${nextTxt(i)}</div>${i.sub?`<div class="k">${esc(i.sub)}</div>`:""}${dueTxt(i)?`<div class="k" style="font-weight:700;color:${ST_TX[i.st]}">${dueTxt(i)}</div>`:""}<div class="k" style="margin-top:6px">Click to open the card</div>`;t.style.display="block";moveTip(e)}
+function moveTip(e){const t=document.getElementById("tip");if(!t)return;const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX-w-16,y=e.clientY+12;if(x<8)x=e.clientX+16;if(y+h>innerHeight-8)y=innerHeight-h-8;t.style.left=x+"px";t.style.top=y+"px"}
+function hideTip(){const t=document.getElementById("tip");if(t)t.style.display="none"}
 function row(i){
   const red=i.st==="over";
   return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
@@ -553,7 +560,7 @@ function row(i){
    <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
-function openDr(id){
+function openDr(id){hideTip();
   const i=items.find(x=>x.id===id);open=id;const cat=CATS.find(c=>c.k===i.cat);
   const st={over:["Overdue","red"],today:["Action today","gold"],move:["To do","blue"],wait:["Waiting","green"],need:["Help the Clanker","purple"],close:["Close in AppFolio","teal"],done:["Completed","grey"]}[i.st];
   const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
@@ -615,7 +622,7 @@ function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.pu
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
-const BOARD_VERSION="2026.12.16-7";
+const BOARD_VERSION="2026.12.16-8";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
