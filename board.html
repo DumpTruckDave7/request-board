@@ -686,7 +686,7 @@ async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{
 checkVer();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadData(true).catch(()=>{})});
 function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60),mm=m%60;if(h<24)return h+" hr"+(mm?" "+mm+" min":"")+" ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
-function vstamp(i,long){const v=i.verified;if(!v||!v.at)return `<span class="vst none">Not checked yet</span>`;const full=v.ok>=v.of;const t=ago(v.at);return `<span class="vst ${full?"ok":"part"}" title="${esc((v.missed||[]).length?"Couldn't check: "+v.missed.join(", "):"Every system checked")}">${ic(full?"i-check":"i-st-over")}Checked ${t}, ${v.ok}/${v.of} systems${long&&(v.missed||[]).length?" (missed "+esc(v.missed.join(", "))+")":""}</span>`}
+function vstamp(i,long){const v0=i.verified;if(!v0||!v0.at)return `<span class="vst none">Not checked yet</span>`;const n=x=>Array.isArray(x)?x.length:(+x||0);const v={...v0,ok:n(v0.ok),of:n(v0.of)||n(v0.ok)};const full=v.ok>=v.of;const t=ago(v.at);return `<span class="vst ${full?"ok":"part"}" title="${esc((v.missed||[]).length?"Couldn't check: "+v.missed.join(", "):"Every system checked")}">${ic(full?"i-check":"i-st-over")}Checked ${t}, ${v.ok}/${v.of} systems${long&&(v.missed||[]).length?" (missed "+esc(v.missed.join(", "))+")":""}</span>`}
 const ST_BG={over:"#FDECEA",today:"#FFF4CC",move:"#E6F0FC",wait:"#E5F4EA",need:"#F1EBFB",close:"#E4F4F3",done:"#F1F4F8"};
 const ST_TX={over:"#C62828",today:"#8A5F00",move:"#1F5FBF",wait:"#1E7A45",need:"#5B33B0",close:"#0B6E6E",done:"#5A6B84"};
 const AF="https://propertieswithparagon.appfolio.com";
@@ -831,7 +831,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-52";
+const BOARD_VERSION="2026.12.17-53";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
