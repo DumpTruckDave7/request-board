@@ -776,7 +776,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-45";
+const BOARD_VERSION="2026.12.16-46";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
@@ -809,7 +809,7 @@ Part 2: Build my board (90-day first sync)
 Run the paragon-daily-sync skill as my first sync. Read every source back 90 days, not just since yesterday: AppFolio work orders, service requests, texts, ledgers, renewals and bills; my Outlook inbox and Sent Items; Teams chats and my call history; my ClerkChat inbox; SharePoint client folders; and my calendar. Only my properties and work count. Create one card per open item in "PM Task Board Cards" with BoardPM set to "${who}", each with a dated timeline back to when it started, and log every card you add in "PM Task Board Log" with Source "First time sync". Create my board file "Claude Tools/PM Task Board/${who}.json" with the sync time for each system. Before you finish, go back through every card and prove it's still open (my sent replies, other staff's replies, AppFolio ledgers and work order status, SharePoint), and drop anything already handled.
 
 When you're done, give me: how many cards you created by category, any system you couldn't reach and why, and anything you need me to decide. From now on I'll use the regular Sync My Board button.`,"Copied. Paste into Claude for your first-time sync:")}
-function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my PM Task Board in SharePoint (Claude Tools/PM Task Board), including the sync status for each system.","Copied. Paste into Claude:")}
+function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my PM Task Board in SharePoint (the PM Task Board Cards list and my board file), including the sync status for each system. Contacts sync only runs once a day: if my board's Contacts Sync time is already today, skip it and keep the time as is.","Copied. Paste into Claude:")}
 let tt,tHover=false;function hideSoon(ms){clearTimeout(tt);tt=setTimeout(()=>{if(!tHover)$("toast").style.display="none"},ms)}
 function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";hideSoon(4500)}
 document.addEventListener("mouseover",e=>{const on=e.target.closest&&(e.target.closest("#toast")||e.target.closest(".btn.brief"));if(on&&$("toast").style.display==="block"){tHover=true;clearTimeout(tt)}});
