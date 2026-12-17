@@ -132,6 +132,10 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 .facts .f>b,.facts .f{overflow-wrap:anywhere}
 .facts .f .opn,.facts .f .alk,.facts .f>svg.i{flex:none}
 .facts .f .alk{margin-top:0}
+.teamb{position:relative}
+.btn.team{background:#0C2545;color:#fff;border:1px solid #C9A24A}.btn.team:hover{background:#13315A}
+.teamb .pm-menu{left:auto;right:0;top:48px}
+.pm-menu button.cur{background:#FBF3E2;color:#8A6A22}
 /* ---------- friendly greeting ---------- */
 .hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
 .hello span{color:#A9822F}
@@ -396,12 +400,12 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
       <div>
         <h2 class="hello" id="hello">Welcome back</h2>
         <div class="tb-meta" id="boardMeta"></div>
-        <div class="tb-name" id="pmname"><h1 id="boardTitle">PM Task Board</h1><svg class="i"><use href="#i-down"/></svg>
-          <div class="pm-menu" id="pmmenu"><small>Switch board (David and Eric only)</small></div>
-        </div>
         
       </div>
       <div class="tb-btns">
+        <div class="teamb" id="pmname" style="display:none"><button class="btn team" type="button"><svg class="i"><use href="#i-eye"/></svg><span id="boardTitle">Team boards</span><svg class="i"><use href="#i-down"/></svg></button>
+          <div class="pm-menu" id="pmmenu"><small>View a team member's board</small></div>
+        </div>
         <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
         <button class="btn gold"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
       </div>
@@ -464,6 +468,7 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M6 17v-5M11 17V8M16 17v-8M21 17V5"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></symbol>
@@ -704,7 +709,7 @@ async function loadBoard(name){
   const r=await fetch(fpath(boardFile)+"/content",{headers:{Authorization:"Bearer "+await token()}});
   if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
   items=data.items||[];DEADLINES=data.deadlines||[];norm();await loadShared();
-  $("boardTitle").textContent=(data.pm||name)+"'s board";
+  if($("boardTitle"))$("boardTitle").textContent=(data.pm||name)===me?"Team boards":"Viewing "+(data.pm||name).split(" ")[0];document.querySelectorAll("#pmmenu button").forEach(b=>b.classList.toggle("cur",b.dataset.n===(data.pm||name)));
   $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
   $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
   $("signin").style.display="none";$(".left")&&0;document.querySelector(".left").style.display="";document.querySelector(".right").style.display="";
@@ -718,7 +723,7 @@ async function start(){
   msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
   account=msal.getAllAccounts()[0]||null;
   const go=async()=>{me=whoAmI();if(!me){$("siMsg").textContent="This account doesn't have a PM board.";return}
-    if(ADMINS.includes(me)){const names=(await listBoards()).filter(n=>me==="David Tyree"||n!=="David Tyree");$("pmmenu").innerHTML='<small>Switch board (David and Eric only)</small>'+names.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}else{$("pmname").querySelector("svg").style.display="none";$("sb-all").style.display="none"}
+    if(ADMINS.includes(me)){const names=(await listBoards()).filter(n=>me==="David Tyree"||n!=="David Tyree");$("pmmenu").innerHTML='<small>View a team member\'s board</small>'+names.sort((a,b)=>(a===me?-1:b===me?1:a.localeCompare(b))).map(n=>`<button data-n="${esc(n)}">${n===me?"My board":esc(n)}</button>`).join("");$("pmname").style.display=""}else{$("pmname").remove();$("sb-all").style.display="none"}
     let first=me;if(me==="Eric Bonick"){const n=(await listBoards()).filter(x=>x!=="David Tyree");first=n.includes("Eric Bonick")?"Eric Bonick":n[0];if(!first){$("siMsg").textContent="No PM boards yet.";return}}
     try{await loadBoard(first)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}};
   $("siBtn").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await go()}catch(e){$("siMsg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};
@@ -732,7 +737,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-34";
+const BOARD_VERSION="2026.12.16-35";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
@@ -762,7 +767,7 @@ $("pfilter").onchange=e=>{view.prop=e.target.value;render()};
 document.querySelectorAll(".s-head").forEach(b=>b.onclick=()=>{b.classList.toggle("closed");$(b.dataset.g).classList.toggle("closed")});
 /* board switcher (David and Eric only, sample) */
 $("pmname").onclick=async e=>{const b=e.target.closest("button[data-n]");if(b){$("pmmenu").classList.remove("open");try{await loadBoard(b.dataset.n)}catch(x){toast(x.message)}return}if(ADMINS.includes(me))$("pmmenu").classList.toggle("open")};
-document.addEventListener("click",e=>{if(!e.target.closest("#pmname"))$("pmmenu").classList.remove("open")});
+document.addEventListener("click",e=>{if(!e.target.closest("#pmname")&&$("pmmenu"))$("pmmenu").classList.remove("open")});
 $("sb-mine").onclick=async()=>{view={...view,st:"all",cat:""};if(me&&boardFile!==CFG.FOLDER+"/"+me+".json"&&me!=="Eric Bonick"){try{await loadBoard(me)}catch(e){}}render()};
 $("sb-all").onclick=()=>$("pmmenu").classList.add("open");
 if($("sb-done"))$("sb-done").onclick=()=>setSt("done");
