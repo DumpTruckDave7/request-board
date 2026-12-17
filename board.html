@@ -121,7 +121,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* table */
 .tbl{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);overflow:hidden}
 .row{display:grid;grid-template-columns:30px minmax(180px,1.35fr) minmax(220px,1.9fr) minmax(220px,1.7fr) 78px;align-items:center;gap:12px;padding:0 12px}
-.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#33405A}.facts .f{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.facts .f svg.i{width:15px;height:15px;color:#8A94A6;flex:none}.facts .f b{font-weight:700;color:#0C1C34}.facts .f.amt b{color:#C62828}
+.facts{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:14px;color:#33405A}.facts .f{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.facts .f svg.i{width:18px;height:18px;color:#8A94A6;flex:none}.facts .f b{font-weight:700;color:#0C1C34}.facts .f.amt b{color:#C62828}
 .nxb{border-radius:9px;padding:6px 10px;font-size:12px;line-height:1.35;margin:7px 0}.nxb b{font-weight:700}.nxb .due{display:block;font-size:11px;font-weight:700;margin-top:2px}.nxb .sub{display:block;font-size:11px;color:#5A6577;margin-top:1px}
 .thead{font-size:13.5px;font-weight:700;color:#0C1C34;background:#F6F8FB;border-bottom:1px solid #E6EBF2;height:42px}
 .grp{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#E6ECF4;border-top:1px solid #DCE3ED;cursor:pointer;font-size:15px;font-weight:700}
@@ -140,10 +140,10 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sev{position:relative;padding-left:12px;display:flex;align-items:center}
 .sev:before{content:"";position:absolute;left:0;top:-22px;bottom:-22px;width:4px;border-radius:2px;background:var(--bar)}
 .sev svg{width:20px;height:20px}
-.sti{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
-.sti svg.i{width:16px!important;height:16px!important;stroke-width:2.4}
-.prop b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prop small{display:block;font-size:11.5px;color:#4E5869;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sti{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.sti svg.i{width:20px!important;height:20px!important;stroke-width:2.4}
+.prop b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prop small{display:block;font-size:13px;color:#4E5869;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx{font-size:12px;line-height:1.35}
 .nx.red{color:#D0271D;font-weight:600}.nx.amber{color:#9A6B00;font-weight:600}
 .nx small{display:block;font-weight:500}
@@ -549,7 +549,7 @@ function row(i){
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
    <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${esc(i.task)}</small></span></span>
    <span class="cell c-facts facts">${factLine(i)}</span>
-   <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${i.sub?`<span class="sub">${esc(i.sub)}</span>`:""}${dueTxt(i)?`<span class="due" style="color:${ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}${vstamp(i)}</span>
+   <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${i.sub?`<span class="sub">${esc(i.sub)}</span>`:""}${dueTxt(i)?`<span class="due" style="color:${ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}${i.verified&&i.verified.at&&i.verified.ok<i.verified.of?vstamp(i):""}</span>
    <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
@@ -615,7 +615,7 @@ function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.pu
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
-const BOARD_VERSION="2026.12.16-5";
+const BOARD_VERSION="2026.12.16-6";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
