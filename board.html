@@ -804,8 +804,8 @@ async function start(){
   msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
   account=msal.getAllAccounts()[0]||null;
   const go=async()=>{me=whoAmI();if(!me){$("siMsg").textContent="This account doesn't have a PM board.";return}
-    if(ADMINS.includes(me)){const names=(await listBoards()).filter(n=>me==="David Tyree"||n!=="David Tyree");$("pmmenu").innerHTML='<small>View a team member\'s board</small>'+names.sort((a,b)=>(a===me?-1:b===me?1:a.localeCompare(b))).map(n=>`<button data-n="${esc(n)}">${n===me?"My board":esc(n)}</button>`).join("");$("pmname").style.display=""}else{$("pmname").remove();$("sb-all").style.display="none"}
-    let first=me;if(me==="Eric Bonick"){const n=(await listBoards()).filter(x=>x!=="David Tyree");first=n.includes("Eric Bonick")?"Eric Bonick":n[0];if(!first){$("siMsg").textContent="No PM boards yet.";return}}
+    if(ADMINS.includes(me)){const names=await listBoards();$("pmmenu").innerHTML='<small>View a team member\'s board</small>'+names.sort((a,b)=>(a===me?-1:b===me?1:a.localeCompare(b))).map(n=>`<button data-n="${esc(n)}">${n===me?"My board":esc(n)}</button>`).join("");$("pmname").style.display=""}else{$("pmname").remove();$("sb-all").style.display="none"}
+    let first=me;if(me==="Eric Bonick"){const n=await listBoards();first=n.includes("Eric Bonick")?"Eric Bonick":(n.includes("David Tyree")?"David Tyree":n[0]);if(!first){$("siMsg").textContent="No PM boards yet.";return}}
     try{await loadBoard(first)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}};
   $("siBtn").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await go()}catch(e){$("siMsg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};
   if(account)await go();
@@ -818,7 +818,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-48";
+const BOARD_VERSION="2026.12.16-49";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
