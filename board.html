@@ -584,7 +584,7 @@ const ONB=[
  ["7. Done",[["d1","Onboarding Status set to Onboarding Complete; property on the inspection tracker"],["d2","Follow-up call after the first owner statement"]]]];
 const onbPhases=i=>ONB.filter(p=>!p[2]||!i.occupancy||p[2]===i.occupancy);
 const onbSteps=i=>onbPhases(i).flatMap(p=>p[1].map(x=>({id:x[0],label:x[1],phase:p[0]})));
-const onbProg=i=>{const all=onbSteps(i),st=i.steps||{};const ok=x=>st[x.id]&&st[x.id].done;const done=all.filter(ok);let last=-1;all.forEach((x,k)=>{if(ok(x))last=k});const nxt=all.slice(last+1).find(x=>!ok(x))||all.find(x=>!ok(x));const missed=all.slice(0,Math.max(0,last)).filter(x=>!ok(x)).length;return {n:done.length,of:all.length,next:nxt,missed}};
+const onbProg=i=>{const all=onbSteps(i),st=i.steps||{};const ok=x=>st[x.id]&&st[x.id].done;const lead=ONB[0][0];const past=all.some(x=>x.phase!==lead&&ok(x));const pool=past?all.filter(x=>x.phase!==lead):all;const nxt=pool.find(x=>!ok(x))||all.find(x=>!ok(x));const missed=past?all.filter(x=>x.phase===lead&&!ok(x)).length:0;return {n:all.filter(ok).length,of:all.length,next:nxt,missed}};
 const isOnb=i=>i.cat==="onb"&&i.steps;
 function toggleStep(id,sid,on){const i=items.find(x=>x.id===id);i.steps=i.steps||{};const lab=(onbSteps(i).find(x=>x.id===sid)||{}).label||sid;
  if(on)i.steps[sid]={done:true,on:new Date().toISOString(),by:me,src:"Board"};else delete i.steps[sid];
@@ -866,7 +866,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-57";
+const BOARD_VERSION="2026.12.17-58";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
