@@ -685,10 +685,10 @@ async function calToken(popup){const r={scopes:CAL_SCOPES,account,redirectUri:CF
 async function loadCal(popup){const owner=(data&&data.pm)||me;if(owner!==me)return;let t;try{t=await calToken(popup)}catch(e){CALNEED=true;render();return}
  CALNEED=false;const H={Authorization:"Bearer "+t,Prefer:'outlook.timezone="America/Chicago"'};
  const st=new Date();st.setHours(0,0,0,0);const en=new Date(st);en.setDate(en.getDate()+4);const iso=d=>d.toISOString();
- try{const meAddr=String((account&&account.username)||"").toLowerCase();const cals=(((await (await fetch("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,owner,isDefaultCalendar&$top=50",{headers:H})).json()).value)||[]).filter(c=>c.isDefaultCalendar||!c.owner||!c.owner.address||String(c.owner.address).toLowerCase()===meAddr);const out=[];
+ try{const meAddr=String((account&&account.username)||"").toLowerCase();const cals=(((await (await fetch("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,owner,isDefaultCalendar&$top=50",{headers:H})).json()).value)||[]).filter(c=>c.isDefaultCalendar||(c.owner&&String(c.owner.address||"").toLowerCase()===meAddr));const out=[];
   await Promise.all(cals.map(async c=>{try{const j=await (await fetch(`https://graph.microsoft.com/v1.0/me/calendars/${c.id}/calendarView?startDateTime=${iso(st)}&endDateTime=${iso(en)}&$select=subject,start,end,isAllDay,location,isCancelled,showAs,bodyPreview&$top=200`,{headers:H})).json();
    (j.value||[]).filter(e=>!e.isCancelled).forEach(e=>{const s0=e.start.dateTime;const date=s0.slice(0,10);let time="All day";if(!e.isAllDay){const [h,m]=s0.slice(11,16).split(":").map(Number);time=((h%12)||12)+":"+String(m).padStart(2,"0")+" "+(h<12?"AM":"PM")}
-    out.push({date,time,what:e.subject||"(No title)",where:(e.location&&e.location.displayName)||"",who:(cals.length>1&&!/^calendar$/i.test(c.name))?c.name:"",note:(e.bodyPreview||"").slice(0,180)})})}catch(x){}}));
+    out.push({date,time,what:e.subject||"(No title)",where:((e.location&&e.location.displayName)||"").replace(/\s*\(.*\)\s*$/,""),who:(cals.length>1&&!/^calendar$/i.test(c.name))?c.name:"",note:(e.bodyPreview||"").replace(/_{5,}[\s\S]*/,"").replace(/Microsoft Teams meeting[\s\S]*/i,"").trim().slice(0,180)})})}catch(x){}}));
   LIVECAL={owner:me,items:out};render()}catch(e){}}
 async function connectCal(){await loadCal(true)}
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
@@ -727,7 +727,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-31";
+const BOARD_VERSION="2026.12.16-32";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
