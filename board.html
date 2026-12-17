@@ -143,6 +143,7 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 .facts .f .chs{width:28px;height:28px}
 .opn.off{cursor:default;background:#F4F6FA;border-color:#E4E9F0}.opn.off svg.i{color:#8A94A6!important}
 .facts .f.empty{min-height:28px}
+.firstsync{align-self:center;font:700 13px Montserrat,system-ui,sans-serif;color:#6B5310;background:#FFF1B8;border:1px solid #E8D27A;border-radius:4px;padding:6px 11px;cursor:pointer;box-shadow:2px 3px 0 rgba(12,28,52,.18);transform:rotate(-1.5deg)}.firstsync:hover{background:#FFE992;transform:rotate(0)}
 /* ---------- friendly greeting ---------- */
 .hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
 .hello span{color:#A9822F}
@@ -410,6 +411,7 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
         
       </div>
       <div class="tb-btns">
+        <button class="firstsync" type="button" onclick="copyFirst()" title="Copy the first-time setup and 90-day sync for Claude">First time sync</button>
         <div class="teamb" id="pmname" style="display:none"><button class="btn team" type="button"><svg class="i"><use href="#i-eye"/></svg><span id="boardTitle">Team boards</span><svg class="i"><use href="#i-down"/></svg></button>
           <div class="pm-menu" id="pmmenu"><small>View a team member's board</small></div>
         </div>
@@ -774,7 +776,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-44";
+const BOARD_VERSION="2026.12.16-45";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
@@ -793,6 +795,20 @@ How to check (slow and correct beats fast):
 function copyOne(id){copyText(items.find(x=>x.id===id).claude+CHECK_ALL(1),"Copied. Paste into Claude:")}
 function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
+
+function copyFirst(){const who=me||"[your full name]";copyText(`This is my FIRST TIME syncing the Paragon PM Task Board. I am ${who}. Get me connected, then build my board from the last 90 days. Go step by step and stop whenever you need me to sign in or approve something, then keep going.
+
+Part 1: Get connected (check each one and tell me which ones still need me)
+1. Confirm you're running in the Claude desktop app with my computer connected. If not, tell me to open this chat in the desktop app.
+2. Confirm these Paragon team skills are turned on: paragon-daily-sync, paragon-message-writing, paragon-document-filing, paragon-inspection-tracker, paragon-inspection-writeup, paragon-work-order-accounting and contacts-sync. If any is missing, tell me which one so I can turn it on from the team library.
+3. Confirm the Microsoft 365 connection (Outlook, Teams, SharePoint, calendar) and the AppFolio connection work: read one recent email of mine and one AppFolio property. If either fails, tell me to connect it in Claude's settings and wait.
+4. In Claude's built-in browser, open and stop at the sign-in page for each of these so I can log in once: AppFolio (https://propertieswithparagon.appfolio.com), ClerkChat (https://app.clerk.chat), Microsoft Teams (https://teams.microsoft.com, for my call history) and Column. Mitti stays manual; skip it.
+5. Confirm you can read and write the SharePoint list "PM Task Board Cards" and the "PM Task Board Log" on the ParagonManagement2 site.
+
+Part 2: Build my board (90-day first sync)
+Run the paragon-daily-sync skill as my first sync. Read every source back 90 days, not just since yesterday: AppFolio work orders, service requests, texts, ledgers, renewals and bills; my Outlook inbox and Sent Items; Teams chats and my call history; my ClerkChat inbox; SharePoint client folders; and my calendar. Only my properties and work count. Create one card per open item in "PM Task Board Cards" with BoardPM set to "${who}", each with a dated timeline back to when it started, and log every card you add in "PM Task Board Log" with Source "First time sync". Create my board file "Claude Tools/PM Task Board/${who}.json" with the sync time for each system. Before you finish, go back through every card and prove it's still open (my sent replies, other staff's replies, AppFolio ledgers and work order status, SharePoint), and drop anything already handled.
+
+When you're done, give me: how many cards you created by category, any system you couldn't reach and why, and anything you need me to decide. From now on I'll use the regular Sync My Board button.`,"Copied. Paste into Claude for your first-time sync:")}
 function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my PM Task Board in SharePoint (Claude Tools/PM Task Board), including the sync status for each system.","Copied. Paste into Claude:")}
 let tt,tHover=false;function hideSoon(ms){clearTimeout(tt);tt=setTimeout(()=>{if(!tHover)$("toast").style.display="none"},ms)}
 function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";hideSoon(4500)}
