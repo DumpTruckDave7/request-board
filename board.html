@@ -120,7 +120,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 /* table */
 .tbl{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);overflow:hidden}
-.row{display:grid;grid-template-columns:30px minmax(150px,2fr) minmax(100px,1.2fr) minmax(70px,.8fr) 66px 76px minmax(140px,1.7fr) 78px;align-items:center;gap:8px;padding:0 12px}
+.row{display:grid;grid-template-columns:30px minmax(180px,1.35fr) minmax(220px,1.9fr) minmax(220px,1.7fr) 78px;align-items:center;gap:12px;padding:0 12px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#33405A}.facts .f{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.facts .f svg.i{width:15px;height:15px;color:#8A94A6;flex:none}.facts .f b{font-weight:700;color:#0C1C34}.facts .f.amt b{color:#C62828}
+.nxb{border-radius:9px;padding:6px 10px;font-size:12px;line-height:1.35;margin:7px 0}.nxb b{font-weight:700}.nxb .due{display:block;font-size:11px;font-weight:700;margin-top:2px}.nxb .sub{display:block;font-size:11px;color:#5A6577;margin-top:1px}
 .thead{font-size:13.5px;font-weight:700;color:#0C1C34;background:#F6F8FB;border-bottom:1px solid #E6EBF2;height:42px}
 .grp{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#E6ECF4;border-top:1px solid #DCE3ED;cursor:pointer;font-size:15px;font-weight:700}
 .grp.hot{background:#FBE3E3}
@@ -136,7 +138,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .item .cell{min-width:0}
 .prop{display:flex;align-items:center;gap:10px}
 .sev{position:relative;padding-left:12px;display:flex;align-items:center}
-.sev:before{content:"";position:absolute;left:0;top:-14px;bottom:-14px;width:4px;border-radius:2px;background:var(--bar)}
+.sev:before{content:"";position:absolute;left:0;top:-22px;bottom:-22px;width:4px;border-radius:2px;background:var(--bar)}
 .sev svg{width:20px;height:20px}
 .sti{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .sti svg.i{width:16px!important;height:16px!important;stroke-width:2.4}
@@ -250,14 +252,13 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .beta{grid-column:1/2;grid-row:1;font-size:12px;color:#8A6A22;background:#FFF3D6;border-radius:10px;padding:8px 12px}
 
 @media (max-width:1280px){.content{grid-template-columns:1fr}.right{grid-column:1/2;grid-row:4;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
-@media (max-width:1100px){.row{grid-template-columns:30px minmax(160px,2fr) minmax(110px,1.2fr) 70px 90px minmax(140px,1.6fr) 80px}.row .c-ten{display:none}}
+@media (max-width:1100px){.row{grid-template-columns:30px minmax(160px,1.3fr) minmax(160px,1.5fr) minmax(180px,1.6fr) 78px}}
 @media (max-width:900px){
  .side{display:none}.top{padding:0 12px}.content{padding:16px 14px 30px}
  .stats{grid-template-columns:repeat(2,1fr)}
  .thead{display:none}
  .row{grid-template-columns:28px 1fr 78px;row-gap:4px;padding:10px 12px}
- .row .c-own,.row .c-wo,.row .c-amt{display:none}
- .row .c-nx{grid-column:2/3}
+ .row .c-facts,.row .c-nx{grid-column:2/3}
  .acts{grid-row:1/3;grid-column:3/4}
  .sev:before{top:-6px;bottom:-6px}
  .top-r .icon-btn{display:none}
@@ -348,7 +349,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
       </div>
       <div class="batch" id="batch"><span id="batchN">0 selected</span><button class="btn gold" onclick="copySelected()">Copy selected for Claude</button><button class="btn" onclick="doneSelected()">Mark done</button><button class="btn" onclick="clearSel()">Clear</button></div>
       <div class="tbl">
-        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span>Property / Task</span><span class="c-own">Owner (Client #)</span><span class="c-ten">Tenant</span><span class="c-wo">WO #</span><span class="c-amt">Amount</span><span class="c-nx">Next / Status</span><span></span></div>
+        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span>Property / Task</span><span class="c-facts">Owner, tenant, vendor, WO #</span><span class="c-nx">Next / Status</span><span></span></div>
         <div id="rows"></div>
       </div>
     </div>
@@ -537,16 +538,18 @@ checkVer();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadData(true).catch(()=>{})});
 function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60),mm=m%60;if(h<24)return h+" hr"+(mm?" "+mm+" min":"")+" ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
 function vstamp(i,long){const v=i.verified;if(!v||!v.at)return `<span class="vst none">Not checked yet</span>`;const full=v.ok>=v.of;const t=ago(v.at);return `<span class="vst ${full?"ok":"part"}" title="${esc((v.missed||[]).length?"Couldn't check: "+v.missed.join(", "):"Every system checked")}">${ic(full?"i-check":"i-st-over")}Checked ${t}, ${v.ok}/${v.of} systems${long&&(v.missed||[]).length?" (missed "+esc(v.missed.join(", "))+")":""}</span>`}
+const ST_BG={over:"#FDECEA",today:"#FFF4CC",move:"#E6F0FC",wait:"#E5F4EA",need:"#F1EBFB",close:"#E4F4F3",done:"#F1F4F8"};
+const ST_TX={over:"#C62828",today:"#8A5F00",move:"#1F5FBF",wait:"#1E7A45",need:"#5B33B0",close:"#0B6E6E",done:"#5A6B84"};
+function factLine(i){const f=[];if(i.owner)f.push(`<span class="f" title="Owner">${ic("i-house")}<b>${esc(i.owner)}</b></span>`);if(i.tenant)f.push(`<span class="f" title="Tenant">${ic("i-user")}${esc(i.tenant)}</span>`);if(i.vendor)f.push(`<span class="f" title="Vendor">${ic(isInHouse(i.vendor)?"i-tech":"i-tools")}${esc(i.vendor)}</span>`);if(i.wo)f.push(`<span class="f" title="WO #">${ic("i-doc")}${esc(i.wo)}</span>`);if(i.cat==="del"&&i.amt)f.push(`<span class="f amt" title="Amount">${ic("i-coins")}<b>${esc(i.amt)}</b></span>`);return f.join("")||`<span class="f" style="color:#8A94A6">&mdash;</span>`}
+function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
+function dueTxt(i){if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(i.due+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});if(i.st==="wait")return "Waiting until "+md;if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
 function row(i){
   const red=i.st==="over";
   return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
-   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${i.vendor?`<span class="vtag">${ic(isInHouse(i.vendor)?"i-tech":"i-tools")}</span>`:""}${esc(i.task)}</small></span></span>
-   <span class="cell c-own">${esc(i.owner)}</span>
-   <span class="cell c-ten">${esc(i.tenant)||"&mdash;"}</span>
-   <span class="cell c-wo">${esc(i.wo)||"&mdash;"}</span>
-   <span class="cell c-amt">${i.cat==="del"&&i.amt?esc(i.amt):""}</span>
-   <span class="cell c-nx nx ${red?"red":i.st==="today"?"amber":""}">${esc(i.next)}<small>${esc(i.sub)}</small>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}${vstamp(i)}</span>
+   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${esc(i.prop)}</b><small>${esc(i.task)}</small></span></span>
+   <span class="cell c-facts facts">${factLine(i)}</span>
+   <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${i.sub?`<span class="sub">${esc(i.sub)}</span>`:""}${dueTxt(i)?`<span class="due" style="color:${ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}${vstamp(i)}</span>
    <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
@@ -612,7 +615,7 @@ function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.pu
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
-const BOARD_VERSION="2026.12.16-4";
+const BOARD_VERSION="2026.12.16-5";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
