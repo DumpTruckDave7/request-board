@@ -136,6 +136,13 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 .btn.team{background:#0C2545;color:#fff;border:1px solid #C9A24A}.btn.team:hover{background:#13315A}
 .teamb .pm-menu{left:0;right:auto;top:52px;z-index:40}
 .pm-menu button.cur{background:#FBF3E2;color:#8A6A22}
+.facts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px!important;align-items:center}
+.facts .f{display:grid!important;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center!important;gap:8px!important;min-width:0;white-space:normal!important}
+.facts .f .fn{min-width:0;line-height:1.25;overflow-wrap:anywhere}
+.facts .f .alk{margin:0!important}
+.facts .f .chs{width:28px;height:28px}
+.opn.off{cursor:default;background:#F4F6FA;border-color:#E4E9F0}.opn.off svg.i{color:#8A94A6!important}
+.facts .f.empty{min-height:28px}
 /* ---------- friendly greeting ---------- */
 .hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
 .hello span{color:#A9822F}
@@ -639,7 +646,10 @@ function afL(i,k){const a=i.af||{};if(k==="Property")return alk(a.prop&&AF+"/pro
 function afOpen(i,k){const a=i.af||{};if(k==="Owner")return a.owner&&AF+"/owners/"+a.owner;if(k==="Tenant")return a.tenant&&AF+"/occupancies/"+a.occ+"/selected_tenant/"+a.tenant;if(k==="Vendor")return a.vendor&&AF+"/vendors/"+a.vendor;if(k==="WO #")return /work_orders/.test(i.link||"")?i.link:"";return ""}
 function lead(i,k,icon){const h=afOpen(i,k);return h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic(icon||(k==="Owner"?"i-house":k==="Tenant"?"i-user":k==="WO #"||k==="WO"?"i-doc":"i-tools"))}</a>`:ic(icon)}
 function noLLC(n){return String(n||"").replace(/,?\s*L\.?\s?L\.?\s?C\.?(?=\s*$|\s*[;)])/gi,"").trim()}
-function factLine(i){const f=[];if(i.owner)f.push(`<span class="f" title="Owner">${lead(i,"Owner","i-house")}<b>${esc(noLLC(i.owner))}</b>${afL(i,"Owner")}</span>`);if(i.tenant)f.push(`<span class="f" title="Tenant">${lead(i,"Tenant","i-user")}${esc(noLLC(i.tenant))}${afL(i,"Tenant")}</span>`);if(i.vendor)f.push(`<span class="f" title="Vendor">${lead(i,"Vendor",isInHouse(i.vendor)?"i-tech":"i-tools")}${esc(noLLC(i.vendor))}${afL(i,"Vendor")}</span>`);if(i.wo)f.push(`<span class="f" title="WO #">${lead(i,"WO #","i-doc")}${esc(i.wo)}</span>`);if(i.cat==="del"&&i.amt)f.push(`<span class="f amt" title="Amount">${ic("i-coins")}<b>${esc(i.amt)}</b></span>`);return f.join("")||`<span class="f" style="color:#8A94A6">&mdash;</span>`}
+function factLine(i){const cell=(k,icon,txt,bold,cls)=>{const h=afOpen(i,k);const lead=h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic(icon)}</a>`:`<span class="opn off">${ic(icon)}</span>`;return `<span class="f ${cls||""}" title="${k}">${lead}<span class="fn">${bold?`<b>${esc(txt)}</b>`:esc(txt)}</span>${afL(i,k)||'<span class="chs"></span>'}</span>`};const E='<span class="f empty"></span>';
+ const r1=[i.owner?cell("Owner","i-house",noLLC(i.owner),1):E,i.tenant?cell("Tenant","i-user",noLLC(i.tenant)):E];
+ const last=i.wo?cell("WO #","i-doc",i.wo):(i.cat==="del"&&i.amt?cell("Amount","i-coins",i.amt,1,"amt"):E);const r2=[i.vendor?cell("Vendor",isInHouse(i.vendor)?"i-tech":"i-tools",noLLC(i.vendor)):E,last];
+ const rows=[r1,r2].filter(r=>r.some(x=>x!==E));return rows.length?rows.flat().join(""):`<span class="f" style="color:#8A94A6">&mdash;</span>`}
 function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replace(/\s*\(.*?\)\s*/g,"").trim();if(v&&v.length>2){const r=new RegExp("\\s*[-:,]\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");t=t.replace(r,"")}return t}
 function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
 function dueTxt(i){if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(i.due+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});if(i.st==="wait")return "Waiting until "+md;if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
@@ -761,7 +771,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-41";
+const BOARD_VERSION="2026.12.16-42";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
