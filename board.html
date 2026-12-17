@@ -365,11 +365,11 @@ svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-widt
         <div class="srcs" id="srcs"></div>
       </div>
       <div class="rcard">
-        <h3><svg class="i"><use href="#i-cal"/></svg><span id="dlTitle">Upcoming Deadlines</span></h3>
+        <h3><svg class="i"><use href="#i-cal"/></svg><span id="dlTitle">Today's Schedule</span></h3>
         <div class="dl" id="dl"></div>
       </div>
       <div class="rcard">
-        <h3><svg class="i"><use href="#i-sync"/></svg><span id="fuTitle">Follow-ups Waiting On</span></h3>
+        <h3><svg class="i"><use href="#i-chat"/></svg><span id="fuTitle">Waiting on a Reply</span></h3>
         <div class="fu" id="fu"></div>
       </div>
       <div class="rcard">
@@ -500,15 +500,15 @@ function render(){
   });
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
   /* right column */
-  $("dlTitle").textContent=`Upcoming Deadlines (${DEADLINES.length})`;
-  const lim=new Date(new Date(TODAY+"T12:00:00").getTime()+7*864e5).toISOString().slice(0,10);
-  const DL=L.filter(i=>i.due&&i.due>=TODAY&&i.due<=lim).sort((a,b)=>a.due.localeCompare(b.due));
-  $("dlTitle").textContent=`Upcoming Deadlines (${DL.length})`;
-  $("dl").innerHTML=(view.dlAll?DL:DL.slice(0,5)).map(i=>`<div onclick="openDr(${i.id})" onmouseenter="showTip(event,${i.id})" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${new Date(i.due+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}</span><span>${esc(i.prop)} - ${esc(i.task)}</span></div>`).join("")||`<div style="color:#8A94A6">Nothing due in the next 7 days</div>`;
-  if(DL.length>5)$("dl").innerHTML+=`<button class="more" onclick="view.dlAll=!view.dlAll;render()">${view.dlAll?"Show less &#9650;":"Show "+(DL.length-5)+" more &#9660;"}</button>`;
-  const w=L.filter(i=>i.st==="wait").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
-  $("fuTitle").textContent=`Follow-ups Waiting On (${w.length})`;
-  $("fu").innerHTML=(view.fuAll?w:w.slice(0,5)).map(i=>`<div style="cursor:pointer" onclick="openDr(${i.id})" onmouseenter="showTip(event,${i.id})" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="clk">${ic("i-clock")}</span><span class="t"><b>${esc(i.who||i.prop)}</b><span>${esc(i.what||i.next)}</span></span><span class="until">${esc(dueTxt(i))}</span></div>`).join("")+(w.length>5?`<button class="more" onclick="view.fuAll=!view.fuAll;render()">${view.fuAll?"Show less &#9650;":"Show "+(w.length-5)+" more &#9660;"}</button>`:"");
+  const SCH=(data.schedule||[]).slice().sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  let sDay=SCH.find(x=>x.date>=TODAY);sDay=sDay?sDay.date:TODAY;const todays=SCH.filter(x=>x.date===sDay);
+  const dLabel=sDay===TODAY?"Today":new Date(sDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  $("dlTitle").textContent=`${dLabel}'s Schedule (${todays.length})`;
+  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div title="${esc([x.what,x.where,x.who,x.note].filter(Boolean).join(" | "))}"><span class="date">${esc(x.time||"All day")}</span><span>${esc(x.what)}${x.who?` <em style="color:#4E5869;font-style:normal">(${esc(x.who)})</em>`:""}</span></div>`).join("")||`<div style="color:#8A94A6">Nothing scheduled. Updates at each sync.</div>`;
+  if(todays.length>5)$("dl").innerHTML+=`<button class="more" onclick="view.dlAll=!view.dlAll;render()">${view.dlAll?"Show less &#9650;":"Show "+(todays.length-5)+" more &#9660;"}</button>`;
+  const w=(data.replies||[]).filter(x=>!x.done);
+  $("fuTitle").textContent=`Waiting on a Reply (${w.length})`;
+  $("fu").innerHTML=(view.fuAll?w:w.slice(0,5)).map(x=>`<div style="cursor:pointer" title="${esc(x.summary||"")}" onclick="${x.link?`window.open('${esc(x.link)}','_blank')`:""}"><span class="clk">${ic(x.channel==="Email"?"i-doc":"i-chat")}</span><span class="t"><b>${esc(x.who)}</b><span>${esc(x.summary)}</span></span><span class="until">${esc((x.channel||"")+(x.since?" · "+x.since:""))}</span></div>`).join("")+(w.length>5?`<button class="more" onclick="view.fuAll=!view.fuAll;render()">${view.fuAll?"Show less &#9650;":"Show "+(w.length-5)+" more &#9660;"}</button>`:"")||`<div style="color:#8A94A6">Nobody waiting on you. Updates at each sync.</div>`;
   $("syncN").textContent=L.length;
   const S=allSources();
   $("srcs").innerHTML=S.length?S.map((x,k)=>`<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off"}"></i><b>${esc(x.name)}${x.ok==="manual"?" (manual)":""}${x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":""}</b><span${x.last&&Date.now()-new Date(x.last)>864e5?' class="stale" title="Last checked over 24 hours ago"':""}>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
@@ -636,7 +636,7 @@ const RULES="\n\nRules for this request: If the issue is complex, give me the su
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-16";
+const BOARD_VERSION="2026.12.16-17";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
