@@ -18,7 +18,7 @@ button{font-family:inherit}
 svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app{display:flex;min-height:100vh}
 body.sidecol .side{display:none}
-.sidetog{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;cursor:pointer;margin-right:10px;flex:none;color:#0C1C34}.sidetog:hover{background:#F4F7FC}.sidetog svg{width:20px;height:20px}
+#sidetog{position:fixed;top:50%;left:262px;transform:translate(-50%,-50%);z-index:40;width:30px;height:56px;border-radius:0 12px 12px 0;border:1px solid #C9A24A;border-left:none;background:#C9A24A;color:#0C2545;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 10px rgba(12,28,52,.25);transform:translateY(-50%)}#sidetog:hover{background:#D9B55C}#sidetog svg{width:20px;height:20px;transition:transform .2s}body.sidecol #sidetog{left:0}body.sidecol #sidetog svg{transform:rotate(180deg)}@media (max-width:900px){#sidetog{display:none}}
 
 /* ---------- sidebar ---------- */
 .side{position:sticky;top:0;align-self:flex-start;width:262px;height:100vh;flex:none;background:linear-gradient(180deg,#0E2340 0%,#0B1E38 100%);color:#E6ECF5;display:flex;flex-direction:column;overflow:hidden}
@@ -279,6 +279,7 @@ body.sidecol .side{display:none}
 <div class="app">
 
 <!-- ===== Sidebar ===== -->
+<button id="sidetog" onclick="togSide()" title="Hide the side menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <aside class="side">
   <div class="brand">
     <img src="img/house.png" alt="">
@@ -295,8 +296,6 @@ body.sidecol .side{display:none}
     <button class="s-head" data-g="g-cat"><svg class="i"><use href="#i-layers"/></svg>By Category<svg class="i chev"><use href="#i-down"/></svg></button>
     <div class="s-group" id="g-cat"></div>
     <div class="s-sep"></div>
-    <button class="s-item" id="sb-done"><svg class="i"><use href="#i-chart"/></svg>Reports &amp; History</button>
-    <button class="s-item"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
   </div>
   <svg class="mtn" viewBox="0 0 262 120" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B5A86" stop-opacity=".55"/><stop offset="1" stop-color="#0B1E38" stop-opacity="1"/></linearGradient>
@@ -309,7 +308,6 @@ body.sidecol .side{display:none}
 <!-- ===== Main ===== -->
 <div class="main">
   <header class="top">
-    <button class="sidetog" onclick="togSide()" title="Show or hide the side menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <nav aria-label="Paragon Team Hub">
       <a class="home" href="home.html" title="Home"><svg class="i" style="width:22px;height:22px"><use href="#i-home"/></svg></a>
       <a href="home.html">Team Hub</a>
@@ -487,7 +485,7 @@ function render(){
   /* sidebar inbox */
   $("g-inbox").innerHTML=STATES.map(([k,n,c,i])=>`<button class="s-item s-sub ${view.st===k?"on":""}" onclick="setSt('${k}')">${ic(i)}<span>${n}</span><span class="badge ${c}">${L.filter(x=>x.st===k).length}</span></button>`).join("")+`<button class="s-item s-sub ${view.st==="done"?"on":""}" onclick="setSt('done')">${ic("i-st-done")}<span>Completed</span><span class="badge">${items.filter(x=>x.st==="done").length}</span></button>`;
   $("g-cat").innerHTML=CATS.map(c=>`<button class="s-item s-sub ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${ic(c.ic)}<span>${c.n}</span><span class="badge">${L.filter(x=>x.cat===c.k).length}</span></button>`).join("");
-  $("sb-done").classList.toggle("on",view.st==="done");
+  if($("sb-done"))$("sb-done").classList.toggle("on",view.st==="done");
   /* stats */
   $("stats").innerHTML=STATES.map(([k,n,c,i,s])=>`<button class="stat ${c} ${view.st===k?"sel":""}" onclick="setSt('${k}')">${ic(i)}<b>${L.filter(x=>x.st===k).length}</b><span class="lbl"><strong>${n}</strong><span>${s}</span></span></button>`).join("");
   /* chips */
@@ -636,9 +634,9 @@ function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.pu
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
-function togSide(){document.body.classList.toggle("sidecol");try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
+function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-11";
+const BOARD_VERSION="2026.12.16-12";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
@@ -671,7 +669,7 @@ $("pmname").onclick=async e=>{const b=e.target.closest("button[data-n]");if(b){$
 document.addEventListener("click",e=>{if(!e.target.closest("#pmname"))$("pmmenu").classList.remove("open")});
 $("sb-mine").onclick=async()=>{view={...view,st:"all",cat:""};if(me&&boardFile!==CFG.FOLDER+"/"+me+".json"&&me!=="Eric Bonick"){try{await loadBoard(me)}catch(e){}}render()};
 $("sb-all").onclick=()=>$("pmmenu").classList.add("open");
-$("sb-done").onclick=()=>setSt("done");
+if($("sb-done"))$("sb-done").onclick=()=>setSt("done");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
 </script>
