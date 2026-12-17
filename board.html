@@ -184,6 +184,7 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
  #rows .facts{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;font-size:14.5px}
  #rows .facts .f.empty{display:none!important}
  .drawer{width:100%!important}
+ .facts .f .opn,.facts .f .alk,.facts .f .chs,.alk,.opn{width:36px!important;height:36px!important}
  .rcard{padding:14px 12px}
 }
 button.copied{background:#22A35A!important;color:#fff!important;border-color:#22A35A!important;animation:cpop .45s ease}button.copied svg.i{color:#fff!important}
@@ -407,6 +408,15 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
  .grp .copyall svg.i{width:18px;height:18px}
  .tb-name h1{font-size:25.5px}
  .stat{padding:12px}.stat svg.i{width:30px;height:30px}.stat b{font-size:25.5px}
+}
+
+/* ---------- drawer on phones and tablets: the whole panel scrolls so nothing is cut off ---------- */
+@media (max-width:900px),(hover:none){
+ .drawer{overflow-y:auto;-webkit-overflow-scrolling:touch;height:100vh;height:100dvh;overscroll-behavior:contain}
+ .dr-body{flex:none;overflow:visible}
+ .dr-foot{position:sticky;bottom:0;background:#fff;z-index:2;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .dr-head{position:relative}
+ .row,#fu>div,#dl>div,.grp,.chip,.stat{cursor:pointer}
 }
 </style>
 </head>
@@ -758,9 +768,9 @@ function dueTxt(i){if(i.checkIn&&!i.due&&i.st!=="done"){const c=new Date(i.check
 function showTip(e,id){const i=items.find(x=>x.id===id);if(!i)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=`<b>${esc(i.prop)}</b><div class="k">${esc(i.task)}</div>${[i.owner&&"Owner: "+esc(i.owner),i.tenant&&"Tenant: "+esc(i.tenant),i.vendor&&"Vendor: "+esc(i.vendor),i.wo&&"WO: "+esc(i.wo)].filter(Boolean).map(x=>`<div class="k">${x}</div>`).join("")}<div class="nx">${nextTxt(i)}</div>${i.sub?`<div class="k">${esc(i.sub)}</div>`:""}${dueTxt(i)?`<div class="k" style="font-weight:700;color:${ST_TX[i.st]}">${dueTxt(i)}</div>`:""}<div class="k" style="margin-top:6px">Click to open the card</div>`;t.style.display="block";moveTip(e)}
 function openReply(k){const x=(window._W||[])[k];if(!x)return;
  if(x.draft&&x.channel==="Email"){const u="https://outlook.office.com/mail/deeplink/compose?"+(x.to?"to="+encodeURIComponent(x.to)+"&":"")+"subject="+encodeURIComponent(x.subject||"")+"&body="+encodeURIComponent(x.draft);window.open(u,"_blank");toast("Opened the drafted email in Outlook. Check it, set Georgia 12pt, then send it yourself.");return}
- if(x.draft){const go=()=>{if(x.link)window.open(x.link,"_blank");toast("Draft copied. Paste it into the text box"+(x.line?" (send from "+esc(x.line)+")":"")+" and send it yourself.")};const t=String(x.draft);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(go,go);else go();return}
+ if(x.draft){const t=String(x.draft);const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);try{document.execCommand("copy")}catch(e){}ta.remove();try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}if(x.link)window.open(x.link,"_blank");toast("Draft copied. Paste it into the text box"+(x.line?" (send from "+esc(x.line)+")":"")+" and send it yourself.");return}
  if(x.link)window.open(x.link,"_blank")}
-function showTipH(e,html){let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=html;t.style.display="block";moveTip(e)}
+function showTipH(e,html){if(window.matchMedia&&!matchMedia('(hover: hover)').matches)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=html;t.style.display="block";moveTip(e)}
 const TIPS=[];
 function moveTip(e){const t=document.getElementById("tip");if(!t)return;const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX-w-28,y=e.clientY-h-18;if(x<8)x=Math.max(8,Math.min(e.clientX+20,innerWidth-w-8));if(y<8)y=Math.min(e.clientY+20,innerHeight-h-8);t.style.left=x+"px";t.style.top=y+"px"}
 function hideTip(){const t=document.getElementById("tip");if(t)t.style.display="none"}
@@ -882,7 +892,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-63";
+const BOARD_VERSION="2026.12.17-64";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
