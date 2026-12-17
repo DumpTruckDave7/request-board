@@ -379,7 +379,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 .modal ol{margin:6px 0 14px 18px;padding:0;font-size:15.5px;line-height:1.6}
 .modal .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .src i{flex:none;width:9px;height:9px;border-radius:50%;background:#22A35A}
-.src i.part{background:#E0A030}.src i.off{background:#C5CDD8}
+.src i.part{background:#E0A030}.src i.off{background:#C5CDD8}.src i.red{background:#E03A2F}
 .src b{font-weight:700;min-width:0;flex:1}
 .src span{color:#4E5869;font-size:13px;white-space:nowrap}
 .signin{grid-column:1/2;grid-row:3;background:#fff;border-radius:14px;padding:40px;text-align:center;box-shadow:0 8px 22px rgba(12,28,52,.07)}
@@ -637,11 +637,17 @@ const ST_COLOR={over:"#E03A2F",today:"#E5A500",move:"#2F7CE0",wait:"#22A35A",nee
 const ST_ICON={over:"i-st-over",today:"i-st-today",move:"i-st-todo",wait:"i-st-wait",need:"i-st-need",close:"i-st-close",done:"i-st-done"};
 
 function filtered(){
-  let l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
-  if(view.st!=="all"&&view.st!=="done")l=l.filter(i=>i.st===view.st);
-  if(view.cat)l=l.filter(i=>i.cat===view.cat);
-  if(view.prop)l=l.filter(i=>i.prop===view.prop);
-  if(view.q){const q=view.q.toLowerCase();l=l.filter(i=>[i.prop,i.task,i.owner,i.tenant,i.vendor,i.wo,i.next].join(" ").toLowerCase().includes(q))}
+  let l;
+  if(view.q.trim()){
+    /* Search looks across the whole board (every status, category and property, completed included), ignoring the tile and chip filters */
+    const q=view.q.trim().toLowerCase();
+    l=items.filter(i=>[i.prop,i.task,i.owner,i.tenant,i.vendor,i.wo,i.key,i.next,i.sub,i.summary,(i.notes||[]).map(n=>n.text).join(" "),(i.tl||[]).map(t=>Array.isArray(t)?t.join(" "):"").join(" ")].join(" ").toLowerCase().includes(q));
+  }else{
+    l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
+    if(view.st!=="all"&&view.st!=="done")l=l.filter(i=>i.st===view.st);
+    if(view.cat)l=l.filter(i=>i.cat===view.cat);
+    if(view.prop)l=l.filter(i=>i.prop===view.prop);
+  }
   const rank={need:0,over:1,today:2,close:3,move:4,wait:5,done:6};
   l.sort(view.sort==="prop"?(a,b)=>String(a.prop||"").localeCompare(String(b.prop||""),undefined,{numeric:true}):view.sort==="due"?(a,b)=>dueKey(a).localeCompare(dueKey(b)):(a,b)=>((b.priority==="high")-(a.priority==="high"))||(rank[a.st]??9)-(rank[b.st]??9)||dueKey(a).localeCompare(dueKey(b)));
   return l;
@@ -670,7 +676,7 @@ function render(){
   const l=filtered();let h="";
   CATS.forEach(c=>{
     const g=l.filter(i=>i.cat===c.k);if(!g.length)return;
-    const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
+    const ov=g.filter(i=>i.st==="over").length,isC=!view.q.trim()&&closed.has(c.k);
     h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n} (${g.length})</span>${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
     if(!isC)h+=g.map(row).join("");
   });
@@ -688,14 +694,18 @@ function render(){
   $("fu").innerHTML=(view.fuAll?w:w.slice(0,5)).map(x=>`<div style="cursor:pointer" onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.who)}</b><div class='k'>${esc((x.channel||"")+(x.since?" · "+x.since:""))}</div><div style='margin-top:6px'>${esc(x.summary||"")}</div>${x.link?`<div class='k' style='margin-top:6px'>${x.draft?(x.channel==="Email"?"Click to open the drafted email":"Click to copy the drafted text and open the thread"):"Click to open"}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()" onclick="openReply(${w.indexOf(x)})"><span class="clk">${ic(x.channel==="Email"?"i-doc":"i-chat")}</span><span class="t"><b>${esc(x.who)}</b><small>${esc((x.channel||"")+(x.since?" · "+x.since:""))}</small><span>${esc(x.summary)}</span></span></div>`).join("")+(w.length>5?`<button class="more" onclick="view.fuAll=!view.fuAll;render()">${view.fuAll?"Show less &#9650;":"Show "+(w.length-5)+" more &#9660;"}</button>`:"")||`<div style="color:#8A94A6">Nobody waiting on you. Updates at each sync.</div>`;
   $("syncN").textContent=L.length;
   const S=allSources();
-  $("srcs").innerHTML=S.length?S.map((x,k)=>`<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off"}"></i><b>${esc(x.name)}${x.ok==="manual"?" (manual)":""}${x.ok==="partial"?"<em>Partly done</em>":x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":""}</b><span${x.last&&Date.now()-new Date(x.last)>864e5?' class="stale" title="Last checked over 24 hours ago"':""}>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
+  $("srcs").innerHTML=S.length?S.map((x,k)=>{const bk=bankAge(x);const dot=bk==="red"?"red":bk==="grey"?"off":x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off";const tag=bk==="red"?"<em>3+ work days old</em>":bk==="grey"?"<em>Over 1 work day old</em>":x.ok==="partial"?"<em>Partly done</em>":x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":"";return `<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${dot}"></i><b>${esc(x.name)}${x.ok==="manual"?" (manual)":""}${tag}</b><span${!bk&&x.last&&Date.now()-new Date(x.last)>864e5?' class="stale" title="Last checked over 24 hours ago"':""}>${x.last?ago(x.last):"not connected"}</span></div>`}).join(""):'<div class="src"><span>No sync yet</span></div>';
   $("syncSub").textContent="Last synced: "+(data.updated?ago(data.updated)+(data.updatedBy?" by "+data.updatedBy:""):"never");
   const bad=S.filter(x=>x.ok!==true&&x.ok!=="manual");$("syncH").textContent=bad.length?"Synced, "+bad.length+" source"+(bad.length>1?"s":"")+" need attention":"Sync complete";
   $("syncBox").style.background=bad.length?"#FFF6E5":"#EDF6F0";
   $("syncSrc").textContent=S.filter(x=>x.ok===true).length+" of "+S.length+" sources";
   updBatch();
 }
-const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"https://dumptruckdave7.github.io/request-board/","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com"};
+const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"https://dumptruckdave7.github.io/request-board/","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com","US Bank":"https://onlinebanking.usbank.com","Chase":"https://secure.chase.com"};
+/* US Bank and Chase: grey after 24 work hours (one work day) without a check, red after 3 work days. Saturday and Sunday don't count. */
+const BANK_SRC=["US Bank","Chase"];
+function workMs(from,to){let t=new Date(from).getTime(),end=to,ms=0;if(!(t<end))return 0;while(t<end){const d=new Date(t);const next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();const stop=Math.min(next,end);const wd=d.getDay();if(wd!==0&&wd!==6)ms+=stop-t;t=stop}return ms}
+function bankAge(x){if(!BANK_SRC.includes(x.name))return "";if(!x.last)return "red";const w=workMs(x.last,Date.now());return w>=3*864e5?"red":w>864e5?"grey":""}
 let srcPoll=null;
 function closeSrc(){$("mbg").classList.remove("open");clearInterval(srcPoll);srcPoll=null}
 function srcInfo(k,stage){const x=allSources()[k];if(!x)return;clearInterval(srcPoll);srcPoll=null;
@@ -881,7 +891,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-61";
+const BOARD_VERSION="2026.12.17-62";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
