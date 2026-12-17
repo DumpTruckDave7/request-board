@@ -571,7 +571,8 @@ const CATS=[
  {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
  {k:"onb",n:"New Owners",chip:"New Owners",ic:"i-useradd"},
  {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
- {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"}
+ {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"},
+ {k:"skills",n:"My Skills",chip:"My Skills",ic:"i-wand"}
 ];
 const ONB=[
  ["1. Lead and walkthrough",[["l1","On the Onboarding List with a stage and a PM"],["l2","Initial call notes: occupied or vacant, available date, current manager and notice given, rental type, pricing explained"],["l3","Initial inspection scheduled in Mitti"],["l4","Walkthrough done with the owner"],["l5","Room-by-room walkthrough report emailed to the owner"],["l6","Inspection PDF filed in 0003 - No PMA Initial Inspections"]]],
@@ -586,6 +587,15 @@ const onbPhases=i=>ONB.filter(p=>!p[2]||!i.occupancy||p[2]===i.occupancy);
 const onbSteps=i=>onbPhases(i).flatMap(p=>p[1].map(x=>({id:x[0],label:x[1],phase:p[0]})));
 const onbProg=i=>{const all=onbSteps(i),st=i.steps||{};const ok=x=>st[x.id]&&st[x.id].done;const lead=ONB[0][0];const past=all.some(x=>x.phase!==lead&&ok(x));const pool=past?all.filter(x=>x.phase!==lead):all;const nxt=pool.find(x=>!ok(x))||all.find(x=>!ok(x));const missed=past?all.filter(x=>x.phase===lead&&!ok(x)).length:0;return {n:all.filter(ok).length,of:all.length,next:nxt,missed}};
 const isOnb=i=>i.cat==="onb"&&i.steps;
+const SK_STATES=[["","Not verified yet","Pick the status that fits","move"],["dev","1. Working on it (David only)","In my account, not released to the team yet","wait"],["ready","Ready to release","Works well; share it to the Team library","move"],["upload","2. Team has an old version","Updated since the team got it; upload the new version","move"],["ok","3. Up to date and running smoothly","Team library matches my latest version","done"],["retired","Retired","No longer used; remove the zip and the team copy","done"]];
+const isSk=i=>i.cat==="skills"&&i.skill;
+const skFmt=d=>d?new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"--";
+function skNorm(i){const k=i.skill;if(k.state==="ok"&&k.acct&&k.team&&new Date(k.acct)>new Date(k.team)){k.state="upload";k.auto=true}const m=SK_STATES.find(x=>x[0]===(k.state||""))||SK_STATES[0];i.st=m[3];i.next=(m[3]==="done"?"Done: ":"Next: ")+m[1]+" ("+m[2]+")";if(i.st==="done"&&!i.summary)i.summary=m[1]}
+function setSkill(id,v){const i=items.find(x=>x.id===id);const old=i.skill.state||"";i.skill.state=v;delete i.skill.auto;i.summary="";if(v==="ok"&&!i.skill.team)i.skill.team=new Date().toISOString();skNorm(i);if(i.st==="done")i.doneOn=new Date().toISOString();const lab=(SK_STATES.find(x=>x[0]===v)||[])[1];i.tl.push([stamp(),"Status set to "+lab+" ("+(me.split(" ")[0]||"PM")+")","Board"]);saveCard(id,"Updated","Skill status "+(old||"unverified")+" -> "+v);openDr(id)}
+function skUploaded(id){const i=items.find(x=>x.id===id);i.skill.team=new Date().toISOString();i.skill.state="ok";i.summary="";skNorm(i);i.doneOn=i.skill.team;i.tl.push([stamp(),"Uploaded to the Team library ("+(me.split(" ")[0]||"PM")+")","Board"]);saveCard(id,"Updated","Uploaded to Team library");openDr(id)}
+function skHtml(i){const k=i.skill;return `<div class="onb"><div class="onb-occ" style="flex-wrap:wrap;line-height:1.6">Who has it: <b>${esc(k.who||"--")}</b> · My version: <b>${skFmt(k.acct)}</b> · SharePoint zip: <b>${skFmt(k.zip)}</b> · Team version: <b>${skFmt(k.team)}</b></div>${k.auto?`<div style="color:#C62828;font-weight:700;margin:0 0 8px">Changed since the team copy, so it moved back to "Team has an old version".</div>`:""}
+ ${SK_STATES.map(([v,l,d])=>`<label class="onb-st ${ (k.state||"")===v?"ok":""}"><input type="radio" name="sk${i.id}" ${(k.state||"")===v?"checked":""} onchange="setSkill(${i.id},'${v}')"><span><b>${esc(l)}</b><small style="color:#4E5869">${esc(d)}</small></span></label>`).join("")}
+ <div style="margin-top:10px"><button class="btn" onclick="skUploaded(${i.id})">I uploaded it to the Team library today</button></div></div>`}
 function toggleStep(id,sid,on){const i=items.find(x=>x.id===id);i.steps=i.steps||{};const lab=(onbSteps(i).find(x=>x.id===sid)||{}).label||sid;
  if(on)i.steps[sid]={done:true,on:new Date().toISOString(),by:me,src:"Board"};else delete i.steps[sid];
  i.tl.push([stamp(),(on?"Checked: ":"Unchecked: ")+lab+" ("+(me.split(" ")[0]||"PM")+")","Board"]);const p=onbProg(i);if(p.next)i.next="Next: "+p.next.label;
@@ -606,7 +616,7 @@ const PEOPLE={david:"David Tyree",eric:"Eric Bonick",brian:"Brian Fidler",matthe
 const ADMINS=["David Tyree","Eric Bonick"];
 let msal,account,me="",boardFile="",data={items:[],sources:[],deadlines:[]},items=[],DEADLINES=[];
 const TODAY=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
-let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(["wo","inv","del","lease","ren","insp","onb","comm","acct"]),open=null;
+let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(["wo","inv","del","lease","ren","insp","onb","comm","acct","skills"]),open=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
@@ -615,7 +625,7 @@ const live=()=>items.filter(i=>i.st!=="done");
 const dueDay=d=>String(d||"").slice(0,10);
 const dueTimed=d=>/T\d{2}:\d{2}/.test(String(d||""));
 const dueKey=i=>i.due?String(i.due):i.checkIn?String(i.checkIn):"9999-12-31";
-function norm(){const now=Date.now();items.forEach(i=>{if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
+function norm(){const now=Date.now();items.forEach(i=>{if(isSk(i)){skNorm(i);return}if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
  const sent=i.noReplySince?new Date(i.noReplySince).getTime():NaN;i.noReplyHrs=isNaN(sent)?null:Math.floor((now-sent)/36e5);
  if(i.checkIn&&!i.due&&["move","over","today"].includes(i.st))i.st=i.checkIn<=TODAY?"today":"move";
  i.waitLate=i.st==="wait"&&((i.noReplyHrs!==null&&i.noReplyHrs>=48)||(!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)))})}
@@ -767,7 +777,7 @@ function openDr(id){hideTip();
    <h2>${esc(i.prop)}</h2><div style="font-size:15px;color:#4E5869">${esc(i.task)}</div>
    <dl class="facts">${facts.map(f=>`<dt>${ic(factIcon(f[0],f[1]))}${f[0]}</dt><dd>${afOpen(i,f[0])?lead(i,f[0],""):""}${esc(noLLC(f[1]))}${afL(i,f[0])}</dd>`).join("")}</dl>
    <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
-   <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
+   <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}${isSk(i)?`<h4>Skill status</h4>${skHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
    ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
    <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
   $("dr").classList.add("open");$("dbg").classList.add("open");render();
