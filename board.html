@@ -17,7 +17,7 @@ a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app{display:flex;min-height:100vh}
-body.sidecol .side{display:none}
+.side{display:none!important}
 #sidetog{flex:none;width:34px;height:40px;margin-right:14px;border-radius:10px;border:none;background:#C9A24A;color:#0C2545;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(12,28,52,.18)}#sidetog:hover{background:#D9B55C}#sidetog svg{width:20px;height:20px;transition:transform .2s}body.sidecol #sidetog svg{transform:rotate(180deg)}@media (max-width:900px){#sidetog{display:none}}
 .synci{border:none;background:#EEF2F8;border-radius:9px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#0C2545;padding:0}.synci:hover{background:#E0E8F3}.synci svg.i{width:20px!important;height:20px!important}
 
@@ -308,7 +308,6 @@ body.sidecol .side{display:none}
 <!-- ===== Main ===== -->
 <div class="main">
   <header class="top">
-    <button id="sidetog" onclick="togSide()" title="Hide the side menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <nav aria-label="Paragon Team Hub">
       <a class="home" href="home.html" title="Home"><svg class="i" style="width:22px;height:22px"><use href="#i-home"/></svg></a>
       <a href="home.html">Team Hub</a>
@@ -637,7 +636,7 @@ const RULES="\n\nRules for this request: If the issue is complex, give me the su
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-13";
+const BOARD_VERSION="2026.12.16-14";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
