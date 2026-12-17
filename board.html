@@ -710,6 +710,12 @@ const esq=v=>String(v).replace(/'/g,"''");
 async function loadCards(name){const H={Authorization:"Bearer "+await token(),Prefer:"HonorNonIndexedQueriesWarningMayFailRandomly"};let url=CFG.G+"/lists/"+CARDS_LIST+"/items?$expand=fields($select=CardId,CardJson,BoardPM)&$filter=fields/BoardPM eq '"+esq(name)+"'&$top=500";const out=[],ids={},tags={};
  while(url){const r=await fetch(url,{headers:H,cache:"no-store"});if(!r.ok)throw new Error("Couldn't read the board cards ("+r.status+")");const j=await r.json();(j.value||[]).forEach(v=>{try{const c=JSON.parse(v.fields.CardJson);ids[c.id]=v.id;tags[c.id]=v["@odata.etag"];out.push(c)}catch(e){}});url=j["@odata.nextLink"]}
  rowId=ids;rowTag=tags;return out.sort((a,b)=>a.id-b.id)}
+
+/* Safety net: if anything still writes cards into the old board file, fold them into the list */
+async function importStray(old){const ch=[];for(const o of old){const c=items.find(x=>x.id===o.id);if(!c){items.push(o);ch.push([o.id,"Added","Card found only in the board file"]);continue}
+ const last=t=>(t.tl||[]).reduce((m,x)=>String(x[0])>m?String(x[0]):m,"");const seen=new Set((c.tl||[]).map(t=>JSON.stringify(t)));const extra=(o.tl||[]).filter(t=>!seen.has(JSON.stringify(t)));if(!extra.length)continue;
+ const newer=last(o)>last(c);mergeCard(c,o);if(newer)["st","next","sub","due","summary","doneOn","verified"].forEach(k=>{if(o[k]!==undefined)c[k]=o[k]});ch.push([o.id,"Updated","Merged "+extra.length+" timeline entr"+(extra.length===1?"y":"ies")+" from the board file"])}
+ if(!ch.length)return;norm();render();for(const [id,a,d] of ch)await saveCard(id,a+" (from board file)",d)}
 function mergeCard(mine,theirs){const seen=new Set((mine.tl||[]).map(t=>JSON.stringify(t)));(theirs.tl||[]).forEach(t=>{if(!seen.has(JSON.stringify(t)))mine.tl.push(t)});mine.tl.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));const na=new Set((mine.notes||[]).map(n=>n.at));(theirs.notes||[]).forEach(n=>{if(!na.has(n.at))(mine.notes=mine.notes||[]).push(n)});["next","sub","summary","verified","af","link"].forEach(k=>{if(theirs[k]!==undefined&&mine[k]===undefined)mine[k]=theirs[k]})}
 function cardFields(c){return {Title:String(c.task||"").slice(0,250),BoardPM:curBoard,CardId:c.id,CardState:c.st,Category:c.cat||"",Property:String(c.prop||"").slice(0,250),CardJson:JSON.stringify(c)}}
 async function saveCard(ids,action,detail){if(!curBoard)return;for(const id of [].concat(ids)){const c=items.find(x=>x.id===id);if(!c)continue;
@@ -726,7 +732,7 @@ async function loadBoard(name){
   boardFile=CFG.FOLDER+"/"+name+".json";
   const r=await fetch(fpath(boardFile)+"/content",{headers:{Authorization:"Bearer "+await token()}});
   if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
-  curBoard=data.pm||name;let lc=[];try{lc=await loadCards(curBoard)}catch(e){toast(e.message)}fromList=lc.length>0;items=fromList?lc:(data.items||[]);DEADLINES=data.deadlines||[];norm();await loadShared();
+  curBoard=data.pm||name;let lc=[];try{lc=await loadCards(curBoard)}catch(e){toast(e.message)}fromList=lc.length>0;items=fromList?lc:(data.items||[]);if(fromList&&(data.items||[]).length)importStray(data.items);DEADLINES=data.deadlines||[];norm();await loadShared();
   if($("boardTitle"))$("boardTitle").textContent=(data.pm||name)===me?"Team boards":"Viewing "+(data.pm||name).split(" ")[0];document.querySelectorAll("#pmmenu button").forEach(b=>b.classList.toggle("cur",b.dataset.n===(data.pm||name)));
   $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
   $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
@@ -755,7 +761,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-40";
+const BOARD_VERSION="2026.12.16-41";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
