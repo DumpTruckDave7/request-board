@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor List - Paragon Team Hub</title>
+<link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EFF7}
+a{color:inherit;text-decoration:none}
+main img,main svg{pointer-events:none}/*links*/
+main a{cursor:pointer}
+</style>
+
+<style>#dc-root div[aria-hidden="true"][style*="z-index: -1"] > img{height:min(calc(100% + 90px), 1100px)!important;object-fit:cover;object-position:center top}</style>
+<style>
+@media (max-width: 900px){
+  #dc-root main{padding:24px 16px 32px !important;gap:16px !important}
+  #dc-root [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  #dc-root [style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #dc-root h1{font-size:32px !important;line-height:1.15 !important}
+  #dc-root header span[style*="font-size: 28px"]{font-size:19px !important}
+  #dc-root header > div{padding:0 14px !important;gap:12px !important}
+  #dc-root header a > span:first-child{transform:scale(.8);transform-origin:left center}
+  #dc-root nav > div{padding:0 8px !important}
+  #dc-root span[style*="font-size: 30px"]{font-size:17px !important;letter-spacing:.03em !important;white-space:normal !important;text-align:center}
+  #dc-root a[style*="width: 300px"]{width:100% !important}
+  #dc-root span[style*="padding-left: 78px"]{padding-left:0 !important}
+  #dc-root a[style*="min-height: 152px"]{min-height:0 !important}
+  #dc-root [style*="grid-template-columns"] > *{min-width:0 !important}
+  #dc-root button, #dc-root span{overflow-wrap:anywhere}
+  #dc-root span[style*="white-space: nowrap"]{white-space:normal !important}
+  #dc-root header > img{opacity:.45}
+  html, body{overflow-x:hidden}
+  #dc-root div[style*="justify-content: space-between; gap: 12px; padding: 12px 0"]{flex-direction:column !important;align-items:flex-start !important;gap:4px !important}
+  #dc-root div[style*="align-items: flex-end; text-align: right"]{align-items:flex-start !important;text-align:left !important}
+}
+</style>
+
+
+<style>
+.dv-wrap{position:relative;max-width:1180px;margin:0 auto;padding:36px 40px 40px;display:flex;flex-direction:column;gap:18px}
+.dv-eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.dv-eyebrow:before{content:"";width:3px;height:16px;background:#C9A24A;border-radius:2px}
+.dv-h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.dv-sub{margin:0;font-size:16px;color:#4E5869;max-width:760px}
+.dv-card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(238,243,250,.9));border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 1px 2px rgba(12,28,52,.06),0 10px 26px rgba(12,28,52,.10)}
+.dv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dv-door{display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;color:#0C1C34;text-decoration:none}
+.dv-door b{font-size:20px}
+.dv-door span{font-size:14px;color:#4E5869;line-height:1.5}
+.dv-tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6A22;background:#F6EBD3;border-radius:999px;padding:4px 10px}
+.dv-tag.soon{color:#4E5869;background:#E7ECF3}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(12,28,52,.06)}
+.btn.gold{background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;border:none}
+.dv-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dv-tools input,.dv-tools select{font:500 14px Montserrat,system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34}
+.dv-tools input{flex:1;min-width:220px}
+.vd{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.vd h3{margin:0;font-size:17px;font-weight:700}
+.vd .meta{font-size:13px;color:#4E5869;margin-top:4px;line-height:1.5}
+.vd .meta a{color:#1F4E8C;text-decoration:none;font-weight:600}
+.bar{height:8px;border-radius:99px;background:#E1E7EF;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#A9822F)}
+.big{font-size:22px;font-weight:800}
+.small{font-size:12px;color:#4E5869}
+.verdict{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.pill.y{background:#E3F3E8;color:#1E6B3A}.pill.n{background:#FBE5E2;color:#9B2C1F}.pill.m{background:#FFF3D6;color:#8A6A22}
+.notes{grid-column:1/-1;border-top:1px solid #E1E7EF;padding-top:12px;display:none;flex-direction:column;gap:10px}
+.vd.open .notes{display:flex}
+.note{font-size:14px;line-height:1.5;background:#F5F8FC;border-radius:10px;padding:10px 12px}
+.note .who{font-size:12px;color:#4E5869;margin-top:4px}
+.addn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addn select,.addn input{font:500 14px Montserrat,system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #D6DEE9;background:#fff}
+.addn input{flex:1;min-width:200px}
+.toggle{display:block;background:none;border:none;color:#1F4E8C;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;padding:0;margin-top:8px}
+.msg{padding:18px 20px;font-size:15px}
+.dv-h2{margin:14px 0 2px;font-size:20px;font-weight:800}
+.pj{padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.pj-top{display:flex;justify-content:space-between;gap:14px;cursor:pointer}
+.pj h3{margin:0;font-size:16px;font-weight:700}
+.pj .meta{font-size:14px;color:#4E5869;margin-top:4px;line-height:1.5}
+.pj-st{flex:none}
+.pj-next{font-size:14px;color:#0C1C34;background:#F5F8FC;border-radius:10px;padding:8px 12px}
+.pj-more{display:none;flex-direction:column;gap:8px}
+.open > .pj-more{display:flex}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:600 13px Montserrat,system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #D6DEE9;background:rgba(255,255,255,.85);color:#0C1C34;cursor:pointer}
+.tab span{color:#8A94A6;margin-left:4px}
+.tab.on{background:#0C1C34;color:#fff;border-color:#0C1C34}.tab.on span{color:#C9A24A}
+.topgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tp{padding:18px 20px;display:flex;flex-direction:column;gap:10px;border-top:3px solid #C9A24A}
+.tp-head{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(169,130,47,.3)}
+.tp-title{flex:1;cursor:pointer;min-width:0}
+.tp-title h3{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+.tp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.area{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4E5869}
+.mv{display:flex;gap:4px;flex:none}
+.mv button{width:28px;height:28px;border-radius:8px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;font-size:12px;line-height:1}
+.mv button:disabled{opacity:.3;cursor:default}
+.rw{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.rw-line{display:flex;align-items:center;gap:12px}
+.rnum{flex:none;width:30px;font-weight:800;color:#8A6A22;text-align:center}
+.rw-name{flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.rw-name b{font-size:15px}
+.rw-next{font-size:13px;color:#4E5869;padding-left:42px}
+@media (max-width:900px){.topgrid{grid-template-columns:1fr}.rw-next{padding-left:0}.rw-line{flex-wrap:wrap}}
+.asof{font-size:13px;color:#4E5869}
+@media (max-width:900px){.dv-wrap{padding:24px 16px 32px}.dv-h1{font-size:30px}.dv-grid{grid-template-columns:1fr}.vd{grid-template-columns:1fr;gap:10px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+</head>
+<body>
+<div id="dc-root">
+
+<div style="position: relative; isolation: isolate; font-family: Montserrat, system-ui, sans-serif; color: #0C1C34; background: #E9EFF7; min-height: 100vh">
+<header style="position: relative; overflow: hidden; background: #022341; color: #FFFFFF; min-height: 78px">
+<img src="img/skyline.jpg" alt="" aria-hidden="true" style="position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%); mask-image: linear-gradient(to right, transparent 0%, #000 32%)"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; z-index: 5"></a>
+<svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 300px; height: 78px"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"></path></svg>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 78px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="home.html" style="display: flex; align-items: center; gap: 18px; color: #FFFFFF">
+<span style="position: relative; display: block; width: 76px; height: 57px">
+<img src="img/house.png" alt="" style="position: absolute; left: 11px; top: 0; width: 54px; height: auto">
+<svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none" style="position: absolute; left: 0; top: 0"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"></path></svg>
+</span>
+<span aria-hidden="true" style="width: 2px; height: 42px; background: #C9A24A"></span>
+<span style="font-size: 28px; letter-spacing: 0.005em"><span style="font-weight: 800">Paragon</span> <span style="font-weight: 500; color: #E4ECF6">Team Hub</span></span>
+</a>
+</div>
+</header>
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E1E7EF"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto"><a href="home.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Home</a><a href="board.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">My Board (beta)</a><a href="apps.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Apps</a><a href="quickinfo.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Quick Info</a><a href="./" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Accounting</a><a href="skills.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Claude Skills (beta)</a><a href="howto.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">How To (beta)</a><a href="inspections.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Inspections</a></div></nav>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 129px; bottom: 0; overflow: hidden; background: #E9EFF7; pointer-events: none; z-index: -1">
+<img src="img/runway.jpg" alt="" style="position: absolute; left: 0; top: -90px; width: 100%; height: auto; min-width: 1200px">
+</div>
+
+<main class="dv-wrap"><style>
+.vstate{display:inline-flex;background:#fff;border:1px solid #D6DEE9;border-radius:999px;padding:3px;gap:2px}
+.vstate button{border:none;background:none;font:600 14px Montserrat,system-ui,sans-serif;padding:7px 16px;border-radius:999px;color:#4E5869;cursor:pointer}
+.vstate button.on{background:#0C1C34;color:#fff}
+.vgrp{margin:18px 0 4px;display:flex;align-items:baseline;gap:10px}.vgrp h2{margin:0;font-size:22px;font-weight:800}.vgrp span{font-size:13px;color:#4E5869}
+.vd{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.3fr)}
+.rate{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rbadge{font-size:13px;font-weight:800;border-radius:10px;padding:6px 10px;min-width:64px;text-align:center}
+.rbadge.g{background:#E3F3E8;color:#1E6B3A}.rbadge.o{background:#FFF3D6;color:#8A6A22}.rbadge.b{background:#FBE5E2;color:#9B2C1F}.rbadge.x{background:#EEF2F7;color:#4E5869}
+.votes{display:flex;gap:6px}.votes button{border:1px solid #D6DEE9;background:#fff;border-radius:10px;padding:6px 10px;font-size:17px;cursor:pointer;line-height:1}
+.votes button:hover{background:#F5F8FC}.votes button[disabled]{opacity:.5}
+.votes small{display:block;font-size:10px;color:#4E5869;margin-top:2px}
+</style>
+<div class="dv-eyebrow"><a href="dev.html" style="color:inherit;text-decoration:none">Ideas in development</a></div>
+<h1 class="dv-h1">Vendor List</h1>
+<p class="dv-sub">Pick a state, then find vendors by type. Rate a vendor any time you work with them: 👍 good (10), 😐 okay (5), 👎 bad (0). The rating is the average of every vote, best first.</p>
+<div class="dv-tools" id="tools" style="display:none">
+  <div class="vstate"><button data-st="Nebraska">Nebraska</button><button data-st="Colorado">Colorado</button><button data-st="New Mexico">New Mexico</button></div>
+  <select id="type"></select>
+  <input id="q" placeholder="Search vendor, type or phone">
+</div>
+<div id="list" style="display:flex;flex-direction:column;gap:12px"><div class="dv-card msg" id="msg">Loading...</div></div>
+<div class="asof" id="asof"></div>
+</main>
+</div>
+</div>
+<script>
+
+const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
+SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984"};
+const SCOPES=["Sites.ReadWrite.All"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let msal,account;
+async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
+async function gget(path){const r=await fetch(path.startsWith("http")?path:CFG.G+path,{headers:{Authorization:"Bearer "+await token()}});if(!r.ok)throw new Error("Could not read SharePoint ("+r.status+")");return r.json()}
+async function gsend(method,path,body){const r=await fetch(CFG.G+path,{method,headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("Could not save ("+r.status+")");return r.status===204?null:r.json()}
+const fileUrl=p=>"/drive/root:/"+encodeURI(p)+":";
+async function sheet(p,name){const v=(await gget(fileUrl(p)+"/workbook/worksheets('"+name+"')/usedRange(valuesOnly=true)?$select=values,address")).values||[];return v}
+async function boot(load,what){
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  account=msal.getAllAccounts()[0]||null;
+  if(!account){$("msg").innerHTML="Sign in with your Paragon Microsoft account to see "+what+".<br><br><button class=\"btn\" id=\"si\">Sign in</button>";
+    $("si").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await load()}catch(e){$("msg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};return}
+  try{await load()}catch(e){$("msg").textContent=e.message}
+}
+
+
+const FILE="Claude Tools/Team Hub/Paragon Vendor List.xlsx";
+const ORDER=["Handyman","Cleaners","Carpet Cleaning","Plumbing","HVAC","Electrical","Appliances","Pest Control","Landscaping and Snow","Flooring","Garage Doors","Gutters","Roofing","Painting","Doors and Windows","Fireplace and Chimney","General Contractor","Locksmith","Abatement and Remediation","Trash Removal","Inspections","Home Warranty","Supplies","Other"];
+const PTS={Up:10,Middle:5,Down:0};
+const GMAP={"Handyperson":"Handyman","Drywall Repair":"Handyman","Cleaning":"Cleaners","Window Cleaning":"Cleaners","Carpet/Flooring":"Flooring","Landscaping":"Landscaping and Snow","Snow Removal":"Landscaping and Snow","Gutter Cleaning":"Gutters","Doors/Windows":"Doors and Windows","Fireplace/Chimney":"Fireplace and Chimney","Keys/Locks":"Locksmith","Trash/Recycling":"Trash Removal","Abatement":"Abatement and Remediation"};
+const typesOf=x=>[...new Set([x.type,...String(x.trade).split(",").map(t=>t.trim()).filter(Boolean).map(t=>GMAP[t]||t)].filter(t=>t&&t!=="None"))];
+let V=[],N=[],R=[],me="",open=new Set(),state=localStorage.getItem("vstate")||"Nebraska";
+const norm=s=>String(s||"").replace(/\s+/g," ").trim();
+const xd=v=>typeof v==="number"?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||"").slice(0,10);
+const us=d=>d?d.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3/$1"):"";
+async function load(){
+  me=norm(account.name);
+  const [v,n,r]=await Promise.all([sheet(FILE,"Vendors"),sheet(FILE,"Notes"),sheet(FILE,"Ratings")]);
+  V=v.slice(1).filter(x=>x[0]).map(x=>({name:x[0],trade:x[1]||"",area:x[2]||"",phone:x[3]||"",jobs:+x[4]||0,done:+x[5]||0,last:xd(x[6]),upd:xd(x[7]),type:x[8]||"Other"}));
+  N=n.slice(1).filter(x=>x[0]&&x[2]).map(x=>({v:x[0],verdict:x[1]||"",note:x[2],by:x[3]||"",date:xd(x[4])}));
+  R=r.slice(1).filter(x=>x[0]&&x[1]).map(x=>({v:x[0],vote:x[1],pts:+x[2]||0,by:x[3]||"",date:xd(x[4])}));
+  const types=[...new Set(V.flatMap(typesOf))].sort((a,b)=>a.localeCompare(b));
+  $("type").innerHTML='<option value="">All vendor types</option>'+types.map(t=>'<option>'+esc(t)+'</option>').join("");
+  const upd=V.map(x=>x.upd).sort().pop();$("asof").textContent=upd?"Job counts updated "+us(upd):"";
+  $("tools").style.display="";draw();
+}
+function score(name){const rs=R.filter(x=>x.v===name);const tot=rs.reduce((a,x)=>a+x.pts,0);const c={Up:0,Middle:0,Down:0};rs.forEach(x=>c[x.vote]!==undefined&&c[x.vote]++);return{n:rs.length,tot,avg:rs.length?tot/rs.length:null,c}}
+function badge(s){if(s.avg==null)return '<span class="rbadge x">Not rated</span>';const a=s.avg,cl=a>=8?"g":a>=5?"o":"b",lbl=a>=8?"Great":a>=5?"OK":"Avoid";return '<span class="rbadge '+cl+'">'+lbl+' '+(Math.round(a*10)/10)+'/10</span>'}
+function draw(){
+  document.querySelectorAll(".vstate button").forEach(b=>b.classList.toggle("on",b.dataset.st===state));
+  const q=$("q").value.toLowerCase(),t=$("type").value;
+  const L=V.filter(x=>x.area===state&&(!q||(x.name+" "+x.trade+" "+x.type+" "+x.phone).toLowerCase().includes(q)));
+  const groups={};L.forEach(x=>typesOf(x).forEach(k=>{if(!t||k===t)(groups[k]=groups[k]||[]).push(x)}));
+  const keys=Object.keys(groups).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  if(!keys.length){$("list").innerHTML='<div class="dv-card msg">No '+esc(state)+' vendors match.</div>';return}
+  $("list").innerHTML=keys.map(k=>{
+    const g=groups[k].map(x=>({x,s:score(x.name)})).sort((a,b)=>(b.s.avg??-1)-(a.s.avg??-1)||b.s.tot-a.s.tot||b.x.jobs-a.x.jobs||a.x.name.localeCompare(b.x.name));
+    return '<div class="vgrp"><h2>'+esc(k)+'</h2><span>'+g.length+' vendor'+(g.length>1?'s':'')+'</span></div>'+g.map(({x,s})=>card(x,s,k)).join("");
+  }).join("");
+}
+function card(x,s,k){
+  const ns=N.filter(n=>n.v===x.name).sort((p,q)=>q.date.localeCompare(p.date));
+  const id="v"+V.indexOf(x)+"_"+String(k).replace(/\W/g,"");const tel=x.phone.split(",")[0].replace(/[^\d]/g,"");
+  return '<div class="dv-card vd'+(open.has(id)?" open":"")+'" id="'+id+'">'+
+    '<div><h3>'+esc(x.name)+'</h3><div class="meta">'+esc(x.trade||x.type)+'<br>'+(x.phone?'<a href="tel:'+tel+'">'+esc(x.phone)+'</a>':'No phone on file')+'</div></div>'+
+    '<div><div class="big">'+x.jobs+'</div><div class="small">jobs in the last 12 months'+(x.last?' · last used '+us(x.last):'')+'</div></div>'+
+    '<div><div class="rate">'+badge(s)+'<span class="small">'+(s.n?'Score '+s.tot+' · '+s.n+' vote'+(s.n>1?'s':'')+' (👍'+s.c.Up+' 😐'+s.c.Middle+' 👎'+s.c.Down+')':'Be the first to rate')+'</span></div>'+
+    '<div class="votes" style="margin-top:8px"><button data-vote="Up" data-id="'+id+'" title="Good experience (10)">👍</button><button data-vote="Middle" data-id="'+id+'" title="Okay (5)">😐</button><button data-vote="Down" data-id="'+id+'" title="Bad experience (0)">👎</button></div>'+
+    '<button class="toggle" data-t="'+id+'">'+(ns.length?ns.length+' note'+(ns.length>1?'s':''):'Add a note')+' ›</button></div>'+
+    '<div class="notes">'+ns.map(n=>'<div class="note">'+esc(n.note)+'<div class="who">'+esc(n.by)+(n.date?' · '+us(n.date):'')+'</div></div>').join("")+
+    '<div class="addn"><input data-n="'+id+'" placeholder="What should the team know? Price, quality, speed, no-shows..."><button class="btn gold" data-s="'+id+'">Add note</button></div></div></div>';
+}
+async function append(sh,cols,vals){const fresh=await sheet(FILE,sh);const row=Math.max(fresh.length,1)+1;await gsend("PATCH",fileUrl(FILE)+"/workbook/worksheets('"+sh+"')/range(address='A"+row+":"+cols+row+"')",{values:[vals]})}
+document.addEventListener("click",async e=>{
+  const st=e.target.closest("[data-st]");if(st){state=st.dataset.st;localStorage.setItem("vstate",state);draw();return}
+  const t=e.target.closest("[data-t]");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);draw();return}
+  const vb=e.target.closest("[data-vote]");if(vb){const x=V[parseInt(vb.dataset.id.slice(1))],vote=vb.dataset.vote,today=new Date().toISOString().slice(0,10);
+    vb.parentElement.querySelectorAll("button").forEach(b=>b.disabled=true);
+    try{await append("Ratings","E",[x.name,vote,PTS[vote],me,today]);R.push({v:x.name,vote,pts:PTS[vote],by:me,date:today});draw()}catch(err){alert(err.message);draw()}return}
+  const s=e.target.closest("[data-s]");if(!s)return;
+  const id=s.dataset.s,x=V[parseInt(id.slice(1))];const inp=s.parentElement.querySelector('input');const note=norm(inp.value);
+  if(!note){inp.focus();return}
+  s.disabled=true;s.textContent="Saving...";
+  try{const today=new Date().toISOString().slice(0,10);await append("Notes","E",[x.name,"",note,me,today]);N.push({v:x.name,verdict:"",note,by:me,date:today});open.add(id);draw()}
+  catch(err){s.disabled=false;s.textContent="Add note";alert(err.message)}
+});
+["q","type"].forEach(k=>$(k).addEventListener("input",draw));
+boot(load,"the vendor list");
+
+</script>
+</body>
+</html>

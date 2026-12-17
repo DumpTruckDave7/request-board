@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideas in Development - Paragon Team Hub</title>
+<link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EFF7}
+a{color:inherit;text-decoration:none}
+main img,main svg{pointer-events:none}/*links*/
+main a{cursor:pointer}
+</style>
+
+<style>#dc-root div[aria-hidden="true"][style*="z-index: -1"] > img{height:min(calc(100% + 90px), 1100px)!important;object-fit:cover;object-position:center top}</style>
+<style>
+@media (max-width: 900px){
+  #dc-root main{padding:24px 16px 32px !important;gap:16px !important}
+  #dc-root [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  #dc-root [style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #dc-root h1{font-size:32px !important;line-height:1.15 !important}
+  #dc-root header span[style*="font-size: 28px"]{font-size:19px !important}
+  #dc-root header > div{padding:0 14px !important;gap:12px !important}
+  #dc-root header a > span:first-child{transform:scale(.8);transform-origin:left center}
+  #dc-root nav > div{padding:0 8px !important}
+  #dc-root span[style*="font-size: 30px"]{font-size:17px !important;letter-spacing:.03em !important;white-space:normal !important;text-align:center}
+  #dc-root a[style*="width: 300px"]{width:100% !important}
+  #dc-root span[style*="padding-left: 78px"]{padding-left:0 !important}
+  #dc-root a[style*="min-height: 152px"]{min-height:0 !important}
+  #dc-root [style*="grid-template-columns"] > *{min-width:0 !important}
+  #dc-root button, #dc-root span{overflow-wrap:anywhere}
+  #dc-root span[style*="white-space: nowrap"]{white-space:normal !important}
+  #dc-root header > img{opacity:.45}
+  html, body{overflow-x:hidden}
+  #dc-root div[style*="justify-content: space-between; gap: 12px; padding: 12px 0"]{flex-direction:column !important;align-items:flex-start !important;gap:4px !important}
+  #dc-root div[style*="align-items: flex-end; text-align: right"]{align-items:flex-start !important;text-align:left !important}
+}
+</style>
+
+
+<style>
+.dv-wrap{position:relative;max-width:1180px;margin:0 auto;padding:36px 40px 40px;display:flex;flex-direction:column;gap:18px}
+.dv-eyebrow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.dv-eyebrow:before{content:"";width:3px;height:16px;background:#C9A24A;border-radius:2px}
+.dv-h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.dv-sub{margin:0;font-size:16px;color:#4E5869;max-width:760px}
+.dv-card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(238,243,250,.9));border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 1px 2px rgba(12,28,52,.06),0 10px 26px rgba(12,28,52,.10)}
+.dv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dv-door{display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;color:#0C1C34;text-decoration:none}
+.dv-door b{font-size:20px}
+.dv-door span{font-size:14px;color:#4E5869;line-height:1.5}
+.dv-tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6A22;background:#F6EBD3;border-radius:999px;padding:4px 10px}
+.dv-tag.soon{color:#4E5869;background:#E7ECF3}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(12,28,52,.06)}
+.btn.gold{background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;border:none}
+.dv-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dv-tools input,.dv-tools select{font:500 14px Montserrat,system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34}
+.dv-tools input{flex:1;min-width:220px}
+.vd{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.vd h3{margin:0;font-size:17px;font-weight:700}
+.vd .meta{font-size:13px;color:#4E5869;margin-top:4px;line-height:1.5}
+.vd .meta a{color:#1F4E8C;text-decoration:none;font-weight:600}
+.bar{height:8px;border-radius:99px;background:#E1E7EF;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#A9822F)}
+.big{font-size:22px;font-weight:800}
+.small{font-size:12px;color:#4E5869}
+.verdict{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.pill.y{background:#E3F3E8;color:#1E6B3A}.pill.n{background:#FBE5E2;color:#9B2C1F}.pill.m{background:#FFF3D6;color:#8A6A22}
+.notes{grid-column:1/-1;border-top:1px solid #E1E7EF;padding-top:12px;display:none;flex-direction:column;gap:10px}
+.vd.open .notes{display:flex}
+.note{font-size:14px;line-height:1.5;background:#F5F8FC;border-radius:10px;padding:10px 12px}
+.note .who{font-size:12px;color:#4E5869;margin-top:4px}
+.addn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addn select,.addn input{font:500 14px Montserrat,system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #D6DEE9;background:#fff}
+.addn input{flex:1;min-width:200px}
+.toggle{display:block;background:none;border:none;color:#1F4E8C;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;padding:0;margin-top:8px}
+.msg{padding:18px 20px;font-size:15px}
+.dv-h2{margin:14px 0 2px;font-size:20px;font-weight:800}
+.pj{padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.pj-top{display:flex;justify-content:space-between;gap:14px;cursor:pointer}
+.pj h3{margin:0;font-size:16px;font-weight:700}
+.pj .meta{font-size:14px;color:#4E5869;margin-top:4px;line-height:1.5}
+.pj-st{flex:none}
+.pj-next{font-size:14px;color:#0C1C34;background:#F5F8FC;border-radius:10px;padding:8px 12px}
+.pj-more{display:none;flex-direction:column;gap:8px}
+.open > .pj-more{display:flex}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:600 13px Montserrat,system-ui,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #D6DEE9;background:rgba(255,255,255,.85);color:#0C1C34;cursor:pointer}
+.tab span{color:#8A94A6;margin-left:4px}
+.tab.on{background:#0C1C34;color:#fff;border-color:#0C1C34}.tab.on span{color:#C9A24A}
+.topgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tp{padding:18px 20px;display:flex;flex-direction:column;gap:10px;border-top:3px solid #C9A24A}
+.tp-head{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(169,130,47,.3)}
+.tp-title{flex:1;cursor:pointer;min-width:0}
+.tp-title h3{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+.tp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.area{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4E5869}
+.mv{display:flex;gap:4px;flex:none}
+.mv button{width:28px;height:28px;border-radius:8px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;font-size:12px;line-height:1}
+.mv button:disabled{opacity:.3;cursor:default}
+.rw{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.rw-line{display:flex;align-items:center;gap:12px}
+.rnum{flex:none;width:30px;font-weight:800;color:#8A6A22;text-align:center}
+.rw-name{flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.rw-name b{font-size:15px}
+.rw-next{font-size:13px;color:#4E5869;padding-left:42px}
+@media (max-width:900px){.topgrid{grid-template-columns:1fr}.rw-next{padding-left:0}.rw-line{flex-wrap:wrap}}
+.il{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.il li{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid #E1E7EF}
+.il li:last-child{border-bottom:none}
+.il li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#C9A24A;margin-top:9px}
+.il-t{flex:1;min-width:0;font-size:15px;line-height:1.5}
+.il-t a{color:#1F4E8C;font-weight:600;font-size:13px;margin-left:6px}
+.il-a{display:flex;gap:6px;flex:none}
+.ib{height:28px;padding:0 10px;border-radius:8px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;font:600 12px Montserrat,system-ui,sans-serif}
+.ib:disabled{opacity:.5;cursor:default}
+@media (max-width:900px){.il li{flex-wrap:wrap}.il-a{padding-left:19px}}
+.asof{font-size:13px;color:#4E5869}
+@media (max-width:900px){.dv-wrap{padding:24px 16px 32px}.dv-h1{font-size:30px}.dv-grid{grid-template-columns:1fr}.vd{grid-template-columns:1fr;gap:10px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+</head>
+<body>
+<div id="dc-root">
+
+<div style="position: relative; isolation: isolate; font-family: Montserrat, system-ui, sans-serif; color: #0C1C34; background: #E9EFF7; min-height: 100vh">
+<header style="position: relative; overflow: hidden; background: #022341; color: #FFFFFF; min-height: 78px">
+<img src="img/skyline.jpg" alt="" aria-hidden="true" style="position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%); mask-image: linear-gradient(to right, transparent 0%, #000 32%)"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; z-index: 5"></a>
+<svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 300px; height: 78px"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"></path></svg>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 78px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="home.html" style="display: flex; align-items: center; gap: 18px; color: #FFFFFF">
+<span style="position: relative; display: block; width: 76px; height: 57px">
+<img src="img/house.png" alt="" style="position: absolute; left: 11px; top: 0; width: 54px; height: auto">
+<svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none" style="position: absolute; left: 0; top: 0"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"></path></svg>
+</span>
+<span aria-hidden="true" style="width: 2px; height: 42px; background: #C9A24A"></span>
+<span style="font-size: 28px; letter-spacing: 0.005em"><span style="font-weight: 800">Paragon</span> <span style="font-weight: 500; color: #E4ECF6">Team Hub</span></span>
+</a>
+</div>
+</header>
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E1E7EF"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto"><a href="home.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Home</a><a href="board.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">My Board (beta)</a><a href="apps.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Apps</a><a href="quickinfo.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Quick Info</a><a href="./" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Accounting</a><a href="skills.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Claude Skills (beta)</a><a href="howto.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">How To (beta)</a><a href="inspections.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Inspections</a></div></nav>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 129px; bottom: 0; overflow: hidden; background: #E9EFF7; pointer-events: none; z-index: -1">
+<img src="img/runway.jpg" alt="" style="position: absolute; left: 0; top: -90px; width: 100%; height: auto; min-width: 1200px">
+</div>
+
+<main class="dv-wrap">
+<div class="dv-eyebrow">Ideas in development</div>
+<h2 class="dv-h2" style="margin-top:0">Idea list</h2>
+<div class="dv-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+  <div class="addn" id="iform" style="display:none"><input id="it" placeholder="New idea (press Enter to save)"><input id="il" placeholder="Link (optional)" style="max-width:260px"><button class="btn gold" id="iadd">Add</button></div>
+  <div id="ilist"><div class="small">Loading...</div></div>
+  <button class="toggle" id="idone" style="display:none"></button>
+</div>
+<h1 class="dv-h1" style="margin-top:14px">Open Projects</h1>
+<p class="dv-sub">Ranked by priority. Use the arrows to move a project up or down, open one to change its status or add a note. Only you and Eric can open this list.</p>
+<div class="dv-tools" id="ptools" style="display:none">
+  <input id="pq" placeholder="Search projects">
+  <button class="btn gold" id="pnew">+ Add project</button>
+</div>
+<div class="dv-card addn" id="pform" style="display:none;padding:16px 18px">
+  <input id="pn" placeholder="Project name"><input id="pa" placeholder="Area (Programs, Owners, Website...)" style="max-width:240px"><input id="pw" placeholder="What it is"><button class="btn gold" id="padd">Add</button>
+</div>
+<div id="ptabs" class="tabs"></div>
+<div id="ptop"></div>
+<div id="plist" style="display:flex;flex-direction:column;gap:10px"><div class="dv-card msg" id="msg">Loading...</div></div>
+<h2 class="dv-h2">Being tested</h2>
+<div class="dv-grid">
+  <a class="dv-card dv-door" href="vendors.html"><span class="dv-tag">Try it</span><b>Vendor List</b><span>Every vendor we used in the last 12 months, how often, and what the team thinks of them. Add your own notes.</span></a>
+</div>
+</main>
+</div>
+</div>
+<script>
+
+const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
+SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984"};
+const SCOPES=["Sites.ReadWrite.All"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let msal,account;
+async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
+async function gget(path){const r=await fetch(path.startsWith("http")?path:CFG.G+path,{headers:{Authorization:"Bearer "+await token()}});if(!r.ok)throw new Error("Could not read SharePoint ("+r.status+")");return r.json()}
+async function gsend(method,path,body){const r=await fetch(CFG.G+path,{method,headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("Could not save ("+r.status+")");return r.status===204?null:r.json()}
+const fileUrl=p=>"/drive/root:/"+encodeURI(p)+":";
+async function sheet(p,name){const v=(await gget(fileUrl(p)+"/workbook/worksheets('"+name+"')/usedRange(valuesOnly=true)?$select=values,address")).values||[];return v}
+async function boot(load,what){
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  account=msal.getAllAccounts()[0]||null;
+  if(!account){$("msg").innerHTML="Sign in with your Paragon Microsoft account to see "+what+".<br><br><button class=\"btn\" id=\"si\">Sign in</button>";
+    $("si").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await load()}catch(e){$("msg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};return}
+  try{await load()}catch(e){$("msg").textContent=e.message}
+}
+
+
+const PF="Owners/Paragon Projects.xlsx";
+const ST=["Idea","Agreed","In progress","Testing","Waiting","Open","On hold","Done","Drop"];
+const SC={"Idea":"#E7ECF3|#4E5869","Agreed":"#E4ECFA|#1F4E8C","In progress":"#F6EBD3|#8A6A22","Testing":"#E8E4FA|#4B3A9B","Waiting":"#FFF3D6|#8A6A22","Open":"#FBE5E2|#9B2C1F","On hold":"#E7ECF3|#4E5869","Done":"#E3F3E8|#1E6B3A","Drop":"#EEE|#777"};
+const CLOSED=["Done","Drop"];
+let P=[],openP=new Set(),tab="active";
+const xd=v=>typeof v==="number"?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||"").slice(0,10);
+const us=d=>d?d.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3/$1"):"";
+const chip=st=>{const [b,c]=(SC[st]||SC.Idea).split("|");return '<span class="pill" style="background:'+b+';color:'+c+'">'+esc(st||"Idea")+'</span>'};
+const IS="Ideas",IH=[["Idea","Added","Link","Status"]];
+let I=[],iRows=1,showDone=false;
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:"https://"+u;
+async function loadIdeas(){
+  let v;
+  try{v=await sheet(PF,IS)}catch(e){
+    await gsend("POST",fileUrl(PF)+"/workbook/worksheets/add",{name:IS});
+    await gsend("PATCH",fileUrl(PF)+"/workbook/worksheets('"+IS+"')/range(address='A1:D1')",{values:IH});
+    v=IH;
+  }
+  iRows=v.length;
+  I=v.slice(1).map((r,i)=>({row:i+2,text:String(r[0]??"").trim(),added:xd(r[1]),link:String(r[2]??"").trim(),status:r[3]||"Open"})).filter(x=>x.text);
+  $("iform").style.display="";$("idone").style.display="";drawI();
+}
+async function saveIdea(x){await gsend("PATCH",fileUrl(PF)+"/workbook/worksheets('"+IS+"')/range(address='A"+x.row+":D"+x.row+"')",{values:[[x.text,x.added,x.link,x.status]]})}
+function drawI(){
+  const L=I.filter(x=>showDone?x.status==="Done":x.status==="Open");
+  const dn=I.filter(x=>x.status==="Done").length;
+  $("ilist").innerHTML=L.length?'<ul class="il">'+L.map(x=>'<li><div class="il-t">'+esc(x.text)+(x.link?'<a href="'+esc(safeUrl(x.link))+'" target="_blank" rel="noopener">Open link &#8599;</a>':'')+'<div class="small">'+(x.added?'Added '+us(x.added):'')+'</div></div><div class="il-a">'+(x.status==="Open"?'<button class="ib" data-idn="'+x.row+'" title="Mark done">&#10003; Done</button><button class="ib" data-ipj="'+x.row+'" title="Add to Open Projects">&#8594; Project</button>':'<button class="ib" data-iro="'+x.row+'">Reopen</button>')+'</div></li>').join("")+'</ul>':'<div class="small" style="padding:4px 2px">'+(showDone?'Nothing marked done yet.':'No open ideas. Add one above.')+'</div>';
+  $("idone").textContent=showDone?"Show open ideas":"Show done ("+dn+")";
+}
+async function addIdea(){
+  const text=$("it").value.trim();if(!text){$("it").focus();return}
+  const x={row:Math.max(iRows,...I.map(i=>i.row))+1,text,added:new Date().toISOString().slice(0,10),link:$("il").value.trim(),status:"Open"};
+  $("iadd").disabled=true;
+  try{await saveIdea(x);I.push(x);iRows=x.row;$("it").value="";$("il").value="";drawI();$("it").focus()}catch(err){alert(err.message)}
+  $("iadd").disabled=false;
+}
+async function ideaClick(e){
+  const d=e.target.closest("[data-idn],[data-iro]");
+  if(d){const x=I.find(i=>i.row==(d.dataset.idn||d.dataset.iro));const old=x.status;x.status=d.dataset.idn?"Done":"Open";d.disabled=true;
+    try{await saveIdea(x);drawI()}catch(err){x.status=old;d.disabled=false;alert(err.message)}return true}
+  const pj=e.target.closest("[data-ipj]");
+  if(pj){const x=I.find(i=>i.row==pj.dataset.ipj);pj.disabled=true;pj.textContent="Saving...";
+    const today=new Date().toISOString().slice(0,10);
+    const p={row:Math.max(...P.map(q=>q.row),1)+1,name:x.text,area:"Other",status:"Idea",what:"",next:"",where:x.link,notes:"",upd:today,rank:Math.max(0,...P.map(q=>q.rank<999?q.rank:0))+1};
+    try{await saveRow(p);P.push(p);normRanks();drawP();x.status="Done";await saveIdea(x);drawI()}catch(err){pj.disabled=false;pj.textContent="\u2192 Project";alert(err.message)}
+    return true}
+  if(e.target.id==="iadd"){addIdea();return true}
+  if(e.target.id==="idone"){showDone=!showDone;drawI();return true}
+  return false;
+}
+async function load(){
+  loadIdeas().catch(e=>{$("ilist").innerHTML='<div class="small">'+esc(e.message)+'</div>'});
+  const v=await sheet(PF,"Projects");
+  P=v.slice(1).map((r,i)=>({row:i+2,name:r[0],area:r[1]||"Other",status:r[2]||"Idea",what:r[3]||"",next:r[4]||"",where:r[5]||"",notes:r[6]||"",upd:xd(r[7]),rank:+r[8]||999})).filter(x=>x.name);
+  normRanks();$("ptools").style.display="";drawP();
+}
+function normRanks(){P.sort((a,b)=>a.rank-b.rank||a.row-b.row);}
+function details(x){
+  return '<div class="pj-more">'+(x.what?'<div class="meta">'+esc(x.what)+'</div>':'')+(x.where?'<div class="meta"><b>Where:</b> '+esc(x.where)+'</div>':'')+
+   (x.notes?'<div class="note">'+esc(x.notes).replace(/\n/g,"<br>")+'</div>':'')+
+   '<div class="addn"><select data-st="'+x.row+'">'+ST.map(s=>'<option'+(s===x.status?' selected':'')+'>'+s+'</option>').join("")+'</select><input data-nt="'+x.row+'" placeholder="Add a note or update the next step"><button class="btn gold" data-sv="'+x.row+'">Save</button></div>'+
+   '<div class="small">'+(x.upd?'Updated '+us(x.upd):'')+'</div></div>';
+}
+function moves(x,i,n){return '<div class="mv"><button title="Move to top" data-mt="'+x.row+'"'+(i===0?' disabled':'')+'>⤒</button><button title="Move up" data-mu="'+x.row+'"'+(i===0?' disabled':'')+'>▲</button><button title="Move down" data-md="'+x.row+'"'+(i===n-1?' disabled':'')+'>▼</button></div>'}
+function drawP(){
+  const q=$("pq").value.toLowerCase();
+  const act=P.filter(x=>!CLOSED.includes(x.status));
+  const cnt=s=>P.filter(x=>x.status===s).length;
+  const tabs=[["active","All open",act.length]].concat(ST.filter(s=>!CLOSED.includes(s)&&cnt(s)).map(s=>[s,s,cnt(s)])).concat([["closed","Done and dropped",P.length-act.length]]);
+  $("ptabs").innerHTML=tabs.map(([k,l,c])=>'<button class="tab'+(tab===k?' on':'')+'" data-tab="'+esc(k)+'">'+esc(l)+' <span>'+c+'</span></button>').join("");
+  let L=tab==="active"?act:tab==="closed"?P.filter(x=>CLOSED.includes(x.status)):P.filter(x=>x.status===tab);
+  if(q)L=L.filter(x=>(x.name+" "+x.what+" "+x.next+" "+x.notes+" "+x.area).toLowerCase().includes(q));
+  const ranked=tab!=="closed";
+  const top=ranked?L.slice(0,5):[],rest=ranked?L.slice(5):L;
+  const n=act.length;
+  const pos=x=>act.indexOf(x);
+  $("ptop").innerHTML=top.length?'<h2 class="dv-h2">Top priorities</h2><div class="topgrid">'+top.map(x=>{const id="p"+x.row;return '<div class="dv-card tp'+(openP.has(id)?" open":"")+'"><div class="tp-head"><span class="num">'+(pos(x)+1)+'</span><div class="tp-title" data-o="'+id+'"><h3>'+esc(x.name)+'</h3><div class="tp-tags"><span class="area">'+esc(x.area)+'</span>'+chip(x.status)+'</div></div>'+moves(x,pos(x),n)+'</div>'+(x.next?'<div class="pj-next"><b>Next:</b> '+esc(x.next)+'</div>':'')+details(x)+'</div>'}).join("")+'</div>':'';
+  $("plist").innerHTML=(rest.length?'<h2 class="dv-h2">'+(ranked?(top.length?'Everything else, in order':'Projects'):'Done and dropped')+'</h2>':'')+rest.map(x=>{const id="p"+x.row;
+    return '<div class="dv-card rw'+(openP.has(id)?" open":"")+'"><div class="rw-line">'+(ranked?'<span class="rnum">'+(pos(x)+1)+'</span>':'')+'<div class="rw-name" data-o="'+id+'"><b>'+esc(x.name)+'</b><span class="area">'+esc(x.area)+'</span></div>'+chip(x.status)+(ranked?moves(x,pos(x),n):'')+'</div>'+
+    (x.next?'<div class="rw-next">Next: '+esc(x.next)+'</div>':'')+details(x)+'</div>'}).join("")||(top.length?'':'<div class="dv-card msg">Nothing here.</div>');
+}
+async function patch(row,addr,vals){await gsend("PATCH",fileUrl(PF)+"/workbook/worksheets('Projects')/range(address='"+addr+"')",{values:vals})}
+async function saveRow(x){await patch(x.row,"A"+x.row+":I"+x.row,[[x.name,x.area,x.status,x.what,x.next,x.where,x.notes,x.upd,x.rank]])}
+async function reorder(x,dir){
+  const act=P.filter(p=>!CLOSED.includes(p.status));const i=act.indexOf(x);
+  let arr=act.slice();arr.splice(i,1);
+  const j=dir==="top"?0:dir==="up"?Math.max(0,i-1):Math.min(arr.length,i+1);
+  arr.splice(j,0,x);
+  const changed=[];arr.forEach((p,k)=>{if(p.rank!==k+1){p.rank=k+1;changed.push(p)}});
+  normRanks();drawP();
+  try{for(const p of changed)await patch(p.row,"I"+p.row,[[p.rank]])}catch(err){alert(err.message)}
+}
+document.addEventListener("click",async e=>{
+  if(await ideaClick(e))return;
+  const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;drawP();return}
+  const o=e.target.closest("[data-o]");if(o){const id=o.dataset.o;openP.has(id)?openP.delete(id):openP.add(id);drawP();return}
+  for(const [k,d] of [["mt","top"],["mu","up"],["md","down"]]){const m=e.target.closest("[data-"+k+"]");if(m){reorder(P.find(p=>p.row==m.dataset[k]),d);return}}
+  const b=e.target.closest("[data-sv]");if(b){
+    const x=P.find(p=>p.row==b.dataset.sv);const st=document.querySelector('[data-st="'+x.row+'"]').value;const nt=document.querySelector('[data-nt="'+x.row+'"]').value.trim();
+    const today=new Date().toISOString().slice(0,10);
+    x.status=st;if(nt)x.notes=(x.notes?x.notes+"\n":"")+us(today)+": "+nt;x.upd=today;
+    b.disabled=true;b.textContent="Saving...";
+    try{await saveRow(x);openP.add("p"+x.row);drawP()}catch(err){b.disabled=false;b.textContent="Save";alert(err.message)}
+    return}
+  if(e.target.id==="padd"){
+    const name=$("pn").value.trim();if(!name){$("pn").focus();return}
+    const today=new Date().toISOString().slice(0,10);
+    const row=Math.max(...P.map(x=>x.row),1)+1;
+    const x={row,name,area:$("pa").value.trim()||"Other",status:"Idea",what:$("pw").value.trim(),next:"",where:"",notes:"",upd:today,rank:Math.max(0,...P.map(p=>p.rank<999?p.rank:0))+1};
+    e.target.disabled=true;
+    try{await saveRow(x);P.push(x);normRanks();$("pn").value="";$("pw").value="";$("pform").style.display="none";drawP()}catch(err){alert(err.message)}
+    e.target.disabled=false;return}
+  if(e.target.id==="pnew"){$("pform").style.display=$("pform").style.display==="none"?"flex":"none";return}
+});
+$("pq").addEventListener("input",drawP);
+$("it").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addIdea()}});
+$("il").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addIdea()}});
+boot(load,"your projects");
+
+</script>
+</body>
+</html>

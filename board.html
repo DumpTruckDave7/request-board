@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Board (beta) - Paragon Team Hub</title>
+<link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#EEF2F8;font-family:Montserrat,system-ui,sans-serif;color:#0C1C34}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app{display:flex;min-height:100vh}
+.side{display:none!important}
+#sidetog{flex:none;width:34px;height:40px;margin-right:14px;border-radius:10px;border:none;background:#C9A24A;color:#0C2545;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(12,28,52,.18)}#sidetog:hover{background:#D9B55C}#sidetog svg{width:20px;height:20px;transition:transform .2s}body.sidecol #sidetog svg{transform:rotate(180deg)}@media (max-width:900px){#sidetog{display:none}}
+.synci{border:none;background:#EEF2F8;border-radius:9px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#0C2545;padding:0}.synci:hover{background:#E0E8F3}.synci svg.i{width:20px!important;height:20px!important}
+
+/* ---------- sidebar ---------- */
+.side{position:sticky;top:0;align-self:flex-start;width:262px;height:100vh;flex:none;background:linear-gradient(180deg,#0E2340 0%,#0B1E38 100%);color:#E6ECF5;display:flex;flex-direction:column;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:22px 18px 18px 22px;position:relative}
+.brand img{width:62px;height:auto}
+.brand .wm{line-height:1}
+.brand .wm b{display:block;font-size:27.5px;font-weight:800;letter-spacing:.02em;color:#fff}
+.brand .wm span{display:block;font-size:10px;font-weight:700;letter-spacing:.14em;color:#D9C08A;margin-top:3px}
+.collapse{position:absolute;right:-1px;top:24px;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#D4B06A,#A9822F);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);transform:translateX(50%)}
+.side-scroll{flex:1;overflow-y:auto;padding:4px 14px 120px;position:relative;z-index:1}
+.side-scroll::-webkit-scrollbar{width:6px}.side-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+.s-title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;color:#fff;padding:10px 8px 14px}
+.s-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;font-size:16px;font-weight:600;color:#DCE4EF;cursor:pointer;width:100%;background:none;border:none;text-align:left}
+.s-item:hover{background:rgba(255,255,255,.06)}
+.s-item.on{background:linear-gradient(180deg,#D4B06A,#B08A36);color:#fff;box-shadow:0 4px 12px rgba(169,130,47,.35)}
+.s-sep{height:1px;background:rgba(255,255,255,.14);margin:12px 8px}
+.s-head{display:flex;align-items:center;gap:10px;padding:10px 8px 6px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;background:none;border:none;width:100%}
+.s-head .chev{margin-left:auto;transition:transform .15s}
+.s-head.closed .chev{transform:rotate(-90deg)}
+.s-group.closed{display:none}
+.s-sub{padding:7px 10px 7px 16px;font-size:15px;font-weight:500;gap:10px;white-space:nowrap}
+.s-sub>span:not(.badge){overflow:hidden;text-overflow:ellipsis}
+.s-sub.on{background:rgba(255,255,255,.10);box-shadow:none;color:#fff}
+.badge{margin-left:auto;min-width:26px;height:20px;padding:0 7px;border-radius:6px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff}
+.badge.yellow{background:#E5A500}.badge.green{background:#22A35A}.badge.purple{background:#7B4FD1}.badge.red{background:#E03A2F}.badge.blue{background:#2F7CE0}.badge.grey{background:#5A6B84}.badge.gold{background:#C9A24A}.badge.teal{background:#0E8A8A}
+.stat.teal{background:#E4F4F3;border-color:#0E8A8A}.stat.teal svg.i,.stat.teal b,.stat.teal strong{color:#0B6E6E}.tag.teal{background:#E4F4F3;color:#0B6E6E}
+.vst{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;border-radius:999px;padding:1px 7px;margin-top:3px}.vst.ok{background:#E9F6EE;color:#1E7A45}.vst.part{background:#FFF4CC;color:#8A5F00}.vst.none{background:#F1F4F8;color:#5A6B84}.more{align-self:flex-start;margin-top:4px;border:1px solid #D6DEE9;background:#fff;border-radius:999px;padding:5px 12px;font:700 14px Montserrat,system-ui,sans-serif;color:#0C1C34;cursor:pointer}.more:hover{background:#F4F7FC}
+.src span.stale{background:#FFF4CC;color:#8A5F00;font-weight:700;border-radius:6px;padding:1px 6px}
+.alk{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;border:1px solid #D6DEE9;background:#fff;color:#2F5D9E;margin-left:4px;vertical-align:middle;flex:none;text-decoration:none}.alk:hover{background:#EAF2FD;border-color:#9DBBE6}.alk svg.i{width:16px!important;height:16px!important;color:#2F5D9E!important}
+.vst.note{background:#EEF4FD;color:#1F5FBF;margin-right:4px}.vst svg.i{width:13px;height:13px}
+#verbar{display:none;position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:90;background:#0C2545;color:#fff;border-radius:10px;padding:10px 16px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#verbar button{margin-left:10px;background:#C9A24A;color:#0C2545;border:0;border-radius:7px;padding:5px 12px;font-weight:700;cursor:pointer;font-family:inherit}
+.mtn{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0}
+
+/* ---------- top nav ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:68px;background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border-bottom:1px solid #E1E7EF;display:flex;align-items:center;gap:6px;padding:0 26px 0 30px;position:sticky;top:0;z-index:20}
+.top nav{display:flex;align-items:center;gap:4px;overflow-x:auto;flex:1;min-width:0}
+.top nav a{flex:none;padding:22px 12px 20px;font-size:16px;font-weight:500;color:#33405A;border-bottom:3px solid transparent;white-space:nowrap}
+.top nav a.on{color:#0C1C34;font-weight:700;border-bottom-color:#C9A24A}
+.top nav a.home{padding-left:6px;padding-right:10px}
+.top-r{display:flex;align-items:center;gap:16px;flex:none}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:none;background:none;color:#0C1C34;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.icon-btn svg.i{width:25px;height:25px}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#E0A030;border:2px solid #fff}
+.icon-btn img{width:26px;height:26px}
+.avatar{display:flex;align-items:center;gap:6px;cursor:pointer}
+.avatar span{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#D4B06A,#A9822F);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+
+
+/* ---------- Team Hub header (same as the other hub pages) ---------- */
+.main{position:relative;isolation:isolate}
+.hubbar{position:relative;overflow:hidden;background:#022341;color:#fff;min-height:78px}
+.hubbar .sky{position:absolute;right:0;top:0;height:100%;width:auto;max-width:70%;object-fit:cover;object-position:right center;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 32%);mask-image:linear-gradient(to right,transparent 0%,#000 32%)}
+.hubbar .arc{position:absolute;left:0;top:0;width:300px;height:78px}
+.hubbar .in{position:relative;max-width:1200px;margin:0 auto;padding:0 32px;min-height:78px;display:flex;align-items:center}
+.hubbar .brand{display:flex;align-items:center;gap:18px;color:#fff;text-decoration:none;padding:0}
+.hubbar .brand .mk{position:relative;display:block;width:76px;height:57px}.hubbar .brand .mk img{position:absolute;left:11px;top:0;width:54px;height:auto}.hubbar .brand .mk svg{position:absolute;left:0;top:0}
+.hubbar .brand .dv{width:2px;height:42px;background:#C9A24A}
+.hubbar .brand .nm{font-size:28px;letter-spacing:.005em}.hubbar .brand .nm b{font-weight:800}.hubbar .brand .nm span{font-weight:500;color:#e4ecf6}
+.hubnav{background:#fff;border-bottom:1px solid #e1e7ef}.hubnav .in{max-width:1200px;margin:0 auto;padding:0 32px;display:flex;gap:4px;overflow-x:auto}
+.hubnav a{flex:none;padding:14px;font-size:14px;font-weight:600;color:#4e5869;text-decoration:none;border-bottom:3px solid transparent}.hubnav a:hover{color:#0C1C34}.hubnav a.on{color:#0C1C34;border-bottom-color:#C9A24A}
+.pagebg{position:absolute;left:0;right:0;top:129px;bottom:0;overflow:hidden;background:#e9eff7;z-index:-1;pointer-events:none}
+.pagebg img{position:absolute;left:0;top:-90px;width:100%;height:auto;min-width:1200px;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 70%,transparent 100%)}
+.content{max-width:1600px;width:100%;margin:0 auto}
+.rdesc{margin:-6px 0 12px;font-size:14.5px;line-height:1.45;color:#4E5869}
+.content{position:relative}
+#rtog{position:absolute;top:2px;right:8px;z-index:6;width:30px;height:20px;border:none;border-radius:8px;background:#C9A24A;color:#0C2545;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(12,28,52,.18);padding:0}#rtog:hover{background:#D9B55C}#rtog svg.i{width:18px!important;height:18px!important;transform:rotate(-90deg);transition:transform .2s}
+body.rcol #rtog svg.i{transform:rotate(90deg)}
+body.rcol .right{display:none!important}body.rcol .content{grid-template-columns:minmax(0,1fr)!important}
+.fu .t b,.fu .t span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.fu .t b{font-size:16px!important}
+.fu .t small{display:block;font-size:13px;font-weight:700;color:#8A6A22;margin:1px 0 3px}
+.fu .t span{color:#33405A!important;font-size:14.5px;line-height:1.45;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden!important}
+.fu>div{padding:8px;border-radius:10px;background:#F7F9FC}.fu>div:hover{background:#EEF3FA}
+
+/* ---------- sleek layout (matches the mockup) ---------- */
+.content{grid-template-rows:auto 1fr!important;padding-top:20px!important}
+.titlebar{grid-row:1!important;position:relative;z-index:15;overflow:visible;border-radius:18px;padding:26px 28px 24px;min-height:190px;align-items:flex-end;background:#0B3A75;box-shadow:0 10px 28px rgba(12,28,52,.18)}
+.titlebar:before{content:"";position:absolute;inset:0;border-radius:18px;background:url(img/hero-wave.jpg) right center/cover no-repeat}
+.titlebar:after{display:none;content:"";position:absolute;right:-40px;top:-30px;width:160px;height:300px;border-right:6px solid #C9A24A;transform:rotate(32deg);opacity:.9;pointer-events:none}
+.titlebar>*{position:relative;z-index:1}
+.titlebar>div:first-child{border-left:5px solid #C9A24A;padding-left:18px}
+.hello{color:#fff!important;font-size:42px!important;line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hello span{color:#E2B95A!important}
+.titlebar .tb-meta{color:#E4ECF6!important;font-size:17px!important;margin:8px 0 14px;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.titlebar .tb-meta b{color:#fff}
+.titlebar .tb-name{background:#fff;border:none;padding:8px 16px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.titlebar .tb-name h1{font-size:17px!important}
+.titlebar .tb-btns{align-self:flex-end}
+.left{grid-row:2!important}.signin{grid-row:2!important}.right{grid-row:1/3!important}
+/* thinner stat cards */
+.stats{gap:10px!important}
+.stat{padding:9px 12px!important;gap:9px!important;border-radius:12px!important}
+.stat svg.i{width:26px!important;height:26px!important}
+.stat b{font-size:24px!important}
+.stat .lbl{gap:1px!important}
+.stat .lbl strong{font-size:14.5px!important;white-space:nowrap}
+.stat .lbl span{font-size:11.5px!important;line-height:1.25!important}
+.left{background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(12,28,52,.08)}
+@media (max-width:1280px){.right{grid-row:3!important}}
+@media (max-width:900px){.hello{font-size:30px!important}.titlebar{padding:20px}}
+.opn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;border:1px solid #D6DEE9;background:#fff;flex:none;margin-right:2px}.opn:hover{background:#EAF2FD;border-color:#9DBBE6}.opn svg.i{width:16px!important;height:16px!important;color:#2F5D9E!important}
+.dl>div{align-items:flex-start!important;white-space:normal!important;padding:6px 4px!important;border-bottom:1px solid #EEF2F8}
+.dl .sw{display:flex;flex-direction:column;min-width:0;gap:1px}
+.dl .sw b{font-size:15px;font-weight:600;line-height:1.35;color:#0C1C34}
+.dl .sw small{font-size:13.5px;color:#8A6A22;font-weight:600}
+.dl .sw i{font-style:normal;font-size:13.5px;color:#4E5869;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dl div span:last-child{overflow:visible!important;text-overflow:clip!important}
+.facts .f{white-space:normal!important;overflow:visible!important;align-items:flex-start!important;min-width:0}
+.facts .f>b,.facts .f{overflow-wrap:anywhere}
+.facts .f .opn,.facts .f .alk,.facts .f>svg.i{flex:none}
+.facts .f .alk{margin-top:0}
+.teamb{position:relative}
+.btn.team{background:#0C2545;color:#fff;border:1px solid #C9A24A}.btn.team:hover{background:#13315A}
+.teamb .pm-menu{left:0;right:auto;top:52px;z-index:40}
+.pm-menu button.cur{background:#FBF3E2;color:#8A6A22}
+#rows .facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;gap:8px 14px!important;align-items:center}
+.facts .f{display:grid!important;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center!important;gap:8px!important;min-width:0;white-space:normal!important}
+.facts .f .fn{min-width:0;line-height:1.25;overflow-wrap:anywhere}
+.facts .f .alk{margin:0!important}
+.facts .f .chs{width:28px;height:28px}
+.opn.off{cursor:default;background:#F4F6FA;border-color:#E4E9F0}.opn.off svg.i{color:#8A94A6!important}
+.facts .f.empty{min-height:28px}
+.firstsync{align-self:center;font:700 13px Montserrat,system-ui,sans-serif;color:#6B5310;background:#FFF1B8;border:1px solid #E8D27A;border-radius:4px;padding:6px 11px;cursor:pointer;box-shadow:2px 3px 0 rgba(12,28,52,.18);transform:rotate(-1.5deg)}.firstsync:hover{background:#FFE992;transform:rotate(0)}
+
+/* ---------- phone layout ---------- */
+@media (max-width:640px){
+ .content{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;padding:12px 10px 30px!important;gap:14px!important}
+ .titlebar,.left,.right,.signin{grid-column:1/2!important;min-width:0}
+ .titlebar{grid-row:auto!important}.left{grid-row:auto!important}.right{grid-row:auto!important;display:flex!important;flex-direction:column}
+ .hubbar .in,.hubnav .in{padding:0 12px}
+ .hubbar .brand{gap:10px}.hubbar .brand .mk{transform:scale(.75);transform-origin:left center;width:58px}.hubbar .brand .nm{font-size:20px}.hubbar .brand .dv{height:30px}
+ .hubnav a{padding:12px 10px;font-size:13px}
+ #rtog{display:none}
+ .titlebar{padding:18px 16px!important;min-height:0;flex-direction:column;align-items:stretch!important;gap:14px}
+ .titlebar>div:first-child{padding-left:12px}
+ .hello{font-size:26px!important}
+ .titlebar .tb-meta{font-size:14.5px!important;margin:6px 0 0}
+ .tb-btns{flex-wrap:wrap;gap:8px!important;align-self:stretch!important}
+ .tb-btns .btn{padding:9px 14px;font-size:14px}
+ .tb-btns .btn svg.i{width:17px;height:17px}
+ .firstsync{font-size:12px;padding:5px 9px}
+ .teamb .pm-menu{left:0;right:auto}
+ .left{padding:10px!important;border-radius:14px}
+ .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .stat{padding:8px 10px!important;gap:8px!important}
+ .stat svg.i{width:22px!important;height:22px!important}.stat b{font-size:20px!important}
+ .stat{min-width:0;overflow:hidden}.stat .lbl{min-width:0}.stat .lbl strong{font-size:12.5px!important;white-space:normal!important;line-height:1.15}.stat .lbl span{display:none!important}
+ .grp .ob{font-size:11.5px;padding:2px 6px;white-space:nowrap}
+ .drawer:not(.open){visibility:hidden}
+ .chips{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+ .chip{flex:none}
+ .tools{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+ .tools .search{grid-column:1/3;min-width:0}
+ .sel-wrap select{width:100%;font-size:13.5px;padding:9px 30px 9px 10px}
+ .grp{font-size:15px!important;padding:10px!important}
+ .row{grid-template-columns:minmax(0,1fr) 44px!important;padding:12px 10px!important;row-gap:8px!important}
+ .row>span:first-child{display:none}
+ .row .cell.prop,.row .c-facts,.row .c-nx{grid-column:1/2!important}
+ .acts{grid-row:1/4!important;grid-column:2/3!important;flex-direction:column;align-self:start}
+ .prop b{font-size:16px!important;white-space:normal!important}
+ #rows .facts{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;font-size:14.5px}
+ #rows .facts .f.empty{display:none!important}
+ .drawer{width:100%!important}
+ .facts .f .opn,.facts .f .alk,.facts .f .chs,.alk,.opn{width:36px!important;height:36px!important}
+ .rcard{padding:14px 12px}
+}
+button.copied{background:#22A35A!important;color:#fff!important;border-color:#22A35A!important;animation:cpop .45s ease}button.copied svg.i{color:#fff!important}
+@keyframes cpop{0%{transform:scale(1)}35%{transform:scale(1.08)}100%{transform:scale(1)}}
+/* ---------- friendly greeting ---------- */
+.hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
+.hello span{color:#A9822F}
+.tb-name{margin-top:8px;display:inline-flex;width:fit-content;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid #D6DEE9}
+.tb-name h1{font-size:16px!important;font-weight:700!important;letter-spacing:0}
+.tb-name svg.i{width:18px!important;height:18px!important}
+.tb-meta{font-size:17px!important;color:#33405A!important;line-height:1.5;max-width:760px}
+.tb-meta b{color:#0C1C34}
+@media (max-width:900px){.hello{font-size:27px}.hubbar .brand .nm{font-size:22px}}
+
+/* ---------- content ---------- */
+.content{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr;align-items:start;gap:22px;padding:22px 26px 40px 30px}
+.titlebar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;grid-column:1/2;grid-row:2}
+.tb-name{display:flex;align-items:center;gap:6px;cursor:pointer;position:relative}
+.tb-name h1{margin:0;font-size:31px;font-weight:800;letter-spacing:-.01em}
+.tb-name svg.i{width:25px;height:25px}
+.tb-meta{font-size:15.5px;color:#4E5869;margin-top:6px}
+.tb-meta i{font-style:normal;margin:0 8px;color:#B5BFCD}
+.pm-menu{position:absolute;top:40px;left:0;background:#fff;border:1px solid #E1E7EF;border-radius:12px;box-shadow:0 12px 30px rgba(12,28,52,.15);padding:6px;min-width:230px;display:none;z-index:30}
+.pm-menu.open{display:block}
+.pm-menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:none;background:none;border-radius:8px;font:600 16px Montserrat,system-ui,sans-serif;color:#0C1C34;cursor:pointer}
+.pm-menu button:hover{background:#F2F5FA}
+.pm-menu small{display:block;padding:6px 12px 4px;font-size:12.5px;color:#8A94A6;font-weight:600}
+.tb-btns{display:flex;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;font:700 16px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(12,28,52,.06)}
+.btn.gold{background:linear-gradient(180deg,#D8B56E,#B08A36);color:#fff;border:none;box-shadow:0 4px 12px rgba(169,130,47,.3)}
+
+.left{grid-column:1/2;grid-row:3;display:flex;flex-direction:column;gap:16px;min-width:0}
+.right{grid-column:2/3;grid-row:1/4;display:flex;flex-direction:column;gap:18px}
+
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stat{padding:14px 12px!important;gap:10px!important}.stat svg.i{width:32px!important;height:32px!important}.stat b{font-size:27.5px!important}.stat .lbl strong{font-size:16px!important}.stat .lbl span{font-size:12.5px!important}
+.stat{display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:12px;border-left:5px solid;box-shadow:0 1px 2px rgba(12,28,52,.05),0 6px 16px rgba(12,28,52,.06);cursor:pointer;text-align:left;border-top:none;border-right:none;border-bottom:none;font-family:inherit}
+.stat svg.i{width:39px;height:39px;stroke-width:2.2}
+.stat b{font-size:32px;font-weight:800;line-height:1}
+.stat .lbl{display:flex;flex-direction:column;gap:3px}
+.stat .lbl strong{font-size:18.5px;font-weight:700}
+.stat .lbl span{font-size:14px;color:#4E5869;line-height:1.35}
+.stat.red{background:#FDECEA;border-color:#E03A2F}.stat.red svg.i,.stat.red b,.stat.red strong{color:#D0271D}
+.stat.blue{background:#EAF2FD;border-color:#2F7CE0}.stat.blue svg.i{color:#1F5FBF}
+.stat.grey{background:#F1F4F8;border-color:#7E8DA3}.stat.grey svg.i{color:#33405A}
+.stat.gold{background:#FBF3E2;border-color:#C9A24A}.stat.gold svg.i{color:#8A6A22}
+.stat.yellow{background:#FFF7DB;border-color:#E5A500}.stat.yellow svg.i,.stat.yellow b,.stat.yellow strong{color:#9A6B00}
+.stat.blue{background:#EAF2FD;border-color:#2F7CE0}.stat.blue svg.i,.stat.blue b,.stat.blue strong{color:#1F5FBF}
+.stat.green{background:#E9F6EE;border-color:#22A35A}.stat.green svg.i,.stat.green b,.stat.green strong{color:#1E7A45}
+.stat.purple{background:#F1EBFB;border-color:#7B4FD1}.stat.purple svg.i,.stat.purple b,.stat.purple strong{color:#5B33B0}
+.stat.sel{outline:2px solid currentColor;outline-offset:-2px}
+
+/* chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 12.5px Montserrat,system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;white-space:nowrap}
+.chip.on{background:#0C2545;color:#fff;border-color:#0C2545;font-size:14px;padding:7px 14px}
+
+/* toolbar */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sel-wrap{position:relative}
+.sel-wrap select{appearance:none;font:700 15px Montserrat,system-ui,sans-serif;padding:10px 38px 10px 14px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer}
+.sel-wrap svg.i{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;width:18px;height:18px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;height:40px}
+.search input{flex:1;border:none;outline:none;font:500 15px Montserrat,system-ui,sans-serif;color:#0C1C34;background:none}
+.more{width:40px;height:40px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.batch{display:none;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:#0C2545;color:#fff;font-size:15px;font-weight:600}
+.batch.show{display:flex}
+.batch .btn{padding:7px 14px;font-size:15px}
+
+/* table */
+.tbl{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);overflow:hidden}
+.row{display:grid;grid-template-columns:30px minmax(180px,1.35fr) minmax(220px,1.9fr) minmax(220px,1.7fr) 78px;align-items:center;gap:12px;padding:0 12px}
+.facts{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:16px;color:#33405A}.facts .f{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.facts .f svg.i{width:21px;height:21px;color:#8A94A6;flex:none}.facts .f b{font-weight:700;color:#0C1C34}.facts .f.amt b{color:#C62828}
+.nxb{border-radius:9px;padding:6px 10px;font-size:14px;line-height:1.35;margin:7px 0}.nxb b{font-weight:700}.nxb .due{display:block;font-size:12.5px;font-weight:700;margin-top:2px}.nxb .sub{display:block;font-size:12.5px;color:#5A6577;margin-top:1px}
+.thead{font-size:15.5px;font-weight:700;color:#0C1C34;background:#F6F8FB;border-bottom:1px solid #E6EBF2;height:42px}
+.grp{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#E6ECF4;border-top:1px solid #DCE3ED;cursor:pointer;font-size:17px;font-weight:700}
+.grp.hot{background:#FBE3E3}
+.grp .chev{transition:transform .15s}
+.grp.closed .chev{transform:rotate(-90deg)}
+.grp .ob{background:#E03A2F;color:#fff;font-size:13px;font-weight:700;padding:3px 8px;border-radius:5px}
+.grp .copyall{margin-left:auto;font:700 14px Montserrat,system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.grp .copyall svg.i{width:16px;height:16px}
+.item{min-height:56px;border-top:1px solid #EEF1F6;cursor:pointer;position:relative;font-size:14.5px}
+.item .c-own,.item .c-ten,.item .c-amt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item:hover{background:#FAFBFD}
+.item.active{background:#F4F7FC}
+.item .cell{min-width:0}
+.prop{display:flex;align-items:center;gap:10px}
+.sev{position:relative;padding-left:12px;display:flex;align-items:center}
+.sev:before{content:"";position:absolute;left:0;top:-22px;bottom:-22px;width:4px;border-radius:2px;background:var(--bar)}
+.sev svg{width:23px;height:23px}
+.sti{width:37px;height:37px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.sti svg.i{width:23px!important;height:23px!important;stroke-width:2.4}
+.prop b{display:block;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prop small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px;line-height:1.35;color:#4E5869;margin-top:2px;overflow:hidden}
+.nx{font-size:14px;line-height:1.35}
+.nx.red{color:#D0271D;font-weight:600}.nx.amber{color:#9A6B00;font-weight:600}
+.nx small{display:block;font-weight:500}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+.act{width:39px;height:39px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid}
+.act.claude{background:#FBF3E2;border-color:#E6CF98;color:#A9822F}
+.act.done{background:#E9F6EE;border-color:#BFE3CB;color:#1E8A4A}
+.act svg.i{width:20px;height:20px}
+.cb{width:17px;height:17px;accent-color:#0C2545;cursor:pointer;margin:0}
+.empty{padding:22px;text-align:center;color:#4E5869;font-size:16px}
+
+/* right column cards */
+.rcard{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(12,28,52,.05),0 8px 22px rgba(12,28,52,.07);padding:18px 16px}
+.rcard h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:19.5px;font-weight:700}
+.rcard h3 svg.i{width:25px;height:25px}
+.dl{display:flex;flex-direction:column;gap:6px}
+.dl div{display:flex;align-items:center;gap:10px;font-size:15px;white-space:nowrap;cursor:pointer;border-radius:8px;padding:2px}.dl div:hover{background:#F4F7FC}
+#tip{position:fixed;z-index:95;width:400px;max-width:calc(100vw - 24px);min-height:120px;background:#fff;border:1px solid #DCE3ED;border-radius:12px;box-shadow:0 12px 30px rgba(12,28,52,.18);padding:18px 20px;font-size:18px;line-height:1.5;color:#0C1C34;display:none;pointer-events:none;white-space:normal}#tip b{display:block;font-size:20px;margin-bottom:4px}#tip .k{color:#33405A;font-size:17px}#tip .nx{margin-top:6px}
+.dl div span:last-child{overflow:hidden;text-overflow:ellipsis}
+.date{flex:none;min-width:92px;padding-left:8px!important;padding-right:8px!important;white-space:nowrap;text-align:center;padding:4px 0;border-radius:6px;background:#EEF2F8;font-weight:700;font-size:14px}
+.fu{display:flex;flex-direction:column;gap:14px}
+.fu div{display:flex;gap:10px;align-items:flex-start}
+.fu .clk{color:#C9A24A;margin-top:2px}
+.fu .clk svg.i{width:18px;height:18px}
+.fu .t{flex:1;min-width:0;font-size:15px;line-height:1.4}
+.fu .t b{display:block;font-size:14.5px}
+.fu .t span{color:#4E5869;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.until{flex:none;font-size:12.5px;font-weight:700;background:#EEF2F8;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.sync-sub{font-size:15px;color:#4E5869;margin:-8px 0 14px 32px}
+.sync-ok{background:#EDF6F0;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sync-ok .h{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.sync-ok .h span{width:28px;height:28px;border-radius:50%;background:#22A35A;color:#fff;display:flex;align-items:center;justify-content:center}
+.sync-ok p{margin:0;font-size:14px;color:#33405A;line-height:1.5}
+.sync-now{margin-top:14px;width:100%;justify-content:center;padding:13px}
+
+/* drawer */
+.drawer-bg{position:fixed;inset:0;background:rgba(12,28,52,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100%;background:#fff;box-shadow:-10px 0 30px rgba(12,28,52,.18);transform:translateX(100%);transition:transform .22s ease;z-index:41;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dr-head{padding:20px 22px 16px;border-bottom:1px solid #E6EBF2}
+.dr-head .x{float:right;border:none;background:none;cursor:pointer;color:#4E5869}
+.dr-head h2{margin:6px 0 4px;font-size:23px;font-weight:800}
+.dr-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:#EEF2F8;color:#33405A}
+.tag.red{background:#FBE3E3;color:#B3261E}.tag.blue{background:#EAF2FD;color:#1F5FBF}.tag.green{background:#E9F6EE;color:#1E7A45}.tag.purple{background:#F1EBFB;color:#5B33B0}.tag.gold{background:#FBF3E2;color:#8A6A22}
+.vtag{display:inline-flex;vertical-align:-3px;margin-right:4px}.vtag svg.i{width:15px;height:15px;color:#8A94A6}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;margin-top:14px;align-items:center}
+.facts dt{display:flex;align-items:center;gap:7px}.facts dt svg.i{width:18px;height:18px;color:#8A94A6}
+.facts dt{color:#4E5869}.facts dd{margin:0;font-weight:600}
+.dr-next{margin-top:14px;background:#F4F7FC;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45}
+.dr-next b{color:#8A6A22}
+.dr-body{flex:1;overflow-y:auto;padding:18px 22px}
+.dr-body h4{margin:0 0 12px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#4E5869}
+.tl{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid #E1E7EF;display:flex;flex-direction:column;gap:14px}
+.tl li{position:relative;font-size:15.5px;line-height:1.45}
+.tl li:before{content:"";position:absolute;left:-23px;top:4px;width:12px;height:12px;border-radius:50%;background:#C9A24A;border:2px solid #fff;box-shadow:0 0 0 1px #E1E7EF}
+.tl li.fut:before{background:#fff;box-shadow:0 0 0 2px #8A94A6}
+.tl .w{font-size:14px;font-weight:700;color:#4E5869}
+.tl .w em{font-style:normal;color:#1F5FBF;margin-left:8px}
+.addn{display:flex;gap:8px;margin-top:18px}
+.addn input{flex:1;font:500 15px Montserrat,system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid #D6DEE9}
+.dr-foot{padding:14px 22px;border-top:1px solid #E6EBF2;display:flex;gap:10px}
+.dr-foot .btn{flex:1;justify-content:center}
+.btn.navy{background:#0C2545;border-color:#0C2545;color:#fff}
+
+.onb{margin:0 0 18px}.onb-h{display:flex;align-items:center;gap:12px;font-size:15.5px;margin-bottom:8px}.onb-bar{flex:1;height:8px;border-radius:4px;background:#E6ECF4;overflow:hidden}.onb-bar i{display:block;height:100%;background:#22A35A}
+.onb-occ{display:flex;align-items:center;gap:8px;font-size:14px;color:#4E5869;margin-bottom:10px}
+.onb-ph{border:1px solid #E6EBF2;border-radius:10px;margin-bottom:8px;padding:6px 10px}.onb-ph summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0;display:flex;justify-content:space-between}.onb-ph summary span{color:#4E5869;font-weight:600}
+.onb-st{display:flex;gap:10px;align-items:flex-start;padding:6px 2px;font-size:14.5px;line-height:1.4;cursor:pointer;border-top:1px solid #F1F4F8}.onb-st input{margin-top:3px;width:17px;height:17px;accent-color:#22A35A;flex:none}.onb-st.ok span{color:#5A6577}.onb-st small{display:block;font-size:12.5px;color:#1E7A45}
+.toast{cursor:default;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C2545;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:680px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:60}
+.toast code{display:block;margin-top:6px;font:12px/1.45 ui-monospace,monospace;color:#E6CF98;white-space:pre-wrap}
+.srcs{display:flex;flex-direction:column;gap:9px}
+.src{display:flex;align-items:center;gap:10px;font-size:14.5px;cursor:pointer;padding:4px 6px;margin:-4px -6px;border-radius:8px}
+.src:hover{background:#F2F5FA}
+.src i.man{background:#7E8DA3}
+.src em{font-style:normal;font-size:12px;font-weight:700;color:#A9822F;margin-left:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(12,28,52,.35);display:none;align-items:center;justify-content:center;z-index:70}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:18px;width:480px;max-width:92vw;padding:22px 24px;box-shadow:0 20px 50px rgba(12,28,52,.3)}
+.sp-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.sp-head h3{margin:0;font-size:23px}
+.sp-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(12,28,52,.06)}
+.sp-sub{font-size:15px;color:#4E5869;margin-top:2px}.sp-x{margin-left:auto;border:none;background:none;font-size:30px;line-height:1;color:#8A94A6;cursor:pointer}
+.sp-box{background:#F5F8FC;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.5;margin-bottom:12px}.sp-k{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A94A6;margin-bottom:4px}
+.sp-p{font-size:15.5px;line-height:1.55;color:#33405A;margin:0 0 16px}
+.sp-row{display:flex;gap:10px;flex-wrap:wrap}.sp-big{flex:1;justify-content:center;padding:13px 18px;font-size:17px}
+.sp-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.sp-step{display:flex;align-items:center;gap:10px;font-size:16px;color:#8A94A6}
+.sp-step span{width:24px;height:24px;border-radius:50%;background:#EEF2F8;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.sp-step.done{color:#1E6B3A}.sp-step.done span{background:#22A35A;color:#fff}.sp-step.on{color:#0C1C34;font-weight:700}.sp-step.on span{background:#C9A24A;color:#fff}
+.sp-prompt{background:#0C2545;color:#E6CF98;border-radius:10px;padding:10px 12px;font:12px/1.5 ui-monospace,monospace;margin-bottom:12px}
+.sp-wait{display:flex;align-items:center;gap:10px;font-size:15px;color:#4E5869;margin-bottom:14px}
+.sp-spin{width:16px;height:16px;border-radius:50%;border:2px solid #E1E7EF;border-top-color:#C9A24A;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.sp-done{background:#EDF6F0;color:#1E6B3A;border-radius:12px;padding:16px;font-weight:700;font-size:17px;margin-bottom:14px}
+.modal h3{margin:0 0 6px;font-size:22px}
+.modal p{margin:0 0 10px;font-size:15.5px;color:#33405A;line-height:1.5}
+.modal ol{margin:6px 0 14px 18px;padding:0;font-size:15.5px;line-height:1.6}
+.modal .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.src i{flex:none;width:9px;height:9px;border-radius:50%;background:#22A35A}
+.src i.part{background:#E0A030}.src i.off{background:#C5CDD8}
+.src b{font-weight:700;min-width:0;flex:1}
+.src span{color:#4E5869;font-size:13px;white-space:nowrap}
+.signin{grid-column:1/2;grid-row:3;background:#fff;border-radius:14px;padding:40px;text-align:center;box-shadow:0 8px 22px rgba(12,28,52,.07)}
+.signin h2{margin:0 0 8px}.signin p{color:#4E5869;margin:0 0 18px}
+.dr-links{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.dr-links a{color:#1F5FBF;font-weight:700;font-size:15px}
+.btn.brief{padding:8px 14px;font-size:15px;background:#EAF2FD;border-color:#C9DCF6;color:#1F5FBF}
+.btn.brief svg.i{width:17px;height:17px}
+.sumbox{margin-top:16px;background:#EDF6F0;border-radius:10px;padding:12px 14px;font-size:15.5px;line-height:1.5}
+.sumbox h4{color:#1E6B3A!important;margin-bottom:6px!important}
+.beta{grid-column:1/2;grid-row:1;font-size:14px;color:#8A6A22;background:#FFF3D6;border-radius:10px;padding:8px 12px}
+
+@media (max-width:1280px){.content{grid-template-columns:1fr;grid-template-rows:none}.right{grid-column:1/2;grid-row:4;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media (max-width:1100px){.row{grid-template-columns:30px minmax(160px,1.3fr) minmax(160px,1.5fr) minmax(180px,1.6fr) 78px}}
+@media (max-width:900px){
+ .side{display:none}.top{padding:0 12px}.content{padding:16px 14px 30px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .thead{display:none}
+ .row{grid-template-columns:28px 1fr 78px;row-gap:4px;padding:10px 12px}
+ .row .c-facts,.row .c-nx{grid-column:2/3}
+ .acts{grid-row:1/3;grid-column:3/4}
+ .sev:before{top:-6px;bottom:-6px}
+ .top-r .icon-btn{display:none}
+ .grp .copyall{font-size:0;gap:0;padding:7px}
+ .grp .copyall svg.i{width:18px;height:18px}
+ .tb-name h1{font-size:25.5px}
+ .stat{padding:12px}.stat svg.i{width:30px;height:30px}.stat b{font-size:25.5px}
+}
+
+/* ---------- drawer on phones and tablets: the whole panel scrolls so nothing is cut off ---------- */
+@media (max-width:900px),(hover:none){
+ .drawer{overflow-y:auto;-webkit-overflow-scrolling:touch;height:100vh;height:100dvh;overscroll-behavior:contain}
+ .dr-body{flex:none;overflow:visible}
+ .dr-foot{position:sticky;bottom:0;background:#fff;z-index:2;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .dr-head{position:relative}
+ .row,#fu>div,#dl>div,.grp,.chip,.stat{cursor:pointer}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ===== Sidebar ===== -->
+<aside class="side">
+  <div class="brand">
+    <img src="img/house.png" alt="">
+    <div class="wm"><b>PARAGON</b><span>PROPERTY MANAGEMENT</span></div>
+  </div>
+  <div class="side-scroll">
+    <div class="s-title"><svg class="i"><use href="#i-clip"/></svg>PM Task Board</div>
+    <button class="s-item on" id="sb-mine"><svg class="i"><use href="#i-user"/></svg><span id="sb-mine-t">My Board</span></button>
+    <button class="s-item admin-only" id="sb-all"><svg class="i"><use href="#i-users"/></svg>All PM Boards</button>
+    <div class="s-sep"></div>
+    <button class="s-head closed" data-g="g-inbox"><svg class="i"><use href="#i-bolt"/></svg>Actions Inbox<svg class="i chev"><use href="#i-down"/></svg></button>
+    <div class="s-group closed" id="g-inbox"></div>
+    <div class="s-sep"></div>
+    <button class="s-head closed" data-g="g-cat"><svg class="i"><use href="#i-layers"/></svg>By Category<svg class="i chev"><use href="#i-down"/></svg></button>
+    <div class="s-group closed" id="g-cat"></div>
+    <div class="s-sep"></div>
+  </div>
+  <svg class="mtn" viewBox="0 0 262 120" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B5A86" stop-opacity=".55"/><stop offset="1" stop-color="#0B1E38" stop-opacity="1"/></linearGradient>
+    <linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22406A" stop-opacity=".8"/><stop offset="1" stop-color="#0A1B33"/></linearGradient></defs>
+    <path d="M0 80 L34 52 L58 70 L96 34 L130 64 L160 44 L198 72 L232 50 L262 66 L262 120 L0 120Z" fill="url(#mg1)"/>
+    <path d="M0 98 L40 76 L76 92 L118 68 L150 90 L190 72 L228 94 L262 82 L262 120 L0 120Z" fill="url(#mg2)"/>
+  </svg>
+</aside>
+
+<!-- ===== Main ===== -->
+<div class="main">
+  <header class="hubbar">
+    <img class="sky" src="img/skyline.jpg" alt="" aria-hidden="true"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position:absolute;right:0;top:0;bottom:0;width:34%;z-index:5"></a>
+    <svg class="arc" aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"/></svg>
+    <div class="in"><a class="brand" href="home.html"><span class="mk"><img src="img/house.png" alt=""><svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"/></svg></span><span class="dv" aria-hidden="true"></span><span class="nm"><b>Paragon</b> <span>Team Hub</span></span></a></div>
+  </header>
+  <nav class="hubnav" aria-label="Paragon Team Hub"><div class="in"><a href="home.html">Home</a><a class="on" aria-current="page" href="board.html">My Board (beta)</a><a href="apps.html">Apps</a><a href="quickinfo.html">Quick Info</a><a href="./">Accounting</a><a href="skills.html?v=4">Claude Skills (beta)</a><a href="howto.html">How To (beta)</a><a href="inspections.html?v=4">Inspections</a></div></nav>
+  <div class="pagebg" aria-hidden="true"><img src="img/runway.jpg" alt=""></div>
+
+  <div class="content">
+    <button id="rtog" onclick="togRight()" title="Hide the right side"><svg class="i"><use href="#i-down"/></svg></button>
+    <div class="signin" id="signin" style="display:none"><div><h2>Sign in to see your board</h2><p id="siMsg">Use your Paragon Microsoft account. Your board is private to you; David and Eric can view all boards.</p><button class="btn gold" id="siBtn">Sign in with Microsoft</button></div></div>
+    <div class="titlebar">
+      <div>
+        <h2 class="hello" id="hello">Welcome back</h2>
+        <div class="tb-meta" id="boardMeta"></div>
+        
+      </div>
+      <div class="tb-btns">
+        <button class="firstsync" type="button" onclick="copyFirst()" title="Copy the first-time setup and 90-day sync for Claude">First time sync</button>
+        <div class="teamb" id="pmname" style="display:none"><button class="btn team" type="button"><svg class="i"><use href="#i-eye"/></svg><span id="boardTitle">Team boards</span><svg class="i"><use href="#i-down"/></svg></button>
+          <div class="pm-menu" id="pmmenu"><small>View a team member's board</small></div>
+        </div>
+        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
+        <button class="btn gold"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
+      </div>
+    </div>
+
+    <div class="left">
+      <div class="stats" id="stats"></div>
+      <div class="chips" id="chips"></div>
+      <div class="tools">
+        <div class="sel-wrap"><select id="sort"><option value="urgency">Sort: Urgency</option><option value="due">Sort: Due Date</option><option value="prop">Sort: Property</option></select><svg class="i"><use href="#i-down"/></svg></div>
+        <div class="sel-wrap"><select id="pfilter"><option value="">Filter: All Properties</option></select><svg class="i"><use href="#i-down"/></svg></div>
+        <label class="search"><svg class="i" style="color:#4E5869"><use href="#i-search"/></svg><input id="q" placeholder="Search tasks, address, owner, WO..."></label>
+      </div>
+      <div class="batch" id="batch"><span id="batchN">0 selected</span><button class="btn gold" onclick="copySelected()">Copy selected for Claude</button><button class="btn" onclick="doneSelected()">Mark done</button><button class="btn" onclick="clearSel()">Clear</button></div>
+      <div class="tbl">
+        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span>Property / Task</span><span class="c-facts">Owner, tenant, vendor, WO #</span><span class="c-nx">Next / Status</span><span></span></div>
+        <div id="rows"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="rcard">
+        <h3><button class="synci" onclick="copySync()" title="Sync my board"><svg class="i"><use href="#i-sync"/></svg></button>Sync Status</h3>
+        <div class="srcs" id="srcs"></div>
+      </div>
+      <div class="rcard" id="schedCard" style="display:none">
+        <h3><svg class="i"><use href="#i-cal"/></svg><span id="dlTitle">Today's Schedule</span></h3>
+        <div class="dl" id="dl"></div>
+      </div>
+      <div class="rcard">
+        <h3><svg class="i"><use href="#i-chat"/></svg><span id="fuTitle">Waiting on a Reply</span></h3>
+        <div class="fu" id="fu"></div>
+      </div>
+      <div class="rcard">
+        <h3><svg class="i"><use href="#i-layers"/></svg>Daily Sync</h3>
+        <div class="sync-sub" id="syncSub">Last synced: -</div>
+        <div class="sync-ok" id="syncBox"><div class="h"><span><svg class="i" style="width:16px;height:16px;stroke-width:3"><use href="#i-check"/></svg></span><b id="syncH">Sync complete</b></div>
+        <p><span id="syncN">0</span> open items across <span id="syncSrc">your systems</span>.</p></div>
+        <button class="btn gold sync-now" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- drawer -->
+<div class="drawer-bg" id="dbg" onclick="closeDr()"></div>
+<aside class="drawer" id="dr" aria-label="Task details"></aside>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="mbg" onclick="if(event.target===this)closeSrc()"><div class="modal" id="mdl"></div></div>
+
+<!-- icons -->
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M19 14.8c1.9.8 3 2.5 3 5.2"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".6"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M6 17v-5M11 17V8M16 17v-8M21 17V5"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h3"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-wand" viewBox="0 0 24 24"><path d="m4 20 10-10M14 4v3M14 13v3M18 8h3M9 8h1M16.5 5.5l2-2M16.5 10.5l2 2"/></symbol>
+ <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L14 17l-4 4-3-3 4-4 5.7-5.7a4 4 0 0 1-5-5z"/><path d="M14.7 6.3 18 3"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5"/></symbol>
+ <symbol id="i-renew" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></symbol>
+ <symbol id="i-insp" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+ <symbol id="i-useradd" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol>
+ <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16v0"/></symbol>
+ <symbol id="i-st-over" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+ <symbol id="i-st-today" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+ <symbol id="i-st-todo" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6"/></symbol>
+ <symbol id="i-st-wait" viewBox="0 0 24 24"><path d="M5 2h14M5 22h14"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/></symbol>
+ <symbol id="i-st-close" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9h17"/><path d="m9 14.5 2 2 4-4"/></symbol>
+ <symbol id="i-st-need" viewBox="0 0 24 24"><circle cx="11" cy="3" r="1.7" fill="currentColor" stroke="none"/><path d="M11 4.7V7.5"/><path d="M14.5 17H8a3 3 0 0 1-3-3V10.5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3V13"/><path d="M9 10.5v1.6M13 10.5v1.6"/><path d="M2.6 10v3.5M19.4 10v1.5"/><circle cx="18" cy="17.5" r="4.6" fill="currentColor" stroke="#fff" stroke-width="1.4"/><path d="M18 15.2v2.6" stroke="#fff" stroke-width="1.9"/><circle cx="18" cy="20" r=".95" fill="#fff" stroke="none"/></symbol>
+ <symbol id="i-st-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" stroke-width="2.6"/><path d="m8.3 12.3 2.6 2.6 5-5.2" stroke-width="2.6"/></symbol>
+ <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="10" cy="6" rx="6" ry="2.5"/><path d="M4 6v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6M4 10v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="15" cy="14" rx="5" ry="2.2"/><path d="M10 14v4c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-4"/></symbol>
+ <symbol id="i-woic" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><g transform="rotate(-45 12 12)"><rect x="10.7" y="8" width="2.6" height="13.5" rx="1.3"/><path d="M6.5 3.2h6.8c2.6 0 4.6 1.3 5.4 3.4-1.3-1-2.7-1.4-4.2-1.3v2.6H8.2l-.4.8H6.5z"/></g><g transform="rotate(45 12 12)"><path d="M9.6 1.9 10.7 5H13.3L14.4 1.9A4.2 4.2 0 1 1 9.6 1.9Z"/><rect x="10.8" y="8.6" width="2.4" height="13" rx="1.2"/></g></g><g transform="rotate(45 12 12)"><circle cx="12" cy="20.2" r=".6" fill="#fff"/></g></symbol>
+ <symbol id="i-tech" viewBox="0 0 24 24"><circle cx="12" cy="9.3" r="3.5"/><path d="M8.3 7.7a3.8 3.8 0 0 1 7.4 0z"/><path d="M7 7.9h10"/><path d="M4.5 21c.4-3.6 3.6-6 7.5-6s7.1 2.4 7.5 6"/><path d="M9 15.5V21M15 15.5V21M9 18.5h6"/></symbol>
+ <symbol id="i-tools" viewBox="0 0 24 24"><path d="M3.5 6.5 6.5 3.5 10.5 7.5 7.5 10.5z"/><path d="M9.5 9.5 19.5 19.5"/><path d="M4.5 19.5 13.9 10.1"/><path d="M13.9 10.1a3.6 3.6 0 0 0 4.9-4.6l-2.2 2.2-2-.4-.4-2 2.2-2.2a3.6 3.6 0 0 0-4.6 4.9z"/></symbol>
+ <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 15 22 10.6M20.9 11.7l-1.3-1.3a2 2 0 0 1-.5-1.9l.3-1.3-2.4-2.4a6.8 6.8 0 0 0-4.8-2H10l.9.8a6.7 6.7 0 0 1 2.3 5v.9l1.8 1.8h1.2l2.2 2.3"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<script>
+const CATS=[
+ {k:"wo",n:"Work Orders",chip:"Work Orders",ic:"i-woic"},
+ {k:"inv",n:"Invoicing & Close-outs",chip:"Invoicing",ic:"i-doc"},
+ {k:"del",n:"Delinquency",chip:"Delinquency",ic:"i-alert"},
+ {k:"lease",n:"Leasing & Prospects",chip:"Leasing",ic:"i-house"},
+ {k:"ren",n:"Renewals & Move-ins/outs",chip:"Renewals",ic:"i-renew"},
+ {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
+ {k:"onb",n:"New Owners",chip:"New Owners",ic:"i-useradd"},
+ {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
+ {k:"tcomm",n:"Tenant Communications",chip:"Tenant Comms",ic:"i-chat"},
+ {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"},
+ {k:"skills",n:"My Skills",chip:"My Skills",ic:"i-wand"}
+];
+const ONB=[
+ ["1. Lead and walkthrough",[["l1","On the Onboarding List (stage and PM set)"],["l2","Initial call notes: occupied or vacant, available date, current manager and notice given, rental type, pricing explained"],["l3","Initial inspection scheduled with the owner"],["l4","Walkthrough done with the owner"],["l5","Initial inspection report emailed to the owner"],["l6","Inspection PDF filed in 0003 - No PMA Initial Inspections"]]],
+ ["2. Agreement",[["o3","AppFolio owner created (Online Payables on CheckSend)"],["a1","PMA sent (AppFolio owner form, W-9 included)"],["a2","Owner Onboarding form sent"],["a4","PMA signed and countersigned"],["a5","Owner Onboarding form completed"],["a6","Onboarding List stage set to Contract Signed, PM assigned"]]],
+ ["3. Owner setup (after the PMA is signed)",[["o1","Client number assigned and client folder created"],["o2","Signed PMA, onboarding form and inspection filed in the client folder"],["o9","Property added in AppFolio (fees, RETA, staff, group)"],["o4","Column account opened"],["o5r","Bank verification letter requested from Column"],["o5","Bank verification letter received and filed"],["o6","AppFolio bank account added with check printing set up"],["o8s","Online payments request submitted (Plaid)"],["o8","Fully verified and usable (Plaid Verified)"],["o10","Property operating cash on the owner's Column account"]]],
+ ["4. Welcome",[["w1","Welcome email sent (portal invite, banking link, onboarding form)"],["w4","Landlord insurance uploaded in AppFolio (due 7 days after the PMA is signed)"],["w2","Owner told their account is connected and they can fund the $1,000 reserve"],["w3","$1,000 reserve landed in Column"],["w5","Welcome Email Sent and Banking Link Sent ticked on the property"]]],
+ ["5. Property basics",[["p1","Keys tested and copied, lockbox placed"],["p2","$50 lockbox invoice to the owner"],["p3","Codes note in AppFolio (lockbox, garage, gate), checked against the Mitti inspection"],["p4","AppFolio property updated from the onboarding form"],["p5","Utilities: owner set up landlord standby; who pays what recorded"],["p6","HOA checked on the onboarding form (N/A if none; otherwise documents and rules noted)"],["p8","Home warranty checked on the onboarding form (if yes, property note and policy info on file)"],["p7","Lawn and snow offered (Augusta for mowing)"],["p10","Owner's own vendors set up, if any (W-9, insurance, CheckSend)"]]],
+ ["6a. Vacant property",[["v1","Rent analysis sent and asking rent agreed"],["v2","Make-ready work order for the approved repairs"],["v3","Cleaning work order"],["v4","Listing photos taken and uploaded to SharePoint"],["v5","Property listed"],["v6","Lease signed and move-in completed in AppFolio"],["v7","Tenant welcome basket delivered at move-in"]],"vacant"],
+ ["6b. Tenant already in place",[["t1","Tenant welcome email sent"],["t2","Lease, renewal and deposit received from the old manager (deposit within 30 days)"],["t3","Tenant, lease and deposit added in AppFolio"],["t4","Initial inspection with the tenant"]],"tenant"],
+ ["7. Done",[["d1","Onboarding Status set to Onboarding Complete; property on the inspection tracker"],["d2","Follow-up call scheduled about 2 weeks after it's rented (how it went, expectations)"]]]];
+const onbPhases=i=>ONB.filter(p=>!p[2]||!i.occupancy||p[2]===i.occupancy);
+const onbSteps=i=>onbPhases(i).flatMap(p=>p[1].map(x=>({id:x[0],label:x[1],phase:p[0]})));
+const onbProg=i=>{const all=onbSteps(i),st=i.steps||{};const ok=x=>st[x.id]&&st[x.id].done;const lead=ONB[0][0];const past=all.some(x=>x.phase!==lead&&ok(x));const pool=past?all.filter(x=>x.phase!==lead):all;const nxt=pool.find(x=>!ok(x))||all.find(x=>!ok(x));const missed=past?all.filter(x=>x.phase===lead&&!ok(x)).length:0;return {n:all.filter(ok).length,of:all.length,next:nxt,missed}};
+const isOnb=i=>i.cat==="onb"&&i.steps;
+const SK_STATES=[["","Not verified yet","Pick the status that fits","move"],["dev","1. Working on it (David only)","In my account, not released to the team yet","wait"],["ready","Ready to release","Works well; share it to the Team library","move"],["upload","2. Team has an old version","Updated since the team got it; upload the new version","move"],["ok","3. Up to date and running smoothly","Team library matches my latest version","done"],["retired","Retired","No longer used; remove the zip and the team copy","done"]];
+const isSk=i=>i.cat==="skills"&&i.skill;
+const skFmt=d=>d?new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"--";
+function skNorm(i){const k=i.skill;if(k.state==="ok"&&k.acct&&k.team&&new Date(k.acct)>new Date(k.team)){k.state="upload";k.auto=true}const m=SK_STATES.find(x=>x[0]===(k.state||""))||SK_STATES[0];i.st=m[3];i.next=(m[3]==="done"?"Done: ":"Next: ")+m[1]+" ("+m[2]+")";if(i.st==="done"&&!i.summary)i.summary=m[1]}
+function setSkill(id,v){const i=items.find(x=>x.id===id);const old=i.skill.state||"";i.skill.state=v;delete i.skill.auto;i.summary="";if(v==="ok"&&!i.skill.team)i.skill.team=new Date().toISOString();skNorm(i);if(i.st==="done")i.doneOn=new Date().toISOString();const lab=(SK_STATES.find(x=>x[0]===v)||[])[1];i.tl.push([stamp(),"Status set to "+lab+" ("+(me.split(" ")[0]||"PM")+")","Board"]);saveCard(id,"Updated","Skill status "+(old||"unverified")+" -> "+v);openDr(id)}
+function skUploaded(id){const i=items.find(x=>x.id===id);i.skill.team=new Date().toISOString();i.skill.state="ok";i.summary="";skNorm(i);i.doneOn=i.skill.team;i.tl.push([stamp(),"Uploaded to the Team library ("+(me.split(" ")[0]||"PM")+")","Board"]);saveCard(id,"Updated","Uploaded to Team library");openDr(id)}
+function skHtml(i){const k=i.skill;return `<div class="onb"><div class="onb-occ" style="flex-wrap:wrap;line-height:1.6">Who has it: <b>${esc(k.who||"--")}</b> · My version: <b>${skFmt(k.acct)}</b> · SharePoint zip: <b>${skFmt(k.zip)}</b> · Team library: <b>${esc(k.teamVer||"not added")}</b>${k.team?` (uploaded ${skFmt(k.team)})`:""}</div>${k.auto?`<div style="color:#C62828;font-weight:700;margin:0 0 8px">Changed since the team copy, so it moved back to "Team has an old version".</div>`:""}
+ ${SK_STATES.map(([v,l,d])=>`<label class="onb-st ${ (k.state||"")===v?"ok":""}"><input type="radio" name="sk${i.id}" ${(k.state||"")===v?"checked":""} onchange="setSkill(${i.id},'${v}')"><span><b>${esc(l)}</b><small style="color:#4E5869">${esc(d)}</small></span></label>`).join("")}
+ <div style="margin-top:10px"><button class="btn" onclick="skUploaded(${i.id})">I uploaded it to the Team library today</button></div></div>`}
+function toggleStep(id,sid,on){const i=items.find(x=>x.id===id);i.steps=i.steps||{};const lab=(onbSteps(i).find(x=>x.id===sid)||{}).label||sid;
+ if(on)i.steps[sid]={done:true,on:new Date().toISOString(),by:me,src:"Board"};else delete i.steps[sid];
+ i.tl.push([stamp(),(on?"Checked: ":"Unchecked: ")+lab+" ("+(me.split(" ")[0]||"PM")+")","Board"]);const p=onbProg(i);if(p.next)i.next="Next: "+p.next.label;
+ saveCard(id,on?"Step checked":"Step unchecked",lab);openDr(id)}
+function setOcc(id,v){const i=items.find(x=>x.id===id);i.occupancy=v;i.tl.push([stamp(),"Set as "+(v==="vacant"?"vacant":"tenant in place"),"Board"]);saveCard(id,"Updated","Occupancy "+v);openDr(id)}
+function onbHtml(i){const st=i.steps||{};const p=onbProg(i);
+ return `<div class="onb"><div class="onb-h"><b>${p.n} of ${p.of} steps done${p.missed?` <span style="color:#C62828">(${p.missed} earlier step${p.missed>1?"s":""} still open)</span>`:""}</b><span class="onb-bar"><i style="width:${Math.round(100*p.n/p.of)}%"></i></span></div>
+ <div class="onb-occ">Property is: <button class="chip ${i.occupancy==="vacant"?"on":""}" onclick="setOcc(${i.id},'vacant')">Vacant</button><button class="chip ${i.occupancy==="tenant"?"on":""}" onclick="setOcc(${i.id},'tenant')">Tenant in place</button></div>
+ ${onbPhases(i).map(ph=>{const d=ph[1].filter(x=>st[x[0]]&&st[x[0]].done).length;return `<details class="onb-ph" ${d<ph[1].length?"open":""}><summary>${esc(ph[0])} <span>${d}/${ph[1].length}</span></summary>${ph[1].map(([sid,lab])=>{const s0=st[sid];return `<label class="onb-st ${s0&&s0.done?"ok":""}"><input type="checkbox" ${s0&&s0.done?"checked":""} onchange="toggleStep(${i.id},'${sid}',this.checked)"><span>${esc(lab)}${s0&&s0.done?`<small>${esc(new Date(s0.on).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}${s0.by?" · "+esc(String(s0.by).split(" ")[0]):""}${s0.how?" · "+esc(s0.how):""}</small>`:""}</span></label>`}).join("")}</details>`}).join("")}</div>`}
+const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
+ REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+ FOLDER:"Claude Tools/PM Task Board",SHARED:"Claude Tools/PM Task Board Shared/Shared Sources.json"};
+let shared={sources:[]};
+function allSources(){const own=(data.sources||[]).map(x=>({...x}));(shared.sources||[]).forEach(sh=>{const i=own.findIndex(x=>x.name===sh.name);const mine=own[i];const newer=!mine||!mine.last||(sh.last&&new Date(sh.last)>new Date(mine.last));const v={...(newer?sh:mine),shared:true,by:newer?sh.by:(mine.by||"")};if(i<0)own.push(v);else own[i]=v});return own}
+async function loadShared(){try{const r=await fetch(fpath(CFG.SHARED)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(r.ok)shared=await r.json()}catch(e){}}
+const SCOPES=["Sites.ReadWrite.All"];
+const PEOPLE={david:"David Tyree",eric:"Eric Bonick",brian:"Brian Fidler",matthew:"Matt Nelson",matt:"Matt Nelson",biquiana:"Biquiana Rivas"};
+const ADMINS=["David Tyree","Eric Bonick"];
+let msal,account,me="",boardFile="",data={items:[],sources:[],deadlines:[]},items=[],DEADLINES=[];
+const TODAY=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
+let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(["wo","inv","del","lease","ren","insp","onb","comm","tcomm","acct","skills"]),open=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
+const live=()=>items.filter(i=>i.st!=="done");
+/* due can be a date ("2026-12-17") or a date and time ("2026-12-17T14:00", for the 48-business-hour deadlines) */
+const dueDay=d=>String(d||"").slice(0,10);
+const dueTimed=d=>/T\d{2}:\d{2}/.test(String(d||""));
+const dueKey=i=>i.due?String(i.due):i.checkIn?String(i.checkIn):"9999-12-31";
+function norm(){const now=Date.now();items.forEach(i=>{if(isSk(i)){skNorm(i);return}if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
+ const sent=i.noReplySince?new Date(i.noReplySince).getTime():NaN;i.noReplyHrs=isNaN(sent)?null:Math.floor((now-sent)/36e5);
+ if(i.checkIn&&!i.due&&["move","over","today"].includes(i.st))i.st=i.checkIn<=TODAY?"today":"move";
+ i.waitLate=i.st==="wait"&&((i.noReplyHrs!==null&&i.noReplyHrs>=48)||(!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)))})}
+const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
+const stIcon=st=>`<span class="sti" style="background:${ST_COLOR[st]}"><svg class="i"><use href="#${ST_ICON[st]}"/></svg></span>`;
+const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
+const STATES=[["over","Overdue","red","i-st-over","Past its due date"],["today","Action Today","yellow","i-st-today","Due today"],["move","To Do","blue","i-st-todo","Coming up, your move"],["wait","Waiting","green","i-st-wait","On a vendor, owner or tenant"],["need","Help the Clanker","purple","i-st-need","Claude started, needs your input"]];
+const ST_COLOR={over:"#E03A2F",today:"#E5A500",move:"#2F7CE0",wait:"#22A35A",need:"#7B4FD1",close:"#0E8A8A",done:"#8A94A6"};
+const ST_ICON={over:"i-st-over",today:"i-st-today",move:"i-st-todo",wait:"i-st-wait",need:"i-st-need",close:"i-st-close",done:"i-st-done"};
+
+function filtered(){
+  let l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
+  if(view.st!=="all"&&view.st!=="done")l=l.filter(i=>i.st===view.st);
+  if(view.cat)l=l.filter(i=>i.cat===view.cat);
+  if(view.prop)l=l.filter(i=>i.prop===view.prop);
+  if(view.q){const q=view.q.toLowerCase();l=l.filter(i=>[i.prop,i.task,i.owner,i.tenant,i.vendor,i.wo,i.next].join(" ").toLowerCase().includes(q))}
+  const rank={need:0,over:1,today:2,close:3,move:4,wait:5,done:6};
+  l.sort(view.sort==="prop"?(a,b)=>String(a.prop||"").localeCompare(String(b.prop||""),undefined,{numeric:true}):view.sort==="due"?(a,b)=>dueKey(a).localeCompare(dueKey(b)):(a,b)=>((b.priority==="high")-(a.priority==="high"))||(rank[a.st]??9)-(rank[b.st]??9)||dueKey(a).localeCompare(dueKey(b)));
+  return l;
+}
+
+function hello(L){const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";const mf=(me||"").split(" ")[0]||"there";const owner=(data&&data.pm)||me;const mine=owner===me;
+ $("hello").innerHTML=esc(g)+", <span>"+esc(mf)+"</span>";
+ const n=k=>L.filter(x=>x.st===k).length,o=n("over"),t=n("today"),w=n("wait"),c=n("need");const pl=(x,a,b)=>x+" "+(x===1?a:b);
+ let m=[];if(!mine)m.push("You're looking at "+esc(owner.split(" ")[0])+"'s board.");
+ const now=[];if(o)now.push("<b>"+pl(o,"thing is","things are")+" past due</b>");if(t)now.push("<b>"+t+" need"+(t===1?"s":"")+" you today</b>");
+ if(now.length)m.push((mine?"":"For them, ")+now.join(" and ")+".");else m.push(mine?"Nothing is past due or due today. Nice work.":"Nothing is past due or due today.");
+ if(c)m.push("Claude needs your input on "+c+".");const nr=L.filter(x=>x.st==="wait"&&x.noReplyHrs!==null&&x.noReplyHrs>=48).length;if(nr)m.push("<b>"+pl(nr,"person hasn't","people haven't")+" replied in 48+ hours.</b>");if(w)m.push(pl(w,"item is","items are")+" waiting on someone else, so nothing to do there yet.");
+ $("boardMeta").innerHTML=m.join(" ")}
+function render(){
+  const L=live();
+  /* sidebar inbox */
+  $("g-inbox").innerHTML=STATES.map(([k,n,c,i])=>`<button class="s-item s-sub ${view.st===k?"on":""}" onclick="setSt('${k}')">${ic(i)}<span>${n}</span><span class="badge ${c}">${L.filter(x=>x.st===k).length}</span></button>`).join("")+`<button class="s-item s-sub ${view.st==="done"?"on":""}" onclick="setSt('done')">${ic("i-st-done")}<span>Completed</span><span class="badge">${items.filter(x=>x.st==="done").length}</span></button>`;
+  $("g-cat").innerHTML=CATS.map(c=>`<button class="s-item s-sub ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${ic(c.ic)}<span>${c.n}</span><span class="badge">${L.filter(x=>x.cat===c.k).length}</span></button>`).join("");
+  if($("sb-done"))$("sb-done").classList.toggle("on",view.st==="done");
+  hello(L);TIPS.length=0;
+  /* stats */
+  $("stats").innerHTML=STATES.map(([k,n,c,i,s])=>`<button class="stat ${c} ${view.st===k?"sel":""}" onclick="setSt('${k}')">${ic(i)}<b>${L.filter(x=>x.st===k).length}</b><span class="lbl"><strong>${n}</strong><span>${s}</span></span></button>`).join("");
+  /* chips */
+  $("chips").innerHTML=`<button class="chip ${!view.cat&&view.st==="all"?"on":""}" onclick="view.cat='';view.st='all';render()">All Actions (${L.length})</button>`+CATS.map(c=>`<button class="chip ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${c.chip} (${L.filter(x=>x.cat===c.k).length})</button>`).join("")+`<button class="chip done-chip ${view.st==="done"?"on":""}" onclick="setSt('done')">Completed (${items.filter(x=>x.st==="done").length})</button>`;
+  /* rows grouped by category */
+  const l=filtered();let h="";
+  CATS.forEach(c=>{
+    const g=l.filter(i=>i.cat===c.k);if(!g.length)return;
+    const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
+    h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n} (${g.length})</span>${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
+    if(!isC)h+=g.map(row).join("");
+  });
+  $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
+  /* right column */
+  const tk=x=>{const m=/^(\d+):(\d+)\s*(AM|PM)/i.exec(x.time||"");if(!m)return "00:00";let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return String(h).padStart(2,"0")+":"+m[2]};const SCH=((LIVECAL&&LIVECAL.owner===((data&&data.pm)||me))?LIVECAL.items:(data.schedule||[]).filter(x=>!x.who||/^you$/i.test(x.who)||((data&&data.pm)||me)!==me)).slice().sort((a,b)=>(a.date+tk(a)).localeCompare(b.date+tk(b)));
+  let sDay=SCH.find(x=>x.date>=TODAY);sDay=sDay?sDay.date:TODAY;const todays=SCH.filter(x=>x.date===sDay);
+  const dLabel=sDay===TODAY?"Today":new Date(sDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  $("dlTitle").textContent=`${dLabel}'s Schedule (${todays.length})`;
+  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.time||"All day")}</b><div>${esc(x.what)}</div>${x.where?`<div class='k'>Where: ${esc(x.where)}</div>`:""}${x.who?`<div class='k'>Who: ${esc(x.who)}</div>`:""}${x.note?`<div class='k' style='margin-top:6px'>${esc(x.note)}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${esc(x.time||"All day")}</span><span class="sw"><b>${esc(x.what)}</b>${x.where||x.who?`<small>${esc([x.where,x.who].filter(Boolean).join(" · "))}</small>`:""}${x.note?`<i>${esc(x.note)}</i>`:""}</span></div>`).join("")||(CALNEED?`<button class="more" onclick="connectCal()">Connect my Outlook calendar</button>`:`<div style="color:#8A94A6">Nothing on your calendar.</div>`);
+  if(CALNEED&&((data&&data.pm)||me)===me)$("dl").innerHTML=`<button class="more" style="margin-bottom:8px" onclick="connectCal()">Connect my Outlook calendar</button>`+$("dl").innerHTML;
+  if(todays.length>5)$("dl").innerHTML+=`<button class="more" onclick="view.dlAll=!view.dlAll;render()">${view.dlAll?"Show less &#9650;":"Show "+(todays.length-5)+" more &#9660;"}</button>`;
+  const w=(data.replies||[]).filter(x=>!x.done);window._W=w;
+  $("fuTitle").textContent=`Waiting on a Reply (${w.length})`;
+  $("fu").innerHTML=(view.fuAll?w:w.slice(0,5)).map(x=>`<div style="cursor:pointer" onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.who)}</b><div class='k'>${esc((x.channel||"")+(x.since?" · "+x.since:""))}</div><div style='margin-top:6px'>${esc(x.summary||"")}</div>${x.link?`<div class='k' style='margin-top:6px'>${x.draft?(x.channel==="Email"?"Click to open the drafted email":"Click to copy the drafted text and open the thread"):"Click to open"}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()" onclick="openReply(${w.indexOf(x)})"><span class="clk">${ic(x.channel==="Email"?"i-doc":"i-chat")}</span><span class="t"><b>${esc(x.who)}</b><small>${esc((x.channel||"")+(x.since?" · "+x.since:""))}</small><span>${esc(x.summary)}</span></span></div>`).join("")+(w.length>5?`<button class="more" onclick="view.fuAll=!view.fuAll;render()">${view.fuAll?"Show less &#9650;":"Show "+(w.length-5)+" more &#9660;"}</button>`:"")||`<div style="color:#8A94A6">Nobody waiting on you. Updates at each sync.</div>`;
+  $("syncN").textContent=L.length;
+  const S=allSources();
+  $("srcs").innerHTML=S.length?S.map((x,k)=>`<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off"}"></i><b>${esc(x.name)}${x.ok==="manual"?" (manual)":""}${x.ok==="partial"?"<em>Partly done</em>":x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":""}</b><span${x.last&&Date.now()-new Date(x.last)>864e5?' class="stale" title="Last checked over 24 hours ago"':""}>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
+  $("syncSub").textContent="Last synced: "+(data.updated?ago(data.updated)+(data.updatedBy?" by "+data.updatedBy:""):"never");
+  const bad=S.filter(x=>x.ok!==true&&x.ok!=="manual");$("syncH").textContent=bad.length?"Synced, "+bad.length+" source"+(bad.length>1?"s":"")+" need attention":"Sync complete";
+  $("syncBox").style.background=bad.length?"#FFF6E5":"#EDF6F0";
+  $("syncSrc").textContent=S.filter(x=>x.ok===true).length+" of "+S.length+" sources";
+  updBatch();
+}
+const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"https://dumptruckdave7.github.io/request-board/","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com"};
+let srcPoll=null;
+function closeSrc(){$("mbg").classList.remove("open");clearInterval(srcPoll);srcPoll=null}
+function srcInfo(k,stage){const x=allSources()[k];if(!x)return;clearInterval(srcPoll);srcPoll=null;
+ const ok=x.ok===true,man=x.ok==="manual",part=x.ok==="partial";
+ const col=ok?"#22A35A":part?"#E0A030":man?"#7E8DA3":"#C5CDD8",lbl=ok?"Connected":man?"Manual connect":part?"Partly read":"Not connected";
+ const SHARED_PATH="Claude Tools/PM Task Board Shared/Shared Sources.json";
+ const SRC_PROMPT={
+  "Mitti":`Connect Mitti for my PM Task Board: open https://app.mitti.com in the built-in browser and stop at the sign-in so I can log in. Then pull every completed inspection in Mitti since its last sync, file them with paragon-inspection-tracker, update Mitti's entry in the shared sync status (${SHARED_PATH}), and add anything it finds to every PM board for their properties. Only work in Mitti; do not touch any other source.`,
+  "Column":`Reconnect Column for my PM Task Board: open https://dashboard.column.com in the built-in browser and stop at the sign-in so I can log in. Then pull updated Column info (owner balances and funding status) since its last sync, update my board with it, and update Column's entry in the shared sync status (${SHARED_PATH}). Only work in Column; nothing to do with Mitti or inspections. Read only: do not move any money.`
+ };
+ const prompt=SRC_PROMPT[x.name]||`Reconnect ${x.name} for my PM Task Board: open ${SRC_URL[x.name]||"it"} in the built-in browser, stop at the sign-in so I can log in, then re-read ${x.name} since its last sync and update my board and its sync status.`+(x.shared?` ${x.name} is a shared team account, so also update its entry in the shared sync status (${SHARED_PATH}) and add anything it finds to every PM board for their properties.`:"")+` Only work in ${x.name}.`;
+ window._srcPrompt=prompt;
+ const head=`<div class="sp-head"><span class="sp-dot" style="background:${col}"></span><div><h3>${esc(x.name)}${man?" (manual)":""}</h3><div class="sp-sub"><b style="color:${col==="#C5CDD8"?"#4E5869":col}">${lbl}</b>${x.last?" &middot; last read "+esc(ago(x.last)):""}</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>`;
+ const info=`<div class="sp-box"><div class="sp-k">What Claude read</div><div>${esc(x.note||"Nothing yet.")}</div>${x.shared?`<div class="sp-k" style="margin-top:10px">Shared with the team</div><div>Everyone uses the same ${esc(x.name)} account, so whoever syncs it updates every board.${x.by?" Last synced by "+esc(x.by)+".":""}</div>`:""}</div>`;
+ let body;
+ if(stage==="wait"){body=`<div class="sp-steps"><div class="sp-step done"><span>1</span>Request copied</div><div class="sp-step on"><span>2</span>Paste it into Claude (Ctrl+V, then Enter)</div><div class="sp-step"><span>3</span>Sign in if Claude stops at a login</div></div>
+  <div class="sp-prompt">${esc(prompt)}</div>
+  <div class="sp-wait"><span class="sp-spin"></span>Watching for Claude to finish. This updates on its own.</div>
+  <div class="sp-row"><button class="btn" onclick="copyText(window._srcPrompt,'Copied again. Paste into Claude:')">Copy again</button><button class="btn" onclick="closeSrc()">Close</button></div>`}
+ else if(stage==="ok"){body=`<div class="sp-done">&#10003; ${esc(x.name)} is reconnected. Your board is up to date.</div><div class="sp-row"><button class="btn gold" onclick="closeSrc()">Done</button></div>`}
+ else if(ok){body=info+`<p class="sp-p">Nothing to do. Claude reads ${esc(x.name)} every time your board syncs.</p><div class="sp-row"><button class="btn" onclick="closeSrc()">Close</button></div>`}
+ else{body=info+`<p class="sp-p">${man?esc(x.name)+" is connected by hand for now. One click copies the request; paste it into Claude and it signs in to "+esc(x.name)+" (stopping if you need to log in) and pulls everything since the last sync.":"Claude needs to get back into "+esc(x.name)+". One click copies the request; paste it into Claude and it handles the rest, stopping only if you need to sign in."}</p>
+  <div class="sp-row"><button class="btn gold sp-big" onclick="startReconnect(${k})">${man?"Connect "+esc(x.name)+" with Claude":"Reconnect with Claude"}</button><button class="btn" onclick="closeSrc()">Not now</button></div>`}
+ $("mdl").innerHTML=head+body;$("mbg").classList.add("open")}
+function startReconnect(k){const x=allSources()[k];const since=x.last||"";copyText(window._srcPrompt,"Copied. Paste into Claude:");srcInfo(k,"wait");
+ srcPoll=setInterval(async()=>{try{await reloadData(true);const A=allSources(),y=A.find(s=>s.name===x.name);if(y&&y.last&&y.last!==since&&(y.ok===true||y.ok==="manual")){clearInterval(srcPoll);srcPoll=null;srcInfo(A.indexOf(y),"ok")}}catch(e){}},10000)}
+function showLoadErr(msg){let b=document.getElementById("loaderr");if(!msg){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="loaderr";b.style.cssText="grid-column:1/2;background:#FDECEA;border:1px solid #E03A2F;color:#B3261E;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px";document.querySelector(".left").prepend(b)}b.innerHTML="Your cards didn't load from SharePoint, so nothing below is current. "+esc(msg)+' <button class="btn" style="margin-left:8px;padding:5px 12px;font-size:14px" onclick="location.reload()">Try again</button>'}
+async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();let lc=null;try{lc=await loadCards(curBoard);showLoadErr("")}catch(e){showLoadErr(e.message);return}const nextItems=lc;const same=JSON.stringify(nextItems)===JSON.stringify(items);if(same&&d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=nextItems;DEADLINES=data.deadlines||[];norm();render()}
+setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{});checkVer()},60000);
+async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();if(v.board&&v.board!==BOARD_VERSION){let b=document.getElementById("verbar");if(!b){b=document.createElement("div");b.id="verbar";b.innerHTML='A newer version of the board is out. Reload before copying anything for Claude.<button onclick="location.reload()">Reload</button>';document.body.appendChild(b)}b.style.display="block"}}catch(e){}}
+checkVer();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadData(true).catch(()=>{})});
+function ago(t){const d=new Date(t),m=Math.round((Date.now()-d)/6e4);if(isNaN(m))return "";if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60),mm=m%60;if(h<24)return h+" hr"+(mm?" "+mm+" min":"")+" ago";return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
+function vstamp(i,long){const v0=i.verified;if(!v0||!v0.at)return `<span class="vst none">Not checked yet</span>`;const n=x=>Array.isArray(x)?x.length:(+x||0);const v={...v0,ok:n(v0.ok),of:n(v0.of)||n(v0.ok)};const full=v.ok>=v.of;const t=ago(v.at);return `<span class="vst ${full?"ok":"part"}" title="${esc((v.missed||[]).length?"Couldn't check: "+v.missed.join(", "):"Every system checked")}">${ic(full?"i-check":"i-st-over")}Checked ${t}, ${v.ok}/${v.of} systems${long&&(v.missed||[]).length?" (missed "+esc(v.missed.join(", "))+")":""}</span>`}
+const ST_BG={over:"#FDECEA",today:"#FFF4CC",move:"#E6F0FC",wait:"#E5F4EA",need:"#F1EBFB",close:"#E4F4F3",done:"#F1F4F8"};
+const ST_TX={over:"#C62828",today:"#8A5F00",move:"#1F5FBF",wait:"#1E7A45",need:"#5B33B0",close:"#0B6E6E",done:"#5A6B84"};
+const AF="https://propertieswithparagon.appfolio.com";
+function alk(href,icon,title){return href?`<a class="alk" href="${href}" target="_blank" rel="noopener" title="${title}" onclick="event.stopPropagation()">${ic(icon)}</a>`:""}
+function afL(i,k){const a=i.af||{};if(k==="Property")return alk(a.prop&&AF+"/properties/"+a.prop,"i-home","Open property in AppFolio");
+ if(k==="Owner")return a.owner?alk(AF+"/texting/inbox?party_id="+a.owner+"&party_type=owner","i-chat","Text owner in AppFolio"):"";
+ if(k==="Tenant")return a.tenant?alk(AF+"/texting/inbox?party_id="+a.tenant+"&party_type=tenant","i-chat","Text tenant in AppFolio"):"";
+ if(k==="Vendor")return a.vendor?alk(AF+"/texting/inbox?party_id="+a.vendor+"&party_type=vendor","i-chat","Text vendor in AppFolio"):"";return ""}
+function afOpen(i,k){const a=i.af||{};if(k==="Owner")return a.owner&&AF+"/owners/"+a.owner;if(k==="Tenant")return a.tenant&&AF+"/occupancies/"+a.occ+"/selected_tenant/"+a.tenant;if(k==="Vendor")return a.vendor&&AF+"/vendors/"+a.vendor;if(k==="WO #")return /work_orders/.test(i.link||"")?i.link:"";return ""}
+function lead(i,k,icon){const h=afOpen(i,k);return h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic(icon||(k==="Owner"?"i-house":k==="Tenant"?"i-user":k==="WO #"||k==="WO"?"i-doc":"i-tools"))}</a>`:ic(icon)}
+function noLLC(n){return String(n||"").replace(/,?\s*L\.?\s?L\.?\s?C\.?(?=\s*$|\s*[;)])/gi,"").trim()}
+function factLine(i){const cell=(k,icon,txt,bold,cls)=>{const h=afOpen(i,k);const lead=h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic(icon)}</a>`:`<span class="opn off">${ic(icon)}</span>`;return `<span class="f ${cls||""}" title="${k}">${lead}<span class="fn">${bold?`<b>${esc(txt)}</b>`:esc(txt)}</span>${afL(i,k)||'<span class="chs"></span>'}</span>`};const E='<span class="f empty"></span>';
+ const r1=[i.owner?cell("Owner","i-house",noLLC(i.owner),1):E,i.tenant?cell("Tenant","i-user",noLLC(i.tenant)):E];
+ const last=i.wo?cell("WO #","i-doc",i.wo):(i.cat==="del"&&i.amt?cell("Amount","i-coins",i.amt,1,"amt"):E);const r2=[i.vendor?cell("Vendor",isInHouse(i.vendor)?"i-tech":"i-tools",noLLC(i.vendor)):E,last];
+ const rows=[r1,r2].filter(r=>r.some(x=>x!==E));return rows.length?rows.flat().join(""):`<span class="f" style="color:#8A94A6">&mdash;</span>`}
+function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replace(/\s*\(.*?\)\s*/g,"").trim();if(v&&v.length>2){const r=new RegExp("\\s*[-:,]\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");t=t.replace(r,"")}return t}
+function nextTxt(i){if(isOnb(i)){const p=onbProg(i);return `<b style="color:${ST_TX[i.st]}">${p.next?"Next:":"Done:"}</b> ${esc(p.next?p.next.label:"All steps complete")} <span class="sub">${p.n} of ${p.of} steps done${p.next?" · "+esc(p.next.phase):""}${p.missed?` · <span style="color:#C62828;font-weight:700">${p.missed} earlier step${p.missed>1?"s":""} open</span>`:""}</span>`}
+ const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
+function dueTxt(i){if(i.checkIn&&!i.due&&i.st!=="done"){const c=new Date(i.checkIn+"T12:00:00").toLocaleDateString("en-US",{day:"numeric",month:"short"});return (i.checkIn<=TODAY?"Get status update today":"Get status update "+c)}
+ if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(dueDay(i.due)+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ if(isNaN(d))return "Due date unreadable: "+String(i.due);
+ if(i.st==="wait"&&i.noReplyHrs!==null){const sd=new Date(i.noReplySince).toLocaleDateString("en-US",{month:"short",day:"numeric"});return i.noReplyHrs>=48?"LATE: no reply in "+i.noReplyHrs+" hrs (sent "+sd+")":"Sent "+sd+", no reply yet; late at 48 hrs"}
+ if(i.st==="wait")return i.waitLate?"Waited past "+md+": follow up":"Waiting until "+md;
+ if(dueTimed(i.due)){const at=new Date(i.due),hrs=Math.round((Date.now()-at)/36e5),tm=at.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});if(hrs>0)return "Due "+md+" "+tm+" ("+hrs+" hour"+(hrs>1?"s":"")+" late)";return "Due "+(n===0?"today":n===-1?"tomorrow":md)+" at "+tm}if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
+function showTip(e,id){const i=items.find(x=>x.id===id);if(!i)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=`<b>${esc(i.prop)}</b><div class="k">${esc(i.task)}</div>${[i.owner&&"Owner: "+esc(i.owner),i.tenant&&"Tenant: "+esc(i.tenant),i.vendor&&"Vendor: "+esc(i.vendor),i.wo&&"WO: "+esc(i.wo)].filter(Boolean).map(x=>`<div class="k">${x}</div>`).join("")}<div class="nx">${nextTxt(i)}</div>${i.sub?`<div class="k">${esc(i.sub)}</div>`:""}${dueTxt(i)?`<div class="k" style="font-weight:700;color:${ST_TX[i.st]}">${dueTxt(i)}</div>`:""}<div class="k" style="margin-top:6px">Click to open the card</div>`;t.style.display="block";moveTip(e)}
+function openReply(k){const x=(window._W||[])[k];if(!x)return;
+ if(x.draft&&x.channel==="Email"){const u="https://outlook.office.com/mail/deeplink/compose?"+(x.to?"to="+encodeURIComponent(x.to)+"&":"")+"subject="+encodeURIComponent(x.subject||"")+"&body="+encodeURIComponent(x.draft);window.open(u,"_blank");toast("Opened the drafted email in Outlook. Check it, set Georgia 12pt, then send it yourself.");return}
+ if(x.draft){const t=String(x.draft);const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);try{document.execCommand("copy")}catch(e){}ta.remove();try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}if(x.link)window.open(x.link,"_blank");toast("Draft copied. Paste it into the text box"+(x.line?" (send from "+esc(x.line)+")":"")+" and send it yourself.");return}
+ if(x.link)window.open(x.link,"_blank")}
+function showTipH(e,html){if(window.matchMedia&&!matchMedia('(hover: hover)').matches)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=html;t.style.display="block";moveTip(e)}
+const TIPS=[];
+function moveTip(e){const t=document.getElementById("tip");if(!t)return;const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX-w-28,y=e.clientY-h-18;if(x<8)x=Math.max(8,Math.min(e.clientX+20,innerWidth-w-8));if(y<8)y=Math.min(e.clientY+20,innerHeight-h-8);t.style.left=x+"px";t.style.top=y+"px"}
+function hideTip(){const t=document.getElementById("tip");if(t)t.style.display="none"}
+function row(i){
+  const red=i.st==="over";
+  return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
+   <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
+   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${i.priority==="high"?`<span class="tag red" style="margin-right:6px;vertical-align:2px">Priority</span>`:""}${esc(i.prop)}${afL(i,"Property")}</b><small>${esc(taskTxt(i))}</small></span></span>
+   <span class="cell c-facts facts">${factLine(i)}</span>
+   <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${i.sub?`<span class="sub">${esc(i.sub)}</span>`:""}${dueTxt(i)?`<span class="due" style="color:${i.waitLate?"#C62828":ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}</span>
+   <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
+  </div>`;
+}
+function openDr(id){hideTip();
+  const i=items.find(x=>x.id===id);open=id;const cat=CATS.find(c=>c.k===i.cat);
+  const st={over:["Overdue","red"],today:["Action today","gold"],move:["To do","blue"],wait:["Waiting","green"],need:["Help the Clanker","purple"],close:["Close in AppFolio","teal"],done:["Completed","grey"]}[i.st];
+  const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
+  $("dr").innerHTML=`<div class="dr-head"><button class="x" onclick="closeDr()">${ic("i-x")}</button>
+   <div class="dr-tags"><span class="tag gold">${cat.n}</span><span class="tag ${st[1]}">${st[0]}</span></div>
+   <h2>${esc(i.prop)}</h2><div style="font-size:15px;color:#4E5869">${esc(i.task)}</div>
+   <dl class="facts">${facts.map(f=>`<dt>${ic(factIcon(f[0],f[1]))}${f[0]}</dt><dd>${afOpen(i,f[0])?lead(i,f[0],""):""}${esc(noLLC(f[1]))}${afL(i,f[0])}</dd>`).join("")}</dl>
+   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
+   <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}${isSk(i)?`<h4>Skill status</h4>${skHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
+   ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
+   <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
+  $("dr").classList.add("open");$("dbg").classList.add("open");render();
+}
+function closeDr(){$("dr").classList.remove("open");$("dbg").classList.remove("open");open=null;render()}
+function setSt(k){view.st=view.st===k?"all":k;render()}
+function setCat(k){view.cat=view.cat===k?"":k;render()}
+function toggleGrp(k){closed.has(k)?closed.delete(k):closed.add(k);render()}
+function tog(id,on){on?sel.add(id):sel.delete(id);updBatch()}
+function updBatch(){$("batch").classList.toggle("show",sel.size>0);$("batchN").textContent=sel.size+" selected";$("cball").checked=sel.size>0&&filtered().every(i=>sel.has(i.id))}
+$("cball").onchange=e=>{filtered().forEach(i=>e.target.checked?sel.add(i.id):sel.delete(i.id));render()};
+function clearSel(){sel.clear();render()}
+const stamp=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
+function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();saveCard(id,"Marked done","State "+i.prev+" to done")}
+const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
+function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
+function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
+ copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
+function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);saveCard(id,"Note added",v);toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
+const pendingNotes=i=>(i.notes||[]).filter(n=>!n.checked);
+
+/* ---- live Outlook calendar for your own board (every calendar you have in Outlook) ---- */
+let LIVECAL=null,CALNEED=false;const CAL_SCOPES=["Calendars.Read"];
+async function calToken(popup){const r={scopes:CAL_SCOPES,account,redirectUri:CFG.REDIRECT};return (popup?await msal.acquireTokenPopup(r):await msal.acquireTokenSilent(r)).accessToken}
+async function loadCal(popup){const owner=(data&&data.pm)||me;if(owner!==me)return;let t;try{t=await calToken(popup)}catch(e){CALNEED=true;render();return}
+ CALNEED=false;const H={Authorization:"Bearer "+t,Prefer:'outlook.timezone="America/Chicago"'};
+ const st=new Date();st.setHours(0,0,0,0);const en=new Date(st);en.setDate(en.getDate()+4);const iso=d=>d.toISOString();
+ try{const meAddr=String((account&&account.username)||"").toLowerCase();const cals=(((await (await fetch("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,owner,isDefaultCalendar&$top=50",{headers:H})).json()).value)||[]).filter(c=>c.isDefaultCalendar||(c.owner&&String(c.owner.address||"").toLowerCase()===meAddr));const out=[];
+  await Promise.all(cals.map(async c=>{try{const j=await (await fetch(`https://graph.microsoft.com/v1.0/me/calendars/${c.id}/calendarView?startDateTime=${iso(st)}&endDateTime=${iso(en)}&$select=subject,start,end,isAllDay,location,isCancelled,showAs,bodyPreview&$top=200`,{headers:H})).json();
+   (j.value||[]).filter(e=>!e.isCancelled).forEach(e=>{const s0=e.start.dateTime;const date=s0.slice(0,10);let time="All day";if(!e.isAllDay){const [h,m]=s0.slice(11,16).split(":").map(Number);time=((h%12)||12)+":"+String(m).padStart(2,"0")+" "+(h<12?"AM":"PM")}
+    out.push({date,time,what:e.subject||"(No title)",where:((e.location&&e.location.displayName)||"").replace(/\s*\(.*\)\s*$/,""),who:(cals.length>1&&!/^calendar$/i.test(c.name))?c.name:"",note:(e.bodyPreview||"").replace(/_{5,}[\s\S]*/,"").replace(/Microsoft Teams meeting[\s\S]*/i,"").trim().slice(0,180)})})}catch(x){}}));
+  LIVECAL={owner:me,items:out};render()}catch(e){}}
+async function connectCal(){await loadCal(true)}
+async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
+const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
+
+/* ---- card storage: one SharePoint list row per card, plus a change log ---- */
+const CARDS_LIST="06cb701d-2278-4775-8655-b241e7ee9eaa",LOG_LIST="8d043357-7812-4173-a673-9a37a0c30f4f";let rowId={},rowTag={},rowMod={},curBoard="",fromList=false;
+const esq=v=>String(v).replace(/'/g,"''");
+async function loadCards(name){const H={Authorization:"Bearer "+await token(),Prefer:"HonorNonIndexedQueriesWarningMayFailRandomly"};let url=CFG.G+"/lists/"+CARDS_LIST+"/items?$expand=fields($select=CardId,CardJson,BoardPM)&$filter=fields/BoardPM eq '"+esq(name)+"'&$top=500";const out=[],ids={},tags={};
+ while(url){const r=await fetch(url,{headers:H,cache:"no-store"});if(!r.ok)throw new Error("Couldn't read the board cards ("+r.status+")");const j=await r.json();(j.value||[]).forEach(v=>{try{const c=JSON.parse(v.fields.CardJson);ids[c.id]=v.id;tags[c.id]=v["@odata.etag"];rowMod[c.id]=v.lastModifiedDateTime;out.push(c)}catch(e){}});url=j["@odata.nextLink"]}
+ rowId=ids;rowTag=tags;return out.sort((a,b)=>a.id-b.id)}
+
+/* Safety net: if anything still writes cards into the old board file, fold them into the list */
+async function importStray(old,fileTime){const ch=[];const ft=fileTime?new Date(fileTime).getTime():0;for(const o of old){const c=items.find(x=>x.id===o.id);if(!c){items.push(o);ch.push([o.id,"Added","Card found only in the board file"]);continue}
+ if(JSON.stringify(c)===JSON.stringify(o))continue;const seen=new Set((c.tl||[]).map(t=>JSON.stringify(t)));const extra=(o.tl||[]).filter(t=>!seen.has(JSON.stringify(t)));
+ const fileNewer=ft&&rowMod[o.id]&&ft>new Date(rowMod[o.id]).getTime()+1000;const noteFlip=(o.notes||[]).some(n=>n.checked&&(c.notes||[]).some(m=>m.at===n.at&&!m.checked));
+ if(!extra.length&&!fileNewer&&!noteFlip)continue;mergeCard(c,o);(o.notes||[]).forEach(n=>{const m=(c.notes||[]).find(x=>x.at===n.at);if(m&&n.checked)m.checked=true});
+ if(fileNewer)["st","next","sub","due","summary","doneOn","verified","cat","task"].forEach(k=>{if(o[k]!==undefined)c[k]=o[k]});
+ ch.push([o.id,"Updated","Took the sync's "+(fileNewer?"newer changes":"note check")+(extra.length?" and "+extra.length+" timeline entr"+(extra.length===1?"y":"ies"):"")+" from the board file"])}
+ if(!ch.length)return;norm();render();for(const [id,a,d] of ch)await saveCard(id,a+" (from board file)",d)}
+function mergeCard(mine,theirs){const seen=new Set((mine.tl||[]).map(t=>JSON.stringify(t)));(theirs.tl||[]).forEach(t=>{if(!seen.has(JSON.stringify(t)))mine.tl.push(t)});mine.tl.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));const na=new Set((mine.notes||[]).map(n=>n.at));(theirs.notes||[]).forEach(n=>{if(!na.has(n.at))(mine.notes=mine.notes||[]).push(n)});["next","sub","summary","verified","af","link"].forEach(k=>{if(theirs[k]!==undefined&&mine[k]===undefined)mine[k]=theirs[k]})}
+function cardFields(c){return {Title:String(c.task||"").slice(0,250),BoardPM:curBoard,CardId:c.id,CardState:c.st,Category:c.cat||"",Property:String(c.prop||"").slice(0,250),CardJson:JSON.stringify(c)}}
+async function saveCard(ids,action,detail){if(!curBoard)return;for(const id of [].concat(ids)){const c=items.find(x=>x.id===id);if(!c)continue;
+ try{const H={Authorization:"Bearer "+await token(),"Content-Type":"application/json"};let r;
+  if(rowId[id]){const u=CFG.G+"/lists/"+CARDS_LIST+"/items/"+rowId[id]+"/fields";r=await fetch(u,{method:"PATCH",headers:{...H,"If-Match":rowTag[id]||"*"},body:JSON.stringify(cardFields(c))});
+   if(r.status===412){const cur=await (await fetch(CFG.G+"/lists/"+CARDS_LIST+"/items/"+rowId[id]+"?$expand=fields($select=CardJson)",{headers:H,cache:"no-store"})).json();mergeCard(c,JSON.parse(cur.fields.CardJson));r=await fetch(u,{method:"PATCH",headers:{...H,"If-Match":cur["@odata.etag"]},body:JSON.stringify(cardFields(c))});detail=(detail?detail+" ":"")+"(merged with a change someone else saved first)"}
+   if(r.ok){const j=await r.json();if(j["@odata.etag"])rowTag[id]=j["@odata.etag"]}}
+  else{r=await fetch(CFG.G+"/lists/"+CARDS_LIST+"/items",{method:"POST",headers:H,body:JSON.stringify({fields:cardFields(c)})});if(r.ok){const j=await r.json();rowId[id]=j.id;rowTag[id]=j["@odata.etag"]}}
+  if(!r.ok)throw new Error(r.status);
+  fetch(CFG.G+"/lists/"+LOG_LIST+"/items",{method:"POST",headers:H,body:JSON.stringify({fields:{Title:(action+": "+(c.prop||"")+" - "+(c.task||"")).slice(0,250),BoardPM:curBoard,CardId:c.id,Property:String(c.prop||"").slice(0,250),Action:action,Changes:detail||"",ChangedBy:me||"",Source:"Board"}})}).catch(()=>{});
+ }catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}}
+async function save(){if(!boardFile)return;try{delete data.items;const r=await fetch(fpath(boardFile)+"/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(data,null,1)});if(!r.ok)throw new Error(r.status)}catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}
+async function loadBoard(name){
+  boardFile=CFG.FOLDER+"/"+name+".json";
+  const r=await fetch(fpath(boardFile)+"/content",{headers:{Authorization:"Bearer "+await token()}});
+  if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
+  curBoard=data.pm||name;let lc=[],loadErr="";try{lc=await loadCards(curBoard)}catch(e){loadErr=e.message}
+  /* Cards come only from the SharePoint list. The old board file's items are never shown or merged back in (they were overwriting newer cards). */
+  fromList=!loadErr;items=fromList?lc:[];showLoadErr(loadErr);DEADLINES=data.deadlines||[];norm();await loadShared();
+  if($("boardTitle"))$("boardTitle").textContent=(data.pm||name)===me?"Team boards":"Viewing "+(data.pm||name).split(" ")[0];document.querySelectorAll("#pmmenu button").forEach(b=>b.classList.toggle("cur",b.dataset.n===(data.pm||name)));
+  $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
+  $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
+  $("signin").style.display="none";$(".left")&&0;document.querySelector(".left").style.display="";document.querySelector(".right").style.display="";
+  render();
+}
+async function listBoards(){try{const r=await fetch(fpath(CFG.FOLDER)+"/children?$select=name",{headers:{Authorization:"Bearer "+await token()}});const j=await r.json();return (j.value||[]).map(f=>f.name).filter(n=>/\.json$/.test(n)).map(n=>n.replace(/\.json$/,"")).filter((n,_,a)=>!a.some(m=>m!==n&&n.startsWith(m+"-")))}catch(e){return []}}
+function whoAmI(){const n=((account&&(account.name||account.username))||"").trim();const f=n.split(/[\s@.]+/)[0].toLowerCase();if(/asher/i.test(n))return "";return PEOPLE[f]||n}
+async function start(){
+  document.querySelector(".left").style.display="none";document.querySelector(".right").style.display="none";$("signin").style.display="";
+  if(!window.msal){$("siMsg").textContent="Microsoft sign-in didn't load. Refresh the page.";return}
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  account=msal.getAllAccounts()[0]||null;
+  const go=async()=>{me=whoAmI();if(!me){$("siMsg").textContent="This account doesn't have a PM board.";return}
+    if(ADMINS.includes(me)){const names=await listBoards();$("pmmenu").innerHTML='<small>View a team member\'s board</small>'+names.sort((a,b)=>(a===me?-1:b===me?1:a.localeCompare(b))).map(n=>`<button data-n="${esc(n)}">${n===me?"My board":esc(n)}</button>`).join("");$("pmname").style.display=""}else{$("pmname").remove();$("sb-all").style.display="none"}
+    let first=me;if(me==="Eric Bonick"){const n=await listBoards();first=n.includes("Eric Bonick")?"Eric Bonick":(n.includes("David Tyree")?"David Tyree":n[0]);if(!first){$("siMsg").textContent="No PM boards yet.";return}}
+    try{await loadBoard(first)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}};
+  $("siBtn").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await go()}catch(e){$("siMsg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};
+  if(account)await go();
+}
+function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();saveCard(id,"Reopened","State done to "+i.st)}
+function doneSelected(){const ids=[...sel];ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
+const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. Paragon deadlines: an inspection report is due to the owner within 48 business hours of the scheduled inspection time, and a listing must be live within 48 business hours of the scheduled photo time. Business hours run Monday to Friday; Saturday and Sunday don't count (an inspection Friday 9 AM is due Tuesday 9 AM). Past that it is late, so mark it Overdue and say how many business hours late. When writing to a tenant, never name the owner; say \"the owner\" and keep Paragon between the tenant and the owner. Renewals start 90 days before the lease ends (120 for Colorado, which needs 90 days notice of a rent increase) and go in order: email the owner with our rent recommendation (raise or not, by how much, with the numbers), text the owner that the new PMA was sent for signature, ask the tenant if they want to renew, wait for the owner to sign the PMA, then send the renewal lease. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
+const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
+function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").title=c?"Show the right side":"Hide the right side";try{localStorage.setItem("pmRightCol",c?"1":"0")}catch(e){}}
+try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
+function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
+try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
+const BOARD_VERSION="2026.12.17-64";
+function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
+ const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
+function copiedAnim(b){if(!b){toast("Copied. Paste it into Claude.");return}if(b._cp)return;b._cp=1;const iconOnly=!b.textContent.trim();const html=b.innerHTML,w=b.offsetWidth;b.classList.add("copied");if(!iconOnly){b.style.minWidth=w+"px";b.innerHTML='<svg class="i"><use href="#i-check"/></svg>Copied'}setTimeout(()=>{b.classList.remove("copied");if(!iconOnly){b.innerHTML=html;b.style.minWidth=""}b._cp=0},1600)}
+const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
+- AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
+- Outlook: my inbox, Sent Items, and the info@ and billing@ shared mailboxes
+- Teams: every chat and channel message about it
+${ADMINS.includes(me)?"- ClerkChat: every inbox, including the muted ones (Matt Nelson, Brian, Matt Asher, Biquiana), since my sync also updates the other PM boards":"- ClerkChat: my inbox"}
+- SharePoint: the owner's client folder (Leases, Inspections, Onboarding, Other), Receipts to be Reconciled, and the Accounting Request Board
+- Mitti: inspections for the property
+- Column: only if a specific question needs a Column login (for example, whether an owner's trust balance covers a bill)
+- Outlook calendars: mine and the rest of the staff's, for anything scheduled
+How to check (slow and correct beats fast):
+1. Go through every system above before you answer or act. Don't give me a partial answer and keep looking afterward.
+2. If a system won't open or asks for a login, stop at the sign-in so I can log in. If Realm-X times out, read the AppFolio pages directly and try Realm-X once more. If a system still can't be reached, use the stored information (this item's PM Task Board timeline, SharePoint copies, AppFolio pages) and say so.
+3. Before you report, do a second pass: check your answer against a different source than the one that gave it to you (for example, confirm an email with the AppFolio notes or the ledger), and confirm nobody else already handled it, including other staff's replies in texts, ClerkChat, Teams and email.
+4. Don't list every system you checked. Only tell me if a system other than Mitti or Column couldn't be checked, and why. If anything changed your answer on the second pass, tell me what. When it's done, add what you found to the timeline on my PM Task Board, and if the item is finished, mark its card Done with a one-line "How it was solved" summary. If anything touches accounting, make sure the Accounting Request Board is updated (add or update the card, with the PM who manages the property as Requested by); if nothing is billed through Paragon, say so instead of adding a card. If an invoice or file is too large to upload, attach a smaller copy and tell me.`;
+function copyOne(id){copyText(items.find(x=>x.id===id).claude+CHECK_ALL(1),"Copied. Paste into Claude:")}
+function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
+function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
+
+function copyFirst(){const who=me||"[your full name]";copyText(`This is my FIRST TIME syncing the Paragon PM Task Board. I am ${who}. Get me connected, then build my board from the last 90 days. Go step by step and stop whenever you need me to sign in or approve something, then keep going.
+
+Part 1: Get connected (check each one and tell me which ones still need me)
+1. Confirm you're running in the Claude desktop app with my computer connected. If not, tell me to open this chat in the desktop app.
+2. Confirm these Paragon team skills are turned on: paragon-daily-sync, paragon-message-writing, paragon-document-filing, paragon-inspection-tracker, paragon-inspection-writeup, paragon-work-order-accounting and contacts-sync. If any is missing, tell me which one so I can turn it on from the team library.
+3. Confirm the Microsoft 365 connection (Outlook, Teams, SharePoint, calendar) and the AppFolio connection work: read one recent email of mine and one AppFolio property. If either fails, tell me to connect it in Claude's settings and wait.
+4. In Claude's built-in browser, open and stop at the sign-in page for each of these so I can log in once: AppFolio (https://propertieswithparagon.appfolio.com), ClerkChat (https://app.clerk.chat), Microsoft Teams (https://teams.microsoft.com, for my call history) and Column. Mitti stays manual; skip it.
+5. Confirm you can read and write the SharePoint list "PM Task Board Cards" and the "PM Task Board Log" on the ParagonManagement2 site.
+
+Part 2: Build my board (90-day first sync)
+Run the paragon-daily-sync skill as my first sync. Read every source back 90 days, not just since yesterday: AppFolio work orders, service requests, texts, ledgers, renewals and bills; my Outlook inbox and Sent Items; Teams chats and my call history; my ClerkChat inbox; SharePoint client folders; and my calendar. Only my properties and work count. Create one card per open item in "PM Task Board Cards" with BoardPM set to "${who}", each with a dated timeline back to when it started, and log every card you add in "PM Task Board Log" with Source "First time sync". Create my board file "Claude Tools/PM Task Board/${who}.json" with the sync time for each system. Before you finish, go back through every card and prove it's still open (my sent replies, other staff's replies, AppFolio ledgers and work order status, SharePoint), and drop anything already handled.
+
+When you're done, give me: how many cards you created by category, any system you couldn't reach and why, and anything you need me to decide. From now on I'll use the regular Sync My Board button.`,"Copied. Paste into Claude for your first-time sync:")}
+function copySync(){copyText("Run my Paragon daily sync using the paragon-daily-sync skill and update my PM Task Board in SharePoint (the PM Task Board Cards list and my board file), including the sync status for each system. Contacts sync only runs once a day: if my board's Contacts Sync time is already today, skip it and keep the time as is.","Copied. Paste into Claude:")}
+let tt,tHover=false;function hideSoon(ms){clearTimeout(tt);tt=setTimeout(()=>{if(!tHover)$("toast").style.display="none"},ms)}
+function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";hideSoon(4500)}
+document.addEventListener("mouseover",e=>{const on=e.target.closest&&(e.target.closest("#toast")||e.target.closest(".btn.brief"));if(on&&$("toast").style.display==="block"){tHover=true;clearTimeout(tt)}});
+document.addEventListener("mouseout",e=>{const from=e.target.closest&&(e.target.closest("#toast")||e.target.closest(".btn.brief"));const to=e.relatedTarget&&e.relatedTarget.closest&&(e.relatedTarget.closest("#toast")||e.relatedTarget.closest(".btn.brief"));if(from&&!to){tHover=false;hideSoon(1500)}});
+$("q").oninput=e=>{view.q=e.target.value;render()};
+$("sort").onchange=e=>{view.sort=e.target.value;render()};
+$("pfilter").onchange=e=>{view.prop=e.target.value;render()};
+document.querySelectorAll(".s-head").forEach(b=>b.onclick=()=>{b.classList.toggle("closed");$(b.dataset.g).classList.toggle("closed")});
+/* board switcher (David and Eric only, sample) */
+$("pmname").onclick=async e=>{const b=e.target.closest("button[data-n]");if(b){$("pmmenu").classList.remove("open");try{await loadBoard(b.dataset.n)}catch(x){toast(x.message)}return}if(ADMINS.includes(me))$("pmmenu").classList.toggle("open")};
+document.addEventListener("click",e=>{if(!e.target.closest("#pmname")&&$("pmmenu"))$("pmmenu").classList.remove("open")});
+$("sb-mine").onclick=async()=>{view={...view,st:"all",cat:""};if(me&&boardFile!==CFG.FOLDER+"/"+me+".json"&&me!=="Eric Bonick"){try{await loadBoard(me)}catch(e){}}render()};
+$("sb-all").onclick=()=>$("pmmenu").classList.add("open");
+if($("sb-done"))$("sb-done").onclick=()=>setSt("done");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
+start();
+</script>
+</body>
+</html>

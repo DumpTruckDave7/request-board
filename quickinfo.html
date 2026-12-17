@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Info - Paragon Team Hub</title>
+<link rel="icon" href="img/house.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Paragon Hub">
+<link rel="manifest" href="manifest.json">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#0C1C34;text-decoration:none}a:hover{color:#0C1C34}
+button[title="Click to copy"]:hover{background:#EEF3FA;color:#0C1C34}
+main img,main svg{pointer-events:none}/*links*/
+main a{cursor:pointer}
+</style>
+
+<style>#dc-root div[aria-hidden="true"][style*="z-index: -1"] > img{height:min(calc(100% + 90px), 1100px)!important;object-fit:cover;object-position:center top}</style>
+<style>
+@media (max-width: 900px){
+  #dc-root main{padding:24px 16px 32px !important;gap:16px !important}
+  #dc-root [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  #dc-root [style*="repeat(6"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #dc-root h1{font-size:32px !important;line-height:1.15 !important}
+  #dc-root header span[style*="font-size: 28px"]{font-size:19px !important}
+  #dc-root header > div{padding:0 14px !important;gap:12px !important}
+  #dc-root header a > span:first-child{transform:scale(.8);transform-origin:left center}
+  #dc-root nav > div{padding:0 8px !important}
+  #dc-root span[style*="font-size: 30px"]{font-size:17px !important;letter-spacing:.03em !important;white-space:normal !important;text-align:center}
+  #dc-root a[style*="width: 300px"]{width:100% !important}
+  #dc-root span[style*="padding-left: 78px"]{padding-left:0 !important}
+  #dc-root a[style*="min-height: 152px"]{min-height:0 !important}
+  #dc-root [style*="grid-template-columns"] > *{min-width:0 !important}
+  #dc-root button, #dc-root span{overflow-wrap:anywhere}
+  #dc-root span[style*="white-space: nowrap"]{white-space:normal !important}
+  #dc-root header > img{opacity:.45}
+  html, body{overflow-x:hidden}
+  #dc-root div[style*="justify-content: space-between; gap: 12px; padding: 12px 0"]{flex-direction:column !important;align-items:flex-start !important;gap:4px !important}
+  #dc-root div[style*="align-items: flex-end; text-align: right"]{align-items:flex-start !important;text-align:left !important}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+<script src="dc-lite.js"></script>
+</head>
+<body>
+<template id="dc-tpl">
+
+<div style="font-family: Montserrat, system-ui, sans-serif; color: #0C1C34; background: #E9EFF7; min-height: 100vh; position: relative">
+<header style="position: relative; overflow: hidden; background: #022341; color: #FFFFFF; min-height: 78px">
+<img src="img/skyline.jpg" alt="" aria-hidden="true" style="position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%); mask-image: linear-gradient(to right, transparent 0%, #000 32%)"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; z-index: 5"></a>
+<svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 300px; height: 78px"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"></path></svg>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 78px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="home.html" style="display: flex; align-items: center; gap: 18px; color: #FFFFFF">
+<span style="position: relative; display: block; width: 76px; height: 57px">
+<img src="img/house.png" alt="" style="position: absolute; left: 11px; top: 0; width: 54px; height: auto">
+<svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none" style="position: absolute; left: 0; top: 0"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"></path></svg>
+</span>
+<span aria-hidden="true" style="width: 2px; height: 42px; background: #C9A24A"></span>
+<span style="font-size: 28px; letter-spacing: 0.005em"><span style="font-weight: 800">Paragon</span> <span style="font-weight: 500; color: #E4ECF6">Team Hub</span></span>
+</a>
+</div>
+</header>
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E1E7EF"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto"><a href="home.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Home</a><a href="board.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">My Board (beta)</a><a href="apps.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Apps</a><a href="quickinfo.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #0C1C34; border-bottom: 3px solid #C9A24A">Quick Info</a><a href="./" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Accounting</a><a href="skills.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Claude Skills (beta)</a><a href="howto.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">How To (beta)</a><a href="inspections.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Inspections</a></div></nav>
+
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 129px; bottom: 0; overflow: hidden; background: #E9EFF7; pointer-events: none">
+<img src="img/runway.jpg" alt="" style="position: absolute; left: 0; top: -90px; width: 100%; height: auto; min-width: 1200px">
+</div>
+<main style="position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 64px 32px 48px; display: flex; flex-direction: column; gap: 32px">
+<div>
+<div style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #0C1C34; border-left: 4px solid #C9A24A; padding-left: 10px; line-height: 1.2">QUICK INFO</div>
+<h1 style="margin: 8px 0 0; font-size: 40px; font-weight: 800; color: #0C1C34; line-height: 1.1">Essential Team Information</h1>
+<p style="margin: 10px 0 0; font-size: 16px; color: #2E3A4E">Key company details, licensing, and team contacts in one place.</p>
+<div aria-hidden="true" style="width: 72px; height: 4px; border-radius: 2px; background: #C9A24A; margin-top: 18px"></div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: start">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<section style="background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 20px; padding: 22px 26px 18px; display: flex; flex-direction: column; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 0 -26px 4px; padding: 0 26px 16px; border-bottom: 1px solid #E6EBF2; font-size: 22px; font-weight: 700; color: #0C1C34"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0C1C34" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icon}}"></path></svg>{{g.title}}</h2>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #EEF1F5">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 14px; font-weight: 700; color: #0C1C34">{{r.label}}</span>
+<span style="font-size: 15px; color: #1E2A3C; line-height: 1.35; overflow-wrap: anywhere">{{r.value}}</span>
+</div>
+<sc-if value="{{r.isFile}}" hint-placeholder-val="{{ false }}"><a href="{{r.href}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; min-width: 86px; height: 38px; padding: 0 12px; border: 1px solid #D5DEEA; background: linear-gradient(180deg, #F7FAFD 0%, #E8EFF8 100%); border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; color: #0C1C34; box-sizing: border-box; cursor: pointer; box-shadow: 0 1px 2px rgba(12, 28, 52, 0.06)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0C1C34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>PDF</a></sc-if>
+<sc-if value="{{r.isCopy}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.copy}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; min-width: 86px; height: 38px; padding: 0 12px; border: 1px solid #D5DEEA; background: linear-gradient(180deg, #F7FAFD 0%, #E8EFF8 100%); border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; color: #0C1C34; box-sizing: border-box; cursor: pointer; box-shadow: 0 1px 2px rgba(12, 28, 52, 0.06)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0C1C34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>{{r.btn}}</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{g.isCompany}}" hint-placeholder-val="{{ false }}"><a href="vendors.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; height: 46px; border-radius: 12px; background: linear-gradient(180deg, #D4B06A, #A9822F); color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none; box-shadow: 0 2px 6px rgba(12, 28, 52, 0.15)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5l-2.4-.6l-.6-2.4z"/></svg>Vendor List</a></sc-if>
+</section>
+</sc-for>
+
+<section style="background: linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%); border: 1px solid #C9D7E8; border-radius: 20px; padding: 22px 26px 18px; display: flex; flex-direction: column; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 0 -26px 4px; padding: 0 26px 16px; border-bottom: 1px solid #E6EBF2; font-size: 22px; font-weight: 700; color: #0C1C34"><svg width="30" height="30" viewBox="0 0 24 24" fill="#0C1C34" aria-hidden="true"><circle cx="12" cy="8" r="3.2"></circle><circle cx="5.5" cy="9.5" r="2.4"></circle><circle cx="18.5" cy="9.5" r="2.4"></circle><path d="M6.5 19c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5z"></path><path d="M1.5 18.5c0-2.6 1.8-4.3 4-4.3c.8 0 1.5.2 2.1.5c-1 1-1.6 2.4-1.7 3.8z"></path><path d="M22.5 18.5c0-2.6-1.8-4.3-4-4.3c-.8 0-1.5.2-2.1.5c1 1 1.6 2.4 1.7 3.8z"></path></svg>Staff Directory</h2>
+<sc-for list="{{staff}}" as="p" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EEF1F5">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-weight: 700; font-size: 16px; color: #0C1C34; white-space: nowrap">{{p.name}}</span>
+<span style="font-size: 13px; color: #4E5869">{{p.role}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end; text-align: right">
+<button type="button" onClick="{{p.copyPhone}}" title="Click to copy" style="display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 2px 4px; margin: 0; font-family: inherit; cursor: pointer; border-radius: 6px; font-size: 14px; font-weight: 600; color: #0C1C34"><svg width="13" height="13" viewBox="0 0 24 24" fill="#0C1C34" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2c1.1.4 2.3.6 3.6.6c.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1c0 1.3.2 2.5.6 3.6c.1.3 0 .7-.2 1z"></path></svg>{{p.phoneLbl}}</button>
+<button type="button" onClick="{{p.copyEmail}}" title="Click to copy" style="display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 2px 4px; margin: 0; font-family: inherit; cursor: pointer; border-radius: 6px; font-size: 12px; color: #4E5869"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4E5869" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6l9-6"></path></svg>{{p.emailLbl}}</button>
+</div>
+</div>
+</sc-for>
+</section>
+</div>
+
+
+
+
+<p style="margin: 0; font-size: 13px; color: #4E5869">{{asof}}</p>
+</main>
+</div>
+</template>
+<div id="dc-root"></div>
+<script>
+
+const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
+SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984"};
+const SCOPES=["Sites.ReadWrite.All"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let msal,account;
+async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
+async function gget(path){const r=await fetch(path.startsWith("http")?path:CFG.G+path,{headers:{Authorization:"Bearer "+await token()}});if(!r.ok)throw new Error("Could not read SharePoint ("+r.status+")");return r.json()}
+async function gsend(method,path,body){const r=await fetch(CFG.G+path,{method,headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("Could not save ("+r.status+")");return r.status===204?null:r.json()}
+const fileUrl=p=>"/drive/root:/"+encodeURI(p)+":";
+async function sheet(p,name){const v=(await gget(fileUrl(p)+"/workbook/worksheets('"+name+"')/usedRange(valuesOnly=true)?$select=values,address")).values||[];return v}
+async function boot(load,what){
+  msal=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+  account=msal.getAllAccounts()[0]||null;
+  if(!account){$("msg").innerHTML="Sign in with your Paragon Microsoft account to see "+what+".<br><br><button class=\"btn\" id=\"si\">Sign in</button>";
+    $("si").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await load()}catch(e){$("msg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};return}
+  try{await load()}catch(e){$("msg").textContent=e.message}
+}
+
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { copied: '' }; }
+  renderVals() {
+    const mk = (id, label, value, href) => ({
+      label, value, href: href ? href + (href.includes('?') ? '&' : '?') + 'download=1' : '#', isFile: !!href, isCopy: !href,
+      btn: this.state.copied === id ? 'Copied' : 'Copy',
+      copy: () => { try { navigator.clipboard.writeText(value); } catch (e) {} this.setState({ copied: id }); }
+    });
+    const groups = [
+      { title: 'Company', icon: 'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M3 21h18M8 8h3M8 12h3M8 16h3', rows: [
+        mk('main', 'Main Office Line', '(402) 868-8561'),
+        mk('line', 'Applicant Line (Text)', '575-900-2642'),
+        mk('after', 'After Hours (Abodea)', '(844) 772-8921'),
+        mk('addr', 'Mailing Address', '1408 Fort Crook Rd S, Ste 300, Bellevue, NE 68005'),
+        mk('web', 'Website', 'propertieswithparagon.com'),
+        mk('rev', 'Google Reviews Link', 'https://g.page/r/CR89jL5kx6ZdEBM/review')
+      ] },
+      { title: 'Legal and Licensing', icon: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9c-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5l4.5-4.5', rows: [
+        mk('ent', 'Legal Entity', 'Paragon Management LLC, DBA Paragon Property Management'),
+        mk('ne', 'Nebraska Brokerage Name', 'Paragon Realty LLC'),
+        mk('ein', 'EIN', '[removed]'),
+        mk('licne', 'Nebraska Broker License', '20240665'),
+        mk('licco', 'Colorado Broker License', 'IR.100107144'),
+        mk('licnm', 'New Mexico Broker License', 'QB REC-2024-0219'),
+        mk('w9', 'W-9', 'Signed 12/31/2025', 'https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Legal/20251231%20-%20W-9%20-%20signed.pdf'),
+        mk('coi', 'Certificate of Insurance', 'Dated 11/18/2025', 'https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Insurance/20251118%20-%20Certificate%20of%20Liability%20Insurance.pdf')
+      ] }
+    ];
+    const staff = [
+      { name: 'David Tyree', role: 'Co-Founder and COO', phone: '[removed]', email: 'David.Tyree@propertieswithparagon.com' },
+      { name: 'Eric Bonick', role: 'CEO, Co-Founder and Broker', phone: '[removed]', email: 'Eric.Bonick@propertieswithparagon.com' },
+      { name: 'Matthew Nelson', role: 'Property Manager (NE, CO, NM)', phone: '[removed]', email: 'Matthew.Nelson@propertieswithparagon.com' },
+      { name: 'Brian Fidler', role: 'Property Manager', phone: '[removed]', email: 'Brian.Fidler@propertieswithparagon.com' },
+      { name: 'Biquiana Rivas', role: 'Property Manager', phone: '[removed]', email: 'Biquiana.Rivas@propertieswithparagon.com' },
+      { name: 'Matthew Asher', role: 'Maintenance Technician', phone: '[removed]', email: 'Matthew.Asher@propertieswithparagon.com' }
+    ];
+    const cp = (id, v) => () => { try { navigator.clipboard.writeText(v); } catch (e) {} this.setState({ copied: id }); setTimeout(() => { if (this.state.copied === id) this.setState({ copied: '' }); }, 1500); };
+    const staffV = staff.map((p, k) => ({ ...p,
+      phoneLbl: this.state.copied === 'ph' + k ? 'Copied' : p.phone, emailLbl: this.state.copied === 'em' + k ? 'Copied' : p.email,
+      copyPhone: cp('ph' + k, p.phone), copyEmail: cp('em' + k, p.email) }));
+    const live = this.state.live;
+    if (live) {
+      const icons = {}; groups.forEach((g) => { icons[g.title] = g.icon; });
+      const lg = []; const by = {};
+      live.ci.forEach((r, k) => { const t = r[0] === 'Company' ? 'Company' : String(r[0]);
+        if (!by[t]) { by[t] = { title: t, icon: icons[t] || icons['Company'], rows: [] }; lg.push(by[t]); }
+        by[t].rows.push(mk('x' + k, r[1], r[2], r[3] || '')); });
+      const ls = live.st.map((r, k) => ({ name: r[0], role: r[1], phone: r[2], email: r[3],
+        phoneLbl: this.state.copied === 'ph' + k ? 'Copied' : r[2], emailLbl: this.state.copied === 'em' + k ? 'Copied' : r[3],
+        copyPhone: cp('ph' + k, r[2]), copyEmail: cp('em' + k, r[3]) }));
+      let last = '';
+      live.ci.forEach((r) => { const d = typeof r[4] === 'number' ? new Date(Math.round((r[4] - 25569) * 864e5)).toISOString().slice(0, 10) : String(r[4] || '').slice(0, 10); if (d > last) last = d; });
+      const asof = last ? 'Updated ' + last.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1') : '';
+      return { groups: lg.map((g, i) => ({ ...g, isCompany: i === 0 })), staff: ls, asof };
+    }
+    return { groups: groups.map((g, i) => ({ ...g, isCompany: i === 0 })), staff: staffV, asof: 'Updated 12/03/2026' };
+  }
+}
+
+const qc = dcMount(Component);
+(async () => {
+  try {
+    msal = new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+    account = msal.getAllAccounts()[0] || null; if (!account) return;
+    const F = "Claude Tools/Team Hub/Paragon Company Info.xlsx";
+    const [ci, st] = await Promise.all([sheet(F, "Company Info"), sheet(F, "Staff")]);
+    qc.setState({ live: { ci: ci.slice(1).filter((r) => r[1]), st: st.slice(1).filter((r) => r[0] && !/^n/i.test(String(r[4] || ''))) } });
+  } catch (e) { console.log(e); }
+})();
+
+</script>
+</body>
+</html>
