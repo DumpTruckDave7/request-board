@@ -116,8 +116,8 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 .stat svg.i{width:26px!important;height:26px!important}
 .stat b{font-size:24px!important}
 .stat .lbl{gap:1px!important}
-.stat .lbl strong{font-size:15.5px!important;white-space:nowrap}
-.stat .lbl span{font-size:12px!important;line-height:1.25!important}
+.stat .lbl strong{font-size:14.5px!important;white-space:nowrap}
+.stat .lbl span{font-size:11.5px!important;line-height:1.25!important}
 .left{background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(12,28,52,.08)}
 @media (max-width:1280px){.right{grid-row:3!important}}
 @media (max-width:900px){.hello{font-size:30px!important}.titlebar{padding:20px}}
@@ -621,7 +621,7 @@ function srcInfo(k,stage){const x=allSources()[k];if(!x)return;clearInterval(src
  $("mdl").innerHTML=head+body;$("mbg").classList.add("open")}
 function startReconnect(k){const x=allSources()[k];const since=x.last||"";copyText(window._srcPrompt,"Copied. Paste into Claude:");srcInfo(k,"wait");
  srcPoll=setInterval(async()=>{try{await reloadData(true);const A=allSources(),y=A.find(s=>s.name===x.name);if(y&&y.last&&y.last!==since&&(y.ok===true||y.ok==="manual")){clearInterval(srcPoll);srcPoll=null;srcInfo(A.indexOf(y),"ok")}}catch(e){}},10000)}
-async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();if(d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=data.items||[];DEADLINES=data.deadlines||[];norm();render()}
+async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();let lc=null;try{lc=await loadCards(curBoard)}catch(e){}const nextItems=lc&&lc.length?lc:(d.items||[]);const same=JSON.stringify(nextItems)===JSON.stringify(items);if(same&&d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=nextItems;DEADLINES=data.deadlines||[];norm();render()}
 setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{});checkVer()},60000);
 async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();if(v.board&&v.board!==BOARD_VERSION){let b=document.getElementById("verbar");if(!b){b=document.createElement("div");b.id="verbar";b.innerHTML='A newer version of the board is out. Reload before copying anything for Claude.<button onclick="location.reload()">Reload</button>';document.body.appendChild(b)}b.style.display="block"}}catch(e){}}
 checkVer();
@@ -681,12 +681,12 @@ function updBatch(){$("batch").classList.toggle("show",sel.size>0);$("batchN").t
 $("cball").onchange=e=>{filtered().forEach(i=>e.target.checked?sel.add(i.id):sel.delete(i.id));render()};
 function clearSel(){sel.clear();render()}
 const stamp=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
-function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();save()}
+function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();saveCard(id,"Marked done","State "+i.prev+" to done")}
 const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
 function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
  copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
-function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);save();toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
+function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);saveCard(id,"Note added",v);toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
 const pendingNotes=i=>(i.notes||[]).filter(n=>!n.checked);
 
 /* ---- live Outlook calendar for your own board (every calendar you have in Outlook) ---- */
@@ -703,12 +703,30 @@ async function loadCal(popup){const owner=(data&&data.pm)||me;if(owner!==me)retu
 async function connectCal(){await loadCal(true)}
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
+
+/* ---- card storage: one SharePoint list row per card, plus a change log ---- */
+const CARDS_LIST="06cb701d-2278-4775-8655-b241e7ee9eaa",LOG_LIST="8d043357-7812-4173-a673-9a37a0c30f4f";let rowId={},rowTag={},curBoard="",fromList=false;
+const esq=v=>String(v).replace(/'/g,"''");
+async function loadCards(name){const H={Authorization:"Bearer "+await token(),Prefer:"HonorNonIndexedQueriesWarningMayFailRandomly"};let url=CFG.G+"/lists/"+CARDS_LIST+"/items?$expand=fields($select=CardId,CardJson,BoardPM)&$filter=fields/BoardPM eq '"+esq(name)+"'&$top=500";const out=[],ids={},tags={};
+ while(url){const r=await fetch(url,{headers:H,cache:"no-store"});if(!r.ok)throw new Error("Couldn't read the board cards ("+r.status+")");const j=await r.json();(j.value||[]).forEach(v=>{try{const c=JSON.parse(v.fields.CardJson);ids[c.id]=v.id;tags[c.id]=v["@odata.etag"];out.push(c)}catch(e){}});url=j["@odata.nextLink"]}
+ rowId=ids;rowTag=tags;return out.sort((a,b)=>a.id-b.id)}
+function mergeCard(mine,theirs){const seen=new Set((mine.tl||[]).map(t=>JSON.stringify(t)));(theirs.tl||[]).forEach(t=>{if(!seen.has(JSON.stringify(t)))mine.tl.push(t)});mine.tl.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));const na=new Set((mine.notes||[]).map(n=>n.at));(theirs.notes||[]).forEach(n=>{if(!na.has(n.at))(mine.notes=mine.notes||[]).push(n)});["next","sub","summary","verified","af","link"].forEach(k=>{if(theirs[k]!==undefined&&mine[k]===undefined)mine[k]=theirs[k]})}
+function cardFields(c){return {Title:String(c.task||"").slice(0,250),BoardPM:curBoard,CardId:c.id,CardState:c.st,Category:c.cat||"",Property:String(c.prop||"").slice(0,250),CardJson:JSON.stringify(c)}}
+async function saveCard(ids,action,detail){if(!curBoard)return;for(const id of [].concat(ids)){const c=items.find(x=>x.id===id);if(!c)continue;
+ try{const H={Authorization:"Bearer "+await token(),"Content-Type":"application/json"};let r;
+  if(rowId[id]){const u=CFG.G+"/lists/"+CARDS_LIST+"/items/"+rowId[id]+"/fields";r=await fetch(u,{method:"PATCH",headers:{...H,"If-Match":rowTag[id]||"*"},body:JSON.stringify(cardFields(c))});
+   if(r.status===412){const cur=await (await fetch(CFG.G+"/lists/"+CARDS_LIST+"/items/"+rowId[id]+"?$expand=fields($select=CardJson)",{headers:H,cache:"no-store"})).json();mergeCard(c,JSON.parse(cur.fields.CardJson));r=await fetch(u,{method:"PATCH",headers:{...H,"If-Match":cur["@odata.etag"]},body:JSON.stringify(cardFields(c))});detail=(detail?detail+" ":"")+"(merged with a change someone else saved first)"}
+   if(r.ok){const j=await r.json();if(j["@odata.etag"])rowTag[id]=j["@odata.etag"]}}
+  else{r=await fetch(CFG.G+"/lists/"+CARDS_LIST+"/items",{method:"POST",headers:H,body:JSON.stringify({fields:cardFields(c)})});if(r.ok){const j=await r.json();rowId[id]=j.id;rowTag[id]=j["@odata.etag"]}}
+  if(!r.ok)throw new Error(r.status);
+  fetch(CFG.G+"/lists/"+LOG_LIST+"/items",{method:"POST",headers:H,body:JSON.stringify({fields:{Title:(action+": "+(c.prop||"")+" - "+(c.task||"")).slice(0,250),BoardPM:curBoard,CardId:c.id,Property:String(c.prop||"").slice(0,250),Action:action,Changes:detail||"",ChangedBy:me||"",Source:"Board"}})}).catch(()=>{});
+ }catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}}
 async function save(){if(!boardFile)return;try{data.items=items;const r=await fetch(fpath(boardFile)+"/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(data,null,1)});if(!r.ok)throw new Error(r.status)}catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}
 async function loadBoard(name){
   boardFile=CFG.FOLDER+"/"+name+".json";
   const r=await fetch(fpath(boardFile)+"/content",{headers:{Authorization:"Bearer "+await token()}});
   if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
-  items=data.items||[];DEADLINES=data.deadlines||[];norm();await loadShared();
+  curBoard=data.pm||name;let lc=[];try{lc=await loadCards(curBoard)}catch(e){toast(e.message)}fromList=lc.length>0;items=fromList?lc:(data.items||[]);DEADLINES=data.deadlines||[];norm();await loadShared();
   if($("boardTitle"))$("boardTitle").textContent=(data.pm||name)===me?"Team boards":"Viewing "+(data.pm||name).split(" ")[0];document.querySelectorAll("#pmmenu button").forEach(b=>b.classList.toggle("cur",b.dataset.n===(data.pm||name)));
   $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
   $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
@@ -729,15 +747,15 @@ async function start(){
   $("siBtn").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await go()}catch(e){$("siMsg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};
   if(account)await go();
 }
-function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();save()}
-function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
+function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();saveCard(id,"Reopened","State done to "+i.st)}
+function doneSelected(){const ids=[...sel];ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. Paragon deadlines: an inspection report is due to the owner within 24 hours of the scheduled inspection time, and a listing must be live within 24 hours of the scheduled photo time; past that it is late, so mark it Overdue and say how many hours late. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").title=c?"Show the right side":"Hide the right side";try{localStorage.setItem("pmRightCol",c?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-38";
+const BOARD_VERSION="2026.12.16-39";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
