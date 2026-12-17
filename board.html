@@ -347,6 +347,10 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 .dr-foot .btn{flex:1;justify-content:center}
 .btn.navy{background:#0C2545;border-color:#0C2545;color:#fff}
 
+.onb{margin:0 0 18px}.onb-h{display:flex;align-items:center;gap:12px;font-size:15.5px;margin-bottom:8px}.onb-bar{flex:1;height:8px;border-radius:4px;background:#E6ECF4;overflow:hidden}.onb-bar i{display:block;height:100%;background:#22A35A}
+.onb-occ{display:flex;align-items:center;gap:8px;font-size:14px;color:#4E5869;margin-bottom:10px}
+.onb-ph{border:1px solid #E6EBF2;border-radius:10px;margin-bottom:8px;padding:6px 10px}.onb-ph summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0;display:flex;justify-content:space-between}.onb-ph summary span{color:#4E5869;font-weight:600}
+.onb-st{display:flex;gap:10px;align-items:flex-start;padding:6px 2px;font-size:14.5px;line-height:1.4;cursor:pointer;border-top:1px solid #F1F4F8}.onb-st input{margin-top:3px;width:17px;height:17px;accent-color:#22A35A;flex:none}.onb-st.ok span{color:#5A6577}.onb-st small{display:block;font-size:12.5px;color:#1E7A45}
 .toast{cursor:default;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C2545;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:680px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:60}
 .toast code{display:block;margin-top:6px;font:12px/1.45 ui-monospace,monospace;color:#E6CF98;white-space:pre-wrap}
 .srcs{display:flex;flex-direction:column;gap:9px}
@@ -565,10 +569,32 @@ const CATS=[
  {k:"lease",n:"Leasing & Prospects",chip:"Leasing",ic:"i-house"},
  {k:"ren",n:"Renewals & Move-ins/outs",chip:"Renewals",ic:"i-renew"},
  {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
- {k:"onb",n:"Owner Onboarding",chip:"Owner Onboarding",ic:"i-useradd"},
+ {k:"onb",n:"New Owners",chip:"New Owners",ic:"i-useradd"},
  {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
  {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"}
 ];
+const ONB=[
+ ["1. Lead and walkthrough",[["l1","On the Onboarding List with a stage and a PM"],["l2","Initial call notes: occupied or vacant, available date, current manager and notice given, rental type, pricing explained"],["l3","Initial inspection scheduled in Mitti"],["l4","Walkthrough done with the owner"],["l5","Room-by-room walkthrough report emailed to the owner"],["l6","Inspection PDF filed in 0003 - No PMA Initial Inspections"]]],
+ ["2. Agreement",[["a1","PMA sent (AppFolio owner form)"],["a2","Owner Onboarding form sent"],["a3","W-9 received"],["a4","PMA signed and countersigned"],["a5","Owner Onboarding form completed"],["a6","Onboarding List set to 8 - Contract Signed with a PM assigned"]]],
+ ["3. Owner setup (after the PMA is signed)",[["o1","Client number assigned and client folder created"],["o2","Signed PMA, onboarding form and inspection filed in the client folder"],["o3","AppFolio owner created (Online Payables on CheckSend)"],["o4","Column account opened"],["o5","Bank verification letter received and filed"],["o6","AppFolio bank account added"],["o7","Check printing set up (Simple MICR Check)"],["o8","Online payments enabled (Plaid Verified)"],["o9","Property added in AppFolio (fees, RETA, staff, group)"],["o10","Property operating cash on the owner's Column account"]]],
+ ["4. Welcome",[["w1","Welcome email sent (portal invite, banking link, onboarding form)"],["w2","$1,000 reserve requested"],["w3","$1,000 reserve landed in Column"],["w4","Landlord insurance with Paragon added received"],["w5","Welcome Email Sent and Banking Link Sent ticked on the property"]]],
+ ["5. Property basics",[["p1","Keys tested and copied, lockbox placed"],["p2","$50 lockbox invoice to the owner"],["p3","Codes note in AppFolio (lockbox, garage, gate), checked against the Mitti inspection"],["p4","AppFolio property updated from the onboarding form"],["p5","Utilities: owner set up landlord standby; who pays what recorded"],["p6","HOA documents and rules noted; HOA told Paragon manages it"],["p7","Lawn and snow offered (Augusta for mowing)"],["p8","Owner's own vendors or home warranty set up (W-9, insurance, CheckSend)"],["p9","Omaha rental registration (Douglas County only)"]]],
+ ["6a. Vacant property",[["v1","Rent analysis sent and asking rent agreed"],["v2","Make-ready work order for the approved repairs"],["v3","Cleaning work order"],["v4","Listing photos taken and uploaded to SharePoint"],["v5","Listed within 24 hours of photos (David as Property Staff)"],["v6","Lease signed and move-in completed in AppFolio"],["v7","Tenant welcome basket delivered at move-in"]],"vacant"],
+ ["6b. Tenant already in place",[["t1","Tenant welcome email sent"],["t2","Lease, renewal and deposit received from the old manager (deposit within 30 days)"],["t3","Tenant, lease and deposit added in AppFolio"],["t4","Initial inspection with the tenant"]],"tenant"],
+ ["7. Done",[["d1","Onboarding Status set to Onboarding Complete; property on the inspection tracker"],["d2","Follow-up call after the first owner statement"]]]];
+const onbPhases=i=>ONB.filter(p=>!p[2]||!i.occupancy||p[2]===i.occupancy);
+const onbSteps=i=>onbPhases(i).flatMap(p=>p[1].map(x=>({id:x[0],label:x[1],phase:p[0]})));
+const onbProg=i=>{const all=onbSteps(i),st=i.steps||{};const done=all.filter(x=>st[x.id]&&st[x.id].done);const nxt=all.find(x=>!(st[x.id]&&st[x.id].done));return {n:done.length,of:all.length,next:nxt}};
+const isOnb=i=>i.cat==="onb"&&i.steps;
+function toggleStep(id,sid,on){const i=items.find(x=>x.id===id);i.steps=i.steps||{};const lab=(onbSteps(i).find(x=>x.id===sid)||{}).label||sid;
+ if(on)i.steps[sid]={done:true,on:new Date().toISOString(),by:me,src:"Board"};else delete i.steps[sid];
+ i.tl.push([stamp(),(on?"Checked: ":"Unchecked: ")+lab+" ("+(me.split(" ")[0]||"PM")+")","Board"]);const p=onbProg(i);if(p.next)i.next="Next: "+p.next.label;
+ saveCard(id,on?"Step checked":"Step unchecked",lab);openDr(id)}
+function setOcc(id,v){const i=items.find(x=>x.id===id);i.occupancy=v;i.tl.push([stamp(),"Set as "+(v==="vacant"?"vacant":"tenant in place"),"Board"]);saveCard(id,"Updated","Occupancy "+v);openDr(id)}
+function onbHtml(i){const st=i.steps||{};const p=onbProg(i);
+ return `<div class="onb"><div class="onb-h"><b>${p.n} of ${p.of} steps done</b><span class="onb-bar"><i style="width:${Math.round(100*p.n/p.of)}%"></i></span></div>
+ <div class="onb-occ">Property is: <button class="chip ${i.occupancy==="vacant"?"on":""}" onclick="setOcc(${i.id},'vacant')">Vacant</button><button class="chip ${i.occupancy==="tenant"?"on":""}" onclick="setOcc(${i.id},'tenant')">Tenant in place</button></div>
+ ${onbPhases(i).map(ph=>{const d=ph[1].filter(x=>st[x[0]]&&st[x[0]].done).length;return `<details class="onb-ph" ${d<ph[1].length?"open":""}><summary>${esc(ph[0])} <span>${d}/${ph[1].length}</span></summary>${ph[1].map(([sid,lab])=>{const s0=st[sid];return `<label class="onb-st ${s0&&s0.done?"ok":""}"><input type="checkbox" ${s0&&s0.done?"checked":""} onchange="toggleStep(${i.id},'${sid}',this.checked)"><span>${esc(lab)}${s0&&s0.done?`<small>${esc(new Date(s0.on).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}${s0.by?" · "+esc(String(s0.by).split(" ")[0]):""}${s0.how?" · "+esc(s0.how):""}</small>`:""}</span></label>`}).join("")}</details>`}).join("")}</div>`}
 const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
  REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
  FOLDER:"Claude Tools/PM Task Board",SHARED:"Claude Tools/PM Task Board Shared/Shared Sources.json"};
@@ -705,7 +731,8 @@ function factLine(i){const cell=(k,icon,txt,bold,cls)=>{const h=afOpen(i,k);cons
  const last=i.wo?cell("WO #","i-doc",i.wo):(i.cat==="del"&&i.amt?cell("Amount","i-coins",i.amt,1,"amt"):E);const r2=[i.vendor?cell("Vendor",isInHouse(i.vendor)?"i-tech":"i-tools",noLLC(i.vendor)):E,last];
  const rows=[r1,r2].filter(r=>r.some(x=>x!==E));return rows.length?rows.flat().join(""):`<span class="f" style="color:#8A94A6">&mdash;</span>`}
 function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replace(/\s*\(.*?\)\s*/g,"").trim();if(v&&v.length>2){const r=new RegExp("\\s*[-:,]\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");t=t.replace(r,"")}return t}
-function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
+function nextTxt(i){if(isOnb(i)){const p=onbProg(i);return `<b style="color:${ST_TX[i.st]}">${p.next?"Next:":"Done:"}</b> ${esc(p.next?p.next.label:"All steps complete")} <span class="sub">${p.n} of ${p.of} steps done${p.next?" · "+esc(p.next.phase):""}</span>`}
+ const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
 function dueTxt(i){if(i.checkIn&&!i.due&&i.st!=="done"){const c=new Date(i.checkIn+"T12:00:00").toLocaleDateString("en-US",{day:"numeric",month:"short"});return (i.checkIn<=TODAY?"Get status update today":"Get status update "+c)}
  if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(dueDay(i.due)+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
  if(isNaN(d))return "Due date unreadable: "+String(i.due);
@@ -740,7 +767,7 @@ function openDr(id){hideTip();
    <h2>${esc(i.prop)}</h2><div style="font-size:15px;color:#4E5869">${esc(i.task)}</div>
    <dl class="facts">${facts.map(f=>`<dt>${ic(factIcon(f[0],f[1]))}${f[0]}</dt><dd>${afOpen(i,f[0])?lead(i,f[0],""):""}${esc(noLLC(f[1]))}${afL(i,f[0])}</dd>`).join("")}</dl>
    <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
-   <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
+   <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
    ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
    <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
   $("dr").classList.add("open");$("dbg").classList.add("open");render();
@@ -839,7 +866,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-55";
+const BOARD_VERSION="2026.12.17-56";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
