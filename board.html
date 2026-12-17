@@ -144,6 +144,46 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 .opn.off{cursor:default;background:#F4F6FA;border-color:#E4E9F0}.opn.off svg.i{color:#8A94A6!important}
 .facts .f.empty{min-height:28px}
 .firstsync{align-self:center;font:700 13px Montserrat,system-ui,sans-serif;color:#6B5310;background:#FFF1B8;border:1px solid #E8D27A;border-radius:4px;padding:6px 11px;cursor:pointer;box-shadow:2px 3px 0 rgba(12,28,52,.18);transform:rotate(-1.5deg)}.firstsync:hover{background:#FFE992;transform:rotate(0)}
+
+/* ---------- phone layout ---------- */
+@media (max-width:640px){
+ .content{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;padding:12px 10px 30px!important;gap:14px!important}
+ .titlebar,.left,.right,.signin{grid-column:1/2!important;min-width:0}
+ .titlebar{grid-row:auto!important}.left{grid-row:auto!important}.right{grid-row:auto!important;display:flex!important;flex-direction:column}
+ .hubbar .in,.hubnav .in{padding:0 12px}
+ .hubbar .brand{gap:10px}.hubbar .brand .mk{transform:scale(.75);transform-origin:left center;width:58px}.hubbar .brand .nm{font-size:20px}.hubbar .brand .dv{height:30px}
+ .hubnav a{padding:12px 10px;font-size:13px}
+ #rtog{display:none}
+ .titlebar{padding:18px 16px!important;min-height:0;flex-direction:column;align-items:stretch!important;gap:14px}
+ .titlebar>div:first-child{padding-left:12px}
+ .hello{font-size:26px!important}
+ .titlebar .tb-meta{font-size:14.5px!important;margin:6px 0 0}
+ .tb-btns{flex-wrap:wrap;gap:8px!important;align-self:stretch!important}
+ .tb-btns .btn{padding:9px 14px;font-size:14px}
+ .tb-btns .btn svg.i{width:17px;height:17px}
+ .firstsync{font-size:12px;padding:5px 9px}
+ .teamb .pm-menu{left:0;right:auto}
+ .left{padding:10px!important;border-radius:14px}
+ .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .stat{padding:8px 10px!important;gap:8px!important}
+ .stat svg.i{width:22px!important;height:22px!important}.stat b{font-size:20px!important}
+ .stat .lbl strong{font-size:13.5px!important}.stat .lbl span{display:none!important}
+ .chips{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+ .chip{flex:none}
+ .tools{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+ .tools .search{grid-column:1/3;min-width:0}
+ .sel-wrap select{width:100%;font-size:13.5px;padding:9px 30px 9px 10px}
+ .grp{font-size:15px!important;padding:10px!important}
+ .row{grid-template-columns:minmax(0,1fr) 44px!important;padding:12px 10px!important;row-gap:8px!important}
+ .row>span:first-child{display:none}
+ .row .cell.prop,.row .c-facts,.row .c-nx{grid-column:1/2!important}
+ .acts{grid-row:1/4!important;grid-column:2/3!important;flex-direction:column;align-self:start}
+ .prop b{font-size:16px!important;white-space:normal!important}
+ #rows .facts{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;font-size:14.5px}
+ #rows .facts .f.empty{display:none}
+ .drawer{width:100%!important}
+ .rcard{padding:14px 12px}
+}
 /* ---------- friendly greeting ---------- */
 .hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
 .hello span{color:#A9822F}
@@ -776,7 +816,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-46";
+const BOARD_VERSION="2026.12.16-47";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
