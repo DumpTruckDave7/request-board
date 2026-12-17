@@ -715,7 +715,7 @@ async function loadBoard(name){
   $("signin").style.display="none";$(".left")&&0;document.querySelector(".left").style.display="";document.querySelector(".right").style.display="";
   render();
 }
-async function listBoards(){try{const r=await fetch(fpath(CFG.FOLDER)+"/children?$select=name",{headers:{Authorization:"Bearer "+await token()}});const j=await r.json();return (j.value||[]).map(f=>f.name).filter(n=>/\.json$/.test(n)).map(n=>n.replace(/\.json$/,""))}catch(e){return []}}
+async function listBoards(){try{const r=await fetch(fpath(CFG.FOLDER)+"/children?$select=name",{headers:{Authorization:"Bearer "+await token()}});const j=await r.json();return (j.value||[]).map(f=>f.name).filter(n=>/\.json$/.test(n)).map(n=>n.replace(/\.json$/,"")).filter((n,_,a)=>!a.some(m=>m!==n&&n.startsWith(m+"-")))}catch(e){return []}}
 function whoAmI(){const n=((account&&(account.name||account.username))||"").trim();const f=n.split(/[\s@.]+/)[0].toLowerCase();if(/asher/i.test(n))return "";return PEOPLE[f]||n}
 async function start(){
   document.querySelector(".left").style.display="none";document.querySelector(".right").style.display="none";$("signin").style.display="";
@@ -737,7 +737,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-37";
+const BOARD_VERSION="2026.12.16-38";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
