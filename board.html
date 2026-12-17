@@ -571,6 +571,7 @@ const CATS=[
  {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
  {k:"onb",n:"New Owners",chip:"New Owners",ic:"i-useradd"},
  {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
+ {k:"tcomm",n:"Tenant Communications",chip:"Tenant Comms",ic:"i-chat"},
  {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"},
  {k:"skills",n:"My Skills",chip:"My Skills",ic:"i-wand"}
 ];
@@ -616,7 +617,7 @@ const PEOPLE={david:"David Tyree",eric:"Eric Bonick",brian:"Brian Fidler",matthe
 const ADMINS=["David Tyree","Eric Bonick"];
 let msal,account,me="",boardFile="",data={items:[],sources:[],deadlines:[]},items=[],DEADLINES=[];
 const TODAY=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
-let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(["wo","inv","del","lease","ren","insp","onb","comm","acct","skills"]),open=null;
+let view={st:"all",cat:"",q:"",prop:"",sort:"urgency"},sel=new Set(),closed=new Set(["wo","inv","del","lease","ren","insp","onb","comm","tcomm","acct","skills"]),open=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
@@ -881,7 +882,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-61";
+const BOARD_VERSION="2026.12.17-62";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
