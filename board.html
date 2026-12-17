@@ -122,6 +122,12 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 @media (max-width:1280px){.right{grid-row:3!important}}
 @media (max-width:900px){.hello{font-size:30px!important}.titlebar{padding:20px}}
 .opn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;border:1px solid #D6DEE9;background:#fff;flex:none;margin-right:2px}.opn:hover{background:#EAF2FD;border-color:#9DBBE6}.opn svg.i{width:16px!important;height:16px!important;color:#2F5D9E!important}
+.dl>div{align-items:flex-start!important;white-space:normal!important;padding:6px 4px!important;border-bottom:1px solid #EEF2F8}
+.dl .sw{display:flex;flex-direction:column;min-width:0;gap:1px}
+.dl .sw b{font-size:15px;font-weight:600;line-height:1.35;color:#0C1C34}
+.dl .sw small{font-size:13.5px;color:#8A6A22;font-weight:600}
+.dl .sw i{font-style:normal;font-size:13.5px;color:#4E5869;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dl div span:last-child{overflow:visible!important;text-overflow:clip!important}
 /* ---------- friendly greeting ---------- */
 .hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
 .hello span{color:#A9822F}
@@ -569,7 +575,7 @@ function render(){
   let sDay=SCH.find(x=>x.date>=TODAY);sDay=sDay?sDay.date:TODAY;const todays=SCH.filter(x=>x.date===sDay);
   const dLabel=sDay===TODAY?"Today":new Date(sDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   $("dlTitle").textContent=`${dLabel}'s Schedule (${todays.length})`;
-  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.time||"All day")}</b><div>${esc(x.what)}</div>${x.where?`<div class='k'>Where: ${esc(x.where)}</div>`:""}${x.who?`<div class='k'>Who: ${esc(x.who)}</div>`:""}${x.note?`<div class='k' style='margin-top:6px'>${esc(x.note)}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${esc(x.time||"All day")}</span><span>${esc(x.what)}${x.who?` <em style="color:#4E5869;font-style:normal">(${esc(x.who)})</em>`:""}</span></div>`).join("")||(CALNEED?`<button class="more" onclick="connectCal()">Connect my Outlook calendar</button>`:`<div style="color:#8A94A6">Nothing on your calendar.</div>`);
+  $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.time||"All day")}</b><div>${esc(x.what)}</div>${x.where?`<div class='k'>Where: ${esc(x.where)}</div>`:""}${x.who?`<div class='k'>Who: ${esc(x.who)}</div>`:""}${x.note?`<div class='k' style='margin-top:6px'>${esc(x.note)}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${esc(x.time||"All day")}</span><span class="sw"><b>${esc(x.what)}</b>${x.where||x.who?`<small>${esc([x.where,x.who].filter(Boolean).join(" · "))}</small>`:""}${x.note?`<i>${esc(x.note)}</i>`:""}</span></div>`).join("")||(CALNEED?`<button class="more" onclick="connectCal()">Connect my Outlook calendar</button>`:`<div style="color:#8A94A6">Nothing on your calendar.</div>`);
   if(CALNEED&&((data&&data.pm)||me)===me)$("dl").innerHTML=`<button class="more" style="margin-bottom:8px" onclick="connectCal()">Connect my Outlook calendar</button>`+$("dl").innerHTML;
   if(todays.length>5)$("dl").innerHTML+=`<button class="more" onclick="view.dlAll=!view.dlAll;render()">${view.dlAll?"Show less &#9650;":"Show "+(todays.length-5)+" more &#9660;"}</button>`;
   const w=(data.replies||[]).filter(x=>!x.done);
@@ -622,7 +628,7 @@ function afL(i,k){const a=i.af||{};if(k==="Property")return alk(a.prop&&AF+"/pro
  if(k==="Tenant")return a.tenant?alk(AF+"/texting/inbox?party_id="+a.tenant+"&party_type=tenant","i-chat","Text tenant in AppFolio"):"";
  if(k==="Vendor")return a.vendor?alk(AF+"/texting/inbox?party_id="+a.vendor+"&party_type=vendor","i-chat","Text vendor in AppFolio"):"";return ""}
 function afOpen(i,k){const a=i.af||{};if(k==="Owner")return a.owner&&AF+"/owners/"+a.owner;if(k==="Tenant")return a.tenant&&AF+"/occupancies/"+a.occ+"/selected_tenant/"+a.tenant;if(k==="Vendor")return a.vendor&&AF+"/vendors/"+a.vendor;if(k==="WO #")return /work_orders/.test(i.link||"")?i.link:"";return ""}
-function lead(i,k,icon){const h=afOpen(i,k);return h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic("i-open")}</a>`:ic(icon)}
+function lead(i,k,icon){const h=afOpen(i,k);return h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic(icon||(k==="Owner"?"i-house":k==="Tenant"?"i-user":k==="WO #"||k==="WO"?"i-doc":"i-tools"))}</a>`:ic(icon)}
 function factLine(i){const f=[];if(i.owner)f.push(`<span class="f" title="Owner">${lead(i,"Owner","i-house")}<b>${esc(i.owner)}</b>${afL(i,"Owner")}</span>`);if(i.tenant)f.push(`<span class="f" title="Tenant">${lead(i,"Tenant","i-user")}${esc(i.tenant)}${afL(i,"Tenant")}</span>`);if(i.vendor)f.push(`<span class="f" title="Vendor">${lead(i,"Vendor",isInHouse(i.vendor)?"i-tech":"i-tools")}${esc(i.vendor)}${afL(i,"Vendor")}</span>`);if(i.wo)f.push(`<span class="f" title="WO #">${lead(i,"WO #","i-doc")}${esc(i.wo)}</span>`);if(i.cat==="del"&&i.amt)f.push(`<span class="f amt" title="Amount">${ic("i-coins")}<b>${esc(i.amt)}</b></span>`);return f.join("")||`<span class="f" style="color:#8A94A6">&mdash;</span>`}
 function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replace(/\s*\(.*?\)\s*/g,"").trim();if(v&&v.length>2){const r=new RegExp("\\s*[-:,]\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");t=t.replace(r,"")}return t}
 function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
@@ -679,7 +685,7 @@ async function calToken(popup){const r={scopes:CAL_SCOPES,account,redirectUri:CF
 async function loadCal(popup){const owner=(data&&data.pm)||me;if(owner!==me)return;let t;try{t=await calToken(popup)}catch(e){CALNEED=true;render();return}
  CALNEED=false;const H={Authorization:"Bearer "+t,Prefer:'outlook.timezone="America/Chicago"'};
  const st=new Date();st.setHours(0,0,0,0);const en=new Date(st);en.setDate(en.getDate()+4);const iso=d=>d.toISOString();
- try{const cals=((await (await fetch("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name&$top=50",{headers:H})).json()).value)||[];const out=[];
+ try{const meAddr=String((account&&account.username)||"").toLowerCase();const cals=(((await (await fetch("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,owner,isDefaultCalendar&$top=50",{headers:H})).json()).value)||[]).filter(c=>c.isDefaultCalendar||!c.owner||!c.owner.address||String(c.owner.address).toLowerCase()===meAddr);const out=[];
   await Promise.all(cals.map(async c=>{try{const j=await (await fetch(`https://graph.microsoft.com/v1.0/me/calendars/${c.id}/calendarView?startDateTime=${iso(st)}&endDateTime=${iso(en)}&$select=subject,start,end,isAllDay,location,isCancelled,showAs,bodyPreview&$top=200`,{headers:H})).json();
    (j.value||[]).filter(e=>!e.isCancelled).forEach(e=>{const s0=e.start.dateTime;const date=s0.slice(0,10);let time="All day";if(!e.isAllDay){const [h,m]=s0.slice(11,16).split(":").map(Number);time=((h%12)||12)+":"+String(m).padStart(2,"0")+" "+(h<12?"AM":"PM")}
     out.push({date,time,what:e.subject||"(No title)",where:(e.location&&e.location.displayName)||"",who:(cals.length>1&&!/^calendar$/i.test(c.name))?c.name:"",note:(e.bodyPreview||"").slice(0,180)})})}catch(x){}}));
@@ -721,7 +727,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-30";
+const BOARD_VERSION="2026.12.16-31";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
