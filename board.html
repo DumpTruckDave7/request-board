@@ -585,7 +585,12 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=(id,cls="i")=>`<svg class="${cls}"><use href="#${id}"/></svg>`;
 const live=()=>items.filter(i=>i.st!=="done");
-function norm(){items.forEach(i=>{if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){i.st=!i.due?"move":i.due<TODAY?"over":i.due===TODAY?"today":"move"}})}
+/* due can be a date ("2026-12-17") or a date and time ("2026-12-17T14:00", for the 24-hour deadlines) */
+const dueDay=d=>String(d||"").slice(0,10);
+const dueTimed=d=>/T\d{2}:\d{2}/.test(String(d||""));
+const dueKey=i=>i.due?String(i.due):"9999-12-31";
+function norm(){const now=Date.now();items.forEach(i=>{if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
+ i.waitLate=i.st==="wait"&&!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)})}
 const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
 const stIcon=st=>`<span class="sti" style="background:${ST_COLOR[st]}"><svg class="i"><use href="#${ST_ICON[st]}"/></svg></span>`;
 const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
@@ -600,7 +605,7 @@ function filtered(){
   if(view.prop)l=l.filter(i=>i.prop===view.prop);
   if(view.q){const q=view.q.toLowerCase();l=l.filter(i=>[i.prop,i.task,i.owner,i.tenant,i.vendor,i.wo,i.next].join(" ").toLowerCase().includes(q))}
   const rank={need:0,over:1,today:2,close:3,move:4,wait:5,done:6};
-  l.sort(view.sort==="prop"?(a,b)=>a.prop.localeCompare(b.prop,undefined,{numeric:true}):view.sort==="due"?(a,b)=>a.due.localeCompare(b.due):(a,b)=>rank[a.st]-rank[b.st]||a.due.localeCompare(b.due));
+  l.sort(view.sort==="prop"?(a,b)=>String(a.prop||"").localeCompare(String(b.prop||""),undefined,{numeric:true}):view.sort==="due"?(a,b)=>dueKey(a).localeCompare(dueKey(b)):(a,b)=>(rank[a.st]??9)-(rank[b.st]??9)||dueKey(a).localeCompare(dueKey(b)));
   return l;
 }
 
@@ -674,7 +679,8 @@ function srcInfo(k,stage){const x=allSources()[k];if(!x)return;clearInterval(src
  $("mdl").innerHTML=head+body;$("mbg").classList.add("open")}
 function startReconnect(k){const x=allSources()[k];const since=x.last||"";copyText(window._srcPrompt,"Copied. Paste into Claude:");srcInfo(k,"wait");
  srcPoll=setInterval(async()=>{try{await reloadData(true);const A=allSources(),y=A.find(s=>s.name===x.name);if(y&&y.last&&y.last!==since&&(y.ok===true||y.ok==="manual")){clearInterval(srcPoll);srcPoll=null;srcInfo(A.indexOf(y),"ok")}}catch(e){}},10000)}
-async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();let lc=null;try{lc=await loadCards(curBoard)}catch(e){}const nextItems=lc&&lc.length?lc:(d.items||[]);const same=JSON.stringify(nextItems)===JSON.stringify(items);if(same&&d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=nextItems;DEADLINES=data.deadlines||[];norm();render()}
+function showLoadErr(msg){let b=document.getElementById("loaderr");if(!msg){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="loaderr";b.style.cssText="grid-column:1/2;background:#FDECEA;border:1px solid #E03A2F;color:#B3261E;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px";document.querySelector(".left").prepend(b)}b.innerHTML="Your cards didn't load from SharePoint, so nothing below is current. "+esc(msg)+' <button class="btn" style="margin-left:8px;padding:5px 12px;font-size:14px" onclick="location.reload()">Try again</button>'}
+async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();let lc=null;try{lc=await loadCards(curBoard);showLoadErr("")}catch(e){showLoadErr(e.message);return}const nextItems=lc;const same=JSON.stringify(nextItems)===JSON.stringify(items);if(same&&d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=nextItems;DEADLINES=data.deadlines||[];norm();render()}
 setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{});checkVer()},60000);
 async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();if(v.board&&v.board!==BOARD_VERSION){let b=document.getElementById("verbar");if(!b){b=document.createElement("div");b.id="verbar";b.innerHTML='A newer version of the board is out. Reload before copying anything for Claude.<button onclick="location.reload()">Reload</button>';document.body.appendChild(b)}b.style.display="block"}}catch(e){}}
 checkVer();
@@ -698,7 +704,10 @@ function factLine(i){const cell=(k,icon,txt,bold,cls)=>{const h=afOpen(i,k);cons
  const rows=[r1,r2].filter(r=>r.some(x=>x!==E));return rows.length?rows.flat().join(""):`<span class="f" style="color:#8A94A6">&mdash;</span>`}
 function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replace(/\s*\(.*?\)\s*/g,"").trim();if(v&&v.length>2){const r=new RegExp("\\s*[-:,]\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");t=t.replace(r,"")}return t}
 function nextTxt(i){const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
-function dueTxt(i){if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(i.due+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});if(i.st==="wait")return "Waiting until "+md;if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
+function dueTxt(i){if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(dueDay(i.due)+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ if(isNaN(d))return "Due date unreadable: "+String(i.due);
+ if(i.st==="wait")return i.waitLate?"Waited past "+md+": follow up":"Waiting until "+md;
+ if(dueTimed(i.due)){const at=new Date(i.due),hrs=Math.round((Date.now()-at)/36e5),tm=at.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});if(hrs>0)return "Due "+md+" "+tm+" ("+hrs+" hour"+(hrs>1?"s":"")+" late)";return "Due "+(n===0?"today":n===-1?"tomorrow":md)+" at "+tm}if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
 function showTip(e,id){const i=items.find(x=>x.id===id);if(!i)return;let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=`<b>${esc(i.prop)}</b><div class="k">${esc(i.task)}</div>${[i.owner&&"Owner: "+esc(i.owner),i.tenant&&"Tenant: "+esc(i.tenant),i.vendor&&"Vendor: "+esc(i.vendor),i.wo&&"WO: "+esc(i.wo)].filter(Boolean).map(x=>`<div class="k">${x}</div>`).join("")}<div class="nx">${nextTxt(i)}</div>${i.sub?`<div class="k">${esc(i.sub)}</div>`:""}${dueTxt(i)?`<div class="k" style="font-weight:700;color:${ST_TX[i.st]}">${dueTxt(i)}</div>`:""}<div class="k" style="margin-top:6px">Click to open the card</div>`;t.style.display="block";moveTip(e)}
 function showTipH(e,html){let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";document.body.appendChild(t)}t.innerHTML=html;t.style.display="block";moveTip(e)}
 const TIPS=[];
@@ -710,7 +719,7 @@ function row(i){
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
    <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${esc(i.prop)}${afL(i,"Property")}</b><small>${esc(taskTxt(i))}</small></span></span>
    <span class="cell c-facts facts">${factLine(i)}</span>
-   <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${i.sub?`<span class="sub">${esc(i.sub)}</span>`:""}${dueTxt(i)?`<span class="due" style="color:${ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}</span>
+   <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${i.sub?`<span class="sub">${esc(i.sub)}</span>`:""}${dueTxt(i)?`<span class="due" style="color:${i.waitLate?"#C62828":ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}</span>
    <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
@@ -786,12 +795,14 @@ async function saveCard(ids,action,detail){if(!curBoard)return;for(const id of [
   if(!r.ok)throw new Error(r.status);
   fetch(CFG.G+"/lists/"+LOG_LIST+"/items",{method:"POST",headers:H,body:JSON.stringify({fields:{Title:(action+": "+(c.prop||"")+" - "+(c.task||"")).slice(0,250),BoardPM:curBoard,CardId:c.id,Property:String(c.prop||"").slice(0,250),Action:action,Changes:detail||"",ChangedBy:me||"",Source:"Board"}})}).catch(()=>{});
  }catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}}
-async function save(){if(!boardFile)return;try{data.items=items;const r=await fetch(fpath(boardFile)+"/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(data,null,1)});if(!r.ok)throw new Error(r.status)}catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}
+async function save(){if(!boardFile)return;try{delete data.items;const r=await fetch(fpath(boardFile)+"/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(data,null,1)});if(!r.ok)throw new Error(r.status)}catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}
 async function loadBoard(name){
   boardFile=CFG.FOLDER+"/"+name+".json";
   const r=await fetch(fpath(boardFile)+"/content",{headers:{Authorization:"Bearer "+await token()}});
   if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
-  curBoard=data.pm||name;let lc=[];try{lc=await loadCards(curBoard)}catch(e){toast(e.message)}fromList=lc.length>0;items=fromList?lc:(data.items||[]);if(fromList&&(data.items||[]).length)importStray(data.items,data.updated);DEADLINES=data.deadlines||[];norm();await loadShared();
+  curBoard=data.pm||name;let lc=[],loadErr="";try{lc=await loadCards(curBoard)}catch(e){loadErr=e.message}
+  /* Cards come only from the SharePoint list. The old board file's items are never shown or merged back in (they were overwriting newer cards). */
+  fromList=!loadErr;items=fromList?lc:[];showLoadErr(loadErr);DEADLINES=data.deadlines||[];norm();await loadShared();
   if($("boardTitle"))$("boardTitle").textContent=(data.pm||name)===me?"Team boards":"Viewing "+(data.pm||name).split(" ")[0];document.querySelectorAll("#pmmenu button").forEach(b=>b.classList.toggle("cur",b.dataset.n===(data.pm||name)));
   $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
   $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
@@ -813,14 +824,14 @@ async function start(){
   if(account)await go();
 }
 function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();saveCard(id,"Reopened","State done to "+i.st)}
-function doneSelected(){const ids=[...sel];ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
+function doneSelected(){const ids=[...sel];ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. Paragon deadlines: an inspection report is due to the owner within 24 hours of the scheduled inspection time, and a listing must be live within 24 hours of the scheduled photo time; past that it is late, so mark it Overdue and say how many hours late. Renewals start 90 days before the lease ends (120 for Colorado, which needs 90 days notice of a rent increase) and go in order: email the owner with our rent recommendation (raise or not, by how much, with the numbers), text the owner that the new PMA was sent for signature, ask the tenant if they want to renew, wait for the owner to sign the PMA, then send the renewal lease. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
 function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").title=c?"Show the right side":"Hide the right side";try{localStorage.setItem("pmRightCol",c?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-51";
+const BOARD_VERSION="2026.12.17-52";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
