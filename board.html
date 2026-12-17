@@ -565,11 +565,12 @@ function render(){
   });
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
   /* right column */
-  const tk=x=>{const m=/^(\d+):(\d+)\s*(AM|PM)/i.exec(x.time||"");if(!m)return "00:00";let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return String(h).padStart(2,"0")+":"+m[2]};const SCH=((LIVECAL&&LIVECAL.owner===((data&&data.pm)||me))?LIVECAL.items:(data.schedule||[])).slice().sort((a,b)=>(a.date+tk(a)).localeCompare(b.date+tk(b)));
+  const tk=x=>{const m=/^(\d+):(\d+)\s*(AM|PM)/i.exec(x.time||"");if(!m)return "00:00";let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return String(h).padStart(2,"0")+":"+m[2]};const SCH=((LIVECAL&&LIVECAL.owner===((data&&data.pm)||me))?LIVECAL.items:(data.schedule||[]).filter(x=>!x.who||/^you$/i.test(x.who)||((data&&data.pm)||me)!==me)).slice().sort((a,b)=>(a.date+tk(a)).localeCompare(b.date+tk(b)));
   let sDay=SCH.find(x=>x.date>=TODAY);sDay=sDay?sDay.date:TODAY;const todays=SCH.filter(x=>x.date===sDay);
   const dLabel=sDay===TODAY?"Today":new Date(sDay+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   $("dlTitle").textContent=`${dLabel}'s Schedule (${todays.length})`;
   $("dl").innerHTML=(view.dlAll?todays:todays.slice(0,5)).map(x=>`<div onmouseenter="showTipH(event,TIPS[${TIPS.push(`<b>${esc(x.time||"All day")}</b><div>${esc(x.what)}</div>${x.where?`<div class='k'>Where: ${esc(x.where)}</div>`:""}${x.who?`<div class='k'>Who: ${esc(x.who)}</div>`:""}${x.note?`<div class='k' style='margin-top:6px'>${esc(x.note)}</div>`:""}`)-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()"><span class="date">${esc(x.time||"All day")}</span><span>${esc(x.what)}${x.who?` <em style="color:#4E5869;font-style:normal">(${esc(x.who)})</em>`:""}</span></div>`).join("")||(CALNEED?`<button class="more" onclick="connectCal()">Connect my Outlook calendar</button>`:`<div style="color:#8A94A6">Nothing on your calendar.</div>`);
+  if(CALNEED&&((data&&data.pm)||me)===me)$("dl").innerHTML=`<button class="more" style="margin-bottom:8px" onclick="connectCal()">Connect my Outlook calendar</button>`+$("dl").innerHTML;
   if(todays.length>5)$("dl").innerHTML+=`<button class="more" onclick="view.dlAll=!view.dlAll;render()">${view.dlAll?"Show less &#9650;":"Show "+(todays.length-5)+" more &#9660;"}</button>`;
   const w=(data.replies||[]).filter(x=>!x.done);
   $("fuTitle").textContent=`Waiting on a Reply (${w.length})`;
@@ -720,7 +721,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-29";
+const BOARD_VERSION="2026.12.16-30";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
