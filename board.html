@@ -43,7 +43,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .badge{margin-left:auto;min-width:26px;height:20px;padding:0 7px;border-radius:6px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff}
 .badge.yellow{background:#E5A500}.badge.green{background:#22A35A}.badge.purple{background:#7B4FD1}.badge.red{background:#E03A2F}.badge.blue{background:#2F7CE0}.badge.grey{background:#5A6B84}.badge.gold{background:#C9A24A}.badge.teal{background:#0E8A8A}
 .stat.teal{background:#E4F4F3;border-color:#0E8A8A}.stat.teal svg.i,.stat.teal b,.stat.teal strong{color:#0B6E6E}.tag.teal{background:#E4F4F3;color:#0B6E6E}
-.vst{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;margin-top:3px}.vst.ok{background:#E9F6EE;color:#1E7A45}.vst.part{background:#FFF4CC;color:#8A5F00}.vst.none{background:#F1F4F8;color:#5A6B84}.vst svg.i{width:11px;height:11px}
+.vst{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;margin-top:3px}.vst.ok{background:#E9F6EE;color:#1E7A45}.vst.part{background:#FFF4CC;color:#8A5F00}.vst.none{background:#F1F4F8;color:#5A6B84}.vst.note{background:#EEF4FD;color:#1F5FBF;margin-right:4px}.vst svg.i{width:11px;height:11px}
 #verbar{display:none;position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:90;background:#0C2545;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#verbar button{margin-left:10px;background:#C9A24A;color:#0C2545;border:0;border-radius:7px;padding:5px 12px;font-weight:700;cursor:pointer;font-family:inherit}
 .mtn{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:0}
 
@@ -483,7 +483,7 @@ function render(){
   /* stats */
   $("stats").innerHTML=STATES.map(([k,n,c,i,s])=>`<button class="stat ${c} ${view.st===k?"sel":""}" onclick="setSt('${k}')">${ic(i)}<b>${L.filter(x=>x.st===k).length}</b><span class="lbl"><strong>${n}</strong><span>${s}</span></span></button>`).join("");
   /* chips */
-  $("chips").innerHTML=`<button class="chip ${!view.cat&&view.st==="all"?"on":""}" onclick="view.cat='';view.st='all';render()">All Actions (${L.length})</button>`+`<button class="chip done-chip ${view.st==="done"?"on":""}" onclick="setSt('done')">Completed (${items.filter(x=>x.st==="done").length})</button>`+CATS.map(c=>`<button class="chip ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${c.chip} (${L.filter(x=>x.cat===c.k).length})</button>`).join("");
+  $("chips").innerHTML=`<button class="chip ${!view.cat&&view.st==="all"?"on":""}" onclick="view.cat='';view.st='all';render()">All Actions (${L.length})</button>`+CATS.map(c=>`<button class="chip ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${c.chip} (${L.filter(x=>x.cat===c.k).length})</button>`).join("")+`<button class="chip done-chip ${view.st==="done"?"on":""}" onclick="setSt('done')">Completed (${items.filter(x=>x.st==="done").length})</button>`;
   /* rows grouped by category */
   const l=filtered();let h="";
   CATS.forEach(c=>{
@@ -546,7 +546,7 @@ function row(i){
    <span class="cell c-ten">${esc(i.tenant)||"&mdash;"}</span>
    <span class="cell c-wo">${esc(i.wo)||"&mdash;"}</span>
    <span class="cell c-amt">${i.cat==="del"&&i.amt?esc(i.amt):""}</span>
-   <span class="cell c-nx nx ${red?"red":i.st==="today"?"amber":""}">${esc(i.next)}<small>${esc(i.sub)}</small>${vstamp(i)}</span>
+   <span class="cell c-nx nx ${red?"red":i.st==="today"?"amber":""}">${esc(i.next)}<small>${esc(i.sub)}</small>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}${vstamp(i)}</span>
    <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
@@ -560,7 +560,7 @@ function openDr(id){
    <dl class="facts">${facts.map(f=>`<dt>${ic(factIcon(f[0],f[1]))}${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>
    <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:12px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
    <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
-   <div class="addn"><input id="noteIn" placeholder="Add a note (calls, updates)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
+   ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:12px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
    <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
   $("dr").classList.add("open");$("dbg").classList.add("open");render();
 }
@@ -578,7 +578,8 @@ const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
 function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
  copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
-function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);i.tl.push([stamp(),v+" ("+(me.split(" ")[0]||"note")+")","Note"]);save();openDr(id)}
+function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);save();toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
+const pendingNotes=i=>(i.notes||[]).filter(n=>!n.checked);
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
 async function save(){if(!boardFile)return;try{data.items=items;const r=await fetch(fpath(boardFile)+"/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(data,null,1)});if(!r.ok)throw new Error(r.status)}catch(e){toast("Couldn't save to SharePoint ("+e.message+"). Try again.")}}
@@ -611,7 +612,7 @@ function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.pu
 function doneSelected(){[...sel].forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();save()}
 const RULES="\n\nRules for this request: If the issue is complex, give me the surrounding information, timeline and anything relevant I need to make the decision. Be direct: no more than 10 sentences, and anything over about 5 goes in short bullets. I'll ask if I want more. Write every draft friendly and professional. When an email covers more than one point, list the points as numbered items. If a team skill fits the message (owner inspection emails, invoicing and close-outs, owner onboarding, and so on), use it. Format every Outlook email draft in Georgia, 12pt, black for all new text, including headings and lists: create the draft with plain HTML (a <div> per line, <div><br></div> for blank lines, reply-all on the latest message for replies), then open it in Outlook on the web, select only the new text above the quoted reply and set Georgia, 12, black (or run styleWithCSS, fontName Georgia, fontSize 3 and foreColor #000000 with execCommand; never insertHTML), wait for 'Draft saved', and confirm the new lines show Georgia, 12pt, rgb(0,0,0). Draft only. Do not send any email, text, Teams, ClerkChat or AppFolio message without my approval of the exact wording first. Do not pay, transfer or move any money, and do not delete anything. Show me every draft and wait for my OK before anything goes out.";
 const withRules=t=>/Rules for this request:/.test(t)?t:String(t).trim()+RULES;
-const BOARD_VERSION="2026.12.16-3";
+const BOARD_VERSION="2026.12.16-4";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
