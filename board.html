@@ -584,7 +584,7 @@ const ONB=[
  ["7. Done",[["d1","Onboarding Status set to Onboarding Complete; property on the inspection tracker"],["d2","Follow-up call after the first owner statement"]]]];
 const onbPhases=i=>ONB.filter(p=>!p[2]||!i.occupancy||p[2]===i.occupancy);
 const onbSteps=i=>onbPhases(i).flatMap(p=>p[1].map(x=>({id:x[0],label:x[1],phase:p[0]})));
-const onbProg=i=>{const all=onbSteps(i),st=i.steps||{};const done=all.filter(x=>st[x.id]&&st[x.id].done);const nxt=all.find(x=>!(st[x.id]&&st[x.id].done));return {n:done.length,of:all.length,next:nxt}};
+const onbProg=i=>{const all=onbSteps(i),st=i.steps||{};const ok=x=>st[x.id]&&st[x.id].done;const done=all.filter(ok);let last=-1;all.forEach((x,k)=>{if(ok(x))last=k});const nxt=all.slice(last+1).find(x=>!ok(x))||all.find(x=>!ok(x));const missed=all.slice(0,Math.max(0,last)).filter(x=>!ok(x)).length;return {n:done.length,of:all.length,next:nxt,missed}};
 const isOnb=i=>i.cat==="onb"&&i.steps;
 function toggleStep(id,sid,on){const i=items.find(x=>x.id===id);i.steps=i.steps||{};const lab=(onbSteps(i).find(x=>x.id===sid)||{}).label||sid;
  if(on)i.steps[sid]={done:true,on:new Date().toISOString(),by:me,src:"Board"};else delete i.steps[sid];
@@ -592,7 +592,7 @@ function toggleStep(id,sid,on){const i=items.find(x=>x.id===id);i.steps=i.steps|
  saveCard(id,on?"Step checked":"Step unchecked",lab);openDr(id)}
 function setOcc(id,v){const i=items.find(x=>x.id===id);i.occupancy=v;i.tl.push([stamp(),"Set as "+(v==="vacant"?"vacant":"tenant in place"),"Board"]);saveCard(id,"Updated","Occupancy "+v);openDr(id)}
 function onbHtml(i){const st=i.steps||{};const p=onbProg(i);
- return `<div class="onb"><div class="onb-h"><b>${p.n} of ${p.of} steps done</b><span class="onb-bar"><i style="width:${Math.round(100*p.n/p.of)}%"></i></span></div>
+ return `<div class="onb"><div class="onb-h"><b>${p.n} of ${p.of} steps done${p.missed?` <span style="color:#C62828">(${p.missed} earlier step${p.missed>1?"s":""} still open)</span>`:""}</b><span class="onb-bar"><i style="width:${Math.round(100*p.n/p.of)}%"></i></span></div>
  <div class="onb-occ">Property is: <button class="chip ${i.occupancy==="vacant"?"on":""}" onclick="setOcc(${i.id},'vacant')">Vacant</button><button class="chip ${i.occupancy==="tenant"?"on":""}" onclick="setOcc(${i.id},'tenant')">Tenant in place</button></div>
  ${onbPhases(i).map(ph=>{const d=ph[1].filter(x=>st[x[0]]&&st[x[0]].done).length;return `<details class="onb-ph" ${d<ph[1].length?"open":""}><summary>${esc(ph[0])} <span>${d}/${ph[1].length}</span></summary>${ph[1].map(([sid,lab])=>{const s0=st[sid];return `<label class="onb-st ${s0&&s0.done?"ok":""}"><input type="checkbox" ${s0&&s0.done?"checked":""} onchange="toggleStep(${i.id},'${sid}',this.checked)"><span>${esc(lab)}${s0&&s0.done?`<small>${esc(new Date(s0.on).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}${s0.by?" · "+esc(String(s0.by).split(" ")[0]):""}${s0.how?" · "+esc(s0.how):""}</small>`:""}</span></label>`}).join("")}</details>`}).join("")}</div>`}
 const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
@@ -731,7 +731,7 @@ function factLine(i){const cell=(k,icon,txt,bold,cls)=>{const h=afOpen(i,k);cons
  const last=i.wo?cell("WO #","i-doc",i.wo):(i.cat==="del"&&i.amt?cell("Amount","i-coins",i.amt,1,"amt"):E);const r2=[i.vendor?cell("Vendor",isInHouse(i.vendor)?"i-tech":"i-tools",noLLC(i.vendor)):E,last];
  const rows=[r1,r2].filter(r=>r.some(x=>x!==E));return rows.length?rows.flat().join(""):`<span class="f" style="color:#8A94A6">&mdash;</span>`}
 function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replace(/\s*\(.*?\)\s*/g,"").trim();if(v&&v.length>2){const r=new RegExp("\\s*[-:,]\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");t=t.replace(r,"")}return t}
-function nextTxt(i){if(isOnb(i)){const p=onbProg(i);return `<b style="color:${ST_TX[i.st]}">${p.next?"Next:":"Done:"}</b> ${esc(p.next?p.next.label:"All steps complete")} <span class="sub">${p.n} of ${p.of} steps done${p.next?" · "+esc(p.next.phase):""}</span>`}
+function nextTxt(i){if(isOnb(i)){const p=onbProg(i);return `<b style="color:${ST_TX[i.st]}">${p.next?"Next:":"Done:"}</b> ${esc(p.next?p.next.label:"All steps complete")} <span class="sub">${p.n} of ${p.of} steps done${p.next?" · "+esc(p.next.phase):""}${p.missed?` · <span style="color:#C62828;font-weight:700">${p.missed} earlier step${p.missed>1?"s":""} open</span>`:""}</span>`}
  const t=String(i.next||"");const m=t.match(/^(Next|Waiting[^:]*):\s*/);const lab=m?m[1]:(i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next");const body=m?t.slice(m[0].length):t;return `<b style="color:${ST_TX[i.st]}">${esc(lab)}:</b> ${esc(body)}`}
 function dueTxt(i){if(i.checkIn&&!i.due&&i.st!=="done"){const c=new Date(i.checkIn+"T12:00:00").toLocaleDateString("en-US",{day:"numeric",month:"short"});return (i.checkIn<=TODAY?"Get status update today":"Get status update "+c)}
  if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(dueDay(i.due)+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
@@ -866,7 +866,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-56";
+const BOARD_VERSION="2026.12.17-57";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
