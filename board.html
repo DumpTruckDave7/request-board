@@ -97,7 +97,7 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 /* ---------- friendly greeting ---------- */
 .hello{font-size:34px;font-weight:800;letter-spacing:-.01em;color:#0C1C34;margin:0}
 .hello span{color:#A9822F}
-.tb-name{margin-top:8px;display:inline-flex;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid #D6DEE9}
+.tb-name{margin-top:8px;display:inline-flex;width:fit-content;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid #D6DEE9}
 .tb-name h1{font-size:16px!important;font-weight:700!important;letter-spacing:0}
 .tb-name svg.i{width:18px!important;height:18px!important}
 .tb-meta{font-size:17px!important;color:#33405A!important;line-height:1.5;max-width:760px}
@@ -678,7 +678,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.16-22";
+const BOARD_VERSION="2026.12.16-23";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});toast(label+"<code>"+esc(t)+"</code>")}
 const CHECK_ALL=n=>`\n\nBefore you act, check every system we use for ${n>1?"each of these items":"this item"}, back to when it started:
 - AppFolio: the work order, its notes and history (including Matt's notes on past work orders), attachments, bills and their status, the tenant and owner ledgers, the lease and renewal, and the AppFolio texting inbox
