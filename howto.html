@@ -93,7 +93,7 @@ main a{cursor:pointer}
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #A9822F">{{g.label}}</span>
 <span style="display: flex; gap: 6px; flex: none">
-<sc-for list="{{g.zips}}" as="z"><a href="{{z.href}}" target="_blank" rel="noopener" title="{{z.title}}" aria-label="{{z.title}}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center"><img src="img/icon-skill.png?v=2" alt="" width="40" height="40" style="display: block; width: 40px; height: 40px"></a></sc-for>
+<sc-for list="{{g.zips}}" as="z"><button type="button" data-skill="{{z.key}}" data-step="{{g.name}}" data-guide="{{g.guideName}}" onclick="showSkillPrompt(this)" title="{{z.title}}" aria-label="{{z.title}}" style="width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center"><img src="img/icon-skill.png?v=2" alt="" width="40" height="40" style="display: block; width: 40px; height: 40px"></button></sc-for>
 <sc-if value="{{g.pdf}}"><a href="{{g.pdf}}" target="_blank" rel="noopener" title="Open the PDF guide" aria-label="Open the PDF guide" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center"><img src="img/icon-guide.png?v=2" alt="" width="40" height="40" style="display: block; width: 40px; height: 40px"></a></sc-if>
 </span>
 </div>
@@ -138,14 +138,75 @@ class Component extends DCLogic {
     const pdfNames = {'01':'01 - Add a New Owner','02':'02 - Add a New Property','03':'03 - Set Up an Owner Column Bank Account','04':'04 - Create a Work Order and Assign a Vendor','05':'05 - Close Out a Vendor Work Order','06':'06 - Close Out an In-House Work Order','07':'07 - File Money Received','08':'08 - Charge or Credit a Tenant','09':'09 - Renew a Lease','10':'10 - Close Out a Lease (Move-Out)','11':'11 - Send a Security Deposit Disposition Letter','12':'12 - End Management of a Property','13':'13 - Fix a Record Entered by Mistake','14':'14 - New Owner Onboarding Order','15':'15 - Move a Tenant In','16':'16 - Onboard a New Hire','17':'17 - List a Property for Rent','18':'18 - Write the Owner Inspection Email'};
     const spBase = 'https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Claude%20Tools/';
     const pdfOf = (g) => { const n = g.doc || (g.gstat === 'in14' ? '14' : ''); return pdfNames[n] ? spBase + 'How%20To/' + encodeURIComponent(pdfNames[n] + '.pdf') + '?web=1' : ''; };
-    const zipsOf = (g) => (g.skill || '').split('+').map((x) => x.trim().split(' ')[0]).filter(Boolean).map((k) => ({ href: spBase + 'Skills/' + encodeURIComponent(k + '.zip') + '?download=1', title: 'Download the ' + k + ' skill' }));
-    const deco = (g) => ({ ...g, pdf: pdfOf(g), zips: zipsOf(g), shadow: shadowOf(g), ...gTags[g.gstat], ...sTags[g.sstat], needed: !g.href, has: !!g.href, label: (g.step ? g.step + ' \u00b7 ' : '') + (g.doc ? 'GUIDE ' + g.doc + ' \u00b7 ' : '') + g.cat.toUpperCase(), border: isDone(g) ? '2px solid #2E8B57' : (isPart(g) ? '2px solid #E0A800' : (g.href ? '1px solid #C9D7E8' : '1.5px dashed #B9C6D8')), bg: isDone(g) ? 'linear-gradient(180deg, #EEF9F2 0%, #CFEBDA 100%)' : (g.href ? 'linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%)' : 'rgba(255,255,255,0.72)') });
+    const zipsOf = (g) => (g.skill || '').split('+').map((x) => x.trim().split(' ')[0]).filter(Boolean).map((k) => ({ key: k, title: 'Copy the Claude prompt for ' + k }));
+    const deco = (g) => ({ ...g, guideName: (() => { const n = g.doc || (g.gstat === 'in14' ? '14' : ''); return pdfNames[n] ? 'How To Guide ' + pdfNames[n] : ''; })(), pdf: pdfOf(g), zips: zipsOf(g), shadow: shadowOf(g), ...gTags[g.gstat], ...sTags[g.sstat], needed: !g.href, has: !!g.href, label: (g.step ? g.step + ' \u00b7 ' : '') + (g.doc ? 'GUIDE ' + g.doc + ' \u00b7 ' : '') + g.cat.toUpperCase(), border: isDone(g) ? '2px solid #2E8B57' : (isPart(g) ? '2px solid #E0A800' : (g.href ? '1px solid #C9D7E8' : '1.5px dashed #B9C6D8')), bg: isDone(g) ? 'linear-gradient(180deg, #EEF9F2 0%, #CFEBDA 100%)' : (g.href ? 'linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%)' : 'rgba(255,255,255,0.72)') });
     return { docs, summary: bothDone + ' of ' + all.length + ' done (guide and skill) \u00b7 ' + gDone + ' of ' + all.length + ' guides written \u00b7 ' + sDone + ' of ' + all.length + ' skills built', sections: sections.map((x) => ({ ...x, guides: x.guides.map(deco) })) };
   }
 }
 
 dcMount(Component);
 
+</script>
+<script>
+(function () {
+  // Fill-in lines for each skill. Keep them short: only what the skill can't look up itself.
+  const FIELDS = {
+    'paragon-owner-onboarding': ['Owner legal name (as it goes on the PMA):', 'Owner email:', 'Owner phone:', 'Property address:', 'Mailing address (if different):', 'Where we are (new lead, send the PMA, PMA signed, Column, property setup):'],
+    'paragon-appfolio-owner-setup': ['Owner name (from the signed PMA):', 'Property address:'],
+    'paragon-appfolio-property-setup': ['Property address:', 'Owner name:'],
+    'paragon-work-order-create': ['Property address:', 'What needs to be done:', 'Who does the work (Matt or the vendor name):'],
+    'listing-a-property-for-rent': ['Property address:', 'Date it is available:'],
+    'paragon-inspection-writeup': ['Property address:', 'Inspection type and date (or "the one done today"):'],
+    'paragon-work-order-accounting': ['Work order number(s), or "invoice this" with the email:'],
+    'paragon-message-writing': ['Who it is to (owner, tenant, vendor) and their name:', 'Email or text:', 'What it is about:'],
+    'paragon-daily-sync': [],
+    'paragon-document-filing': [],
+    'paragon-inspection-tracker': [],
+    'contacts-sync': [],
+    'paragon-payment-watch': [],
+    'run-accounting-error-report': []
+  };
+  function buildPrompt(skill, step, guide) {
+    const f = FIELDS[skill];
+    const lines = ['Run the ' + skill + ' skill for "' + step + '".'];
+    if (guide) lines.push('It follows ' + guide + ' in Claude Tools/How To on SharePoint.');
+    const fields = f === undefined ? ['Property or person this is for:', 'What I need done:'] : f;
+    if (fields.length) { lines.push(''); fields.forEach((x) => lines.push(x + ' ')); }
+    lines.push('');
+    lines.push('Do it start to finish following the skill. Look up anything you can find yourself (AppFolio, SharePoint, Outlook) before asking. Only if something you need is still missing or unclear, reply with a short numbered list of questions for me to answer first. Never send anything without my OK.');
+    return lines.join('\n');
+  }
+  window.showSkillPrompt = function (btn) {
+    const text = buildPrompt(btn.dataset.skill, btn.dataset.step, btn.dataset.guide);
+    let ov = document.getElementById('sp-overlay');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'sp-overlay';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(12,28,52,0.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px';
+      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(12,28,52,0.35);font-family:inherit">'
+        + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><img src="img/icon-skill.png?v=2" width="34" height="34" alt=""><b id="sp-title" style="font-size:17px;color:#0C1C34"></b></div>'
+        + '<div style="font-size:13px;color:#4E5869;margin-bottom:10px">Copy this into Claude and fill in the blanks. Claude only asks questions if something is missing.</div>'
+        + '<textarea id="sp-text" readonly style="width:100%;height:240px;box-sizing:border-box;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #C9D7E8;border-radius:10px;padding:12px;resize:vertical"></textarea>'
+        + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><span id="sp-msg" style="margin-right:auto;align-self:center;font-size:13px;font-weight:700;color:#2E8B57"></span>'
+        + '<button type="button" id="sp-close" style="border:1px solid #C9D7E8;background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Close</button>'
+        + '<button type="button" id="sp-copy" style="border:0;background:#0C1C34;color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer">Copy</button></div></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
+      ov.querySelector('#sp-close').onclick = () => { ov.style.display = 'none'; };
+      ov.querySelector('#sp-copy').onclick = () => copyIt();
+    }
+    function copyIt() {
+      const ta = ov.querySelector('#sp-text'); const msg = ov.querySelector('#sp-msg');
+      const done = () => { msg.textContent = 'Copied. Paste it into Claude.'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); document.execCommand('copy'); done(); });
+      else { ta.select(); document.execCommand('copy'); done(); }
+    }
+    ov.querySelector('#sp-title').textContent = btn.dataset.step;
+    ov.querySelector('#sp-text').value = text;
+    ov.querySelector('#sp-msg').textContent = '';
+    ov.style.display = 'flex';
+    copyIt();
+  };
+})();
 </script>
 </body>
 </html>
