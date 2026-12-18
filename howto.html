@@ -89,7 +89,7 @@ main a{cursor:pointer}
 <p style="margin: -16px 0 0; font-size: 13px; color: #4E5869">{{sec.sub}}</p>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
 <sc-for list="{{sec.guides}}" as="g">
-<div style="display: flex; flex-direction: column; gap: 10px; background: {{g.bg}}; border: {{g.border}}; border-radius: 14px; padding: 20px 22px; min-height: 150px; box-sizing: border-box; box-shadow: {{g.shadow}}">
+<div style="position: relative; display: flex; flex-direction: column; gap: 10px; background: {{g.bg}}; border: {{g.border}}; border-radius: 14px; padding: 20px 22px; min-height: 150px; box-sizing: border-box; box-shadow: {{g.shadow}}">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #A9822F">{{g.label}}</span>
 <span style="display: flex; gap: 6px; flex: none">
@@ -103,6 +103,7 @@ main a{cursor:pointer}
 <sc-if value="{{g.skill}}"><span style="font-size: 12px; color: #4E5869">Skill: <span style="font-weight: 700; color: #0C1C34">{{g.skill}}</span></span></sc-if>
 
 <sc-if value="{{g.needed}}"><span style="margin-top: auto; font-size: 13px; font-weight: 700; color: #8A1F11">Guide not written yet</span></sc-if>
+<sc-if value="{{g.sealed}}"><span title="Approved by David: every part of this step is correct" aria-label="Approved by David" style="position: absolute; right: 14px; bottom: 14px; width: 34px; height: 34px; border-radius: 50%; background: #2E8B57; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(46, 139, 87, 0.45)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
 </div>
 </sc-for>
 </div>
@@ -133,6 +134,7 @@ class Component extends DCLogic {
     const isPart = (g) => !isDone(g) && (!!g.href || ['built','testing','split','partial'].includes(g.sstat));
     const baseShadow = '0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)';
     const shadowOf = (g) => isDone(g) ? '0 0 0 3px rgba(46, 139, 87, 0.35), 0 0 22px 6px rgba(46, 139, 87, 0.55), ' + baseShadow : (isPart(g) ? '0 0 0 3px rgba(224, 168, 0, 0.35), 0 0 22px 6px rgba(240, 190, 30, 0.6), ' + baseShadow : baseShadow);
+    // sealed: true = David gave the final seal of approval on every part of the card (green check, bottom right).
     const pdfNames = {'01':'01 - Add a New Owner','02':'02 - Add a New Property','03':'03 - Set Up an Owner Column Bank Account','04':'04 - Create a Work Order and Assign a Vendor','05':'05 - Close Out a Vendor Work Order','06':'06 - Close Out an In-House Work Order','07':'07 - File Money Received','08':'08 - Charge or Credit a Tenant','09':'09 - Renew a Lease','10':'10 - Close Out a Lease (Move-Out)','11':'11 - Send a Security Deposit Disposition Letter','12':'12 - End Management of a Property','13':'13 - Fix a Record Entered by Mistake','14':'14 - New Owner Onboarding Order','15':'15 - Move a Tenant In','16':'16 - Onboard a New Hire','17':'17 - List a Property for Rent','18':'18 - Write the Owner Inspection Email'};
     const spBase = 'https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Claude%20Tools/';
     const pdfOf = (g) => { const n = g.doc || (g.gstat === 'in14' ? '14' : ''); return pdfNames[n] ? spBase + 'How%20To/' + encodeURIComponent(pdfNames[n] + '.pdf') + '?web=1' : ''; };
