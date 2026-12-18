@@ -89,7 +89,7 @@ main a{cursor:pointer}
 <p style="margin: -16px 0 0; font-size: 13px; color: #4E5869">{{sec.sub}}</p>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
 <sc-for list="{{sec.guides}}" as="g">
-<a href="{{g.href}}" style="display: flex; flex-direction: column; gap: 10px; background: {{g.bg}}; border: {{g.border}}; border-radius: 14px; padding: 20px 22px; min-height: 150px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)">
+<a href="{{g.href}}" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 10px; background: {{g.bg}}; border: {{g.border}}; border-radius: 14px; padding: 20px 22px; min-height: 150px; box-sizing: border-box; box-shadow: {{g.shadow}}">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #A9822F">{{g.label}}</span>
 
@@ -127,7 +127,10 @@ class Component extends DCLogic {
     const sDone = all.filter((g) => g.sstat === 'built' || g.sstat === 'testing').length;
     const isDone = (g) => !!g.href && (g.gstat === 'tested' || g.gstat === 'draft' || g.gstat === 'in14') && (g.sstat === 'built' || g.sstat === 'testing');
     const bothDone = all.filter(isDone).length;
-    const deco = (g) => ({ ...g, ...gTags[g.gstat], ...sTags[g.sstat], needed: !g.href, has: !!g.href, label: (g.step ? g.step + ' \u00b7 ' : '') + (g.doc ? 'GUIDE ' + g.doc + ' \u00b7 ' : '') + g.cat.toUpperCase(), border: isDone(g) ? '2px solid #2E8B57' : (g.href ? '1px solid #C9D7E8' : '1.5px dashed #B9C6D8'), bg: isDone(g) ? 'linear-gradient(180deg, #EEF9F2 0%, #CFEBDA 100%)' : (g.href ? 'linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%)' : 'rgba(255,255,255,0.72)') });
+    const isPart = (g) => !isDone(g) && (!!g.href || ['built','testing','split','partial'].includes(g.sstat));
+    const baseShadow = '0 2px 4px rgba(12, 28, 52, 0.06), 0 12px 28px rgba(12, 28, 52, 0.13)';
+    const shadowOf = (g) => isDone(g) ? '0 0 0 3px rgba(46, 139, 87, 0.35), 0 0 22px 6px rgba(46, 139, 87, 0.55), ' + baseShadow : (isPart(g) ? '0 0 0 3px rgba(224, 168, 0, 0.35), 0 0 22px 6px rgba(240, 190, 30, 0.6), ' + baseShadow : baseShadow);
+    const deco = (g) => ({ ...g, shadow: shadowOf(g), ...gTags[g.gstat], ...sTags[g.sstat], needed: !g.href, has: !!g.href, label: (g.step ? g.step + ' \u00b7 ' : '') + (g.doc ? 'GUIDE ' + g.doc + ' \u00b7 ' : '') + g.cat.toUpperCase(), border: isDone(g) ? '2px solid #2E8B57' : (isPart(g) ? '2px solid #E0A800' : (g.href ? '1px solid #C9D7E8' : '1.5px dashed #B9C6D8')), bg: isDone(g) ? 'linear-gradient(180deg, #EEF9F2 0%, #CFEBDA 100%)' : (g.href ? 'linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%)' : 'rgba(255,255,255,0.72)') });
     return { docs, summary: bothDone + ' of ' + all.length + ' done (guide and skill) \u00b7 ' + gDone + ' of ' + all.length + ' guides written \u00b7 ' + sDone + ' of ' + all.length + ' skills built', sections: sections.map((x) => ({ ...x, guides: x.guides.map(deco) })) };
   }
 }
