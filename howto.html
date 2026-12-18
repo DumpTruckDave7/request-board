@@ -84,11 +84,6 @@ main a{cursor:pointer}
 </a>
 </sc-for>
 </div>
-<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 0">
-<h2 style="margin: 0; font-size: 20px; font-weight: 700">Guides and skills</h2>
-<span style="font-size: 13px; font-weight: 700; color: #2E3A4E">{{summary}}</span>
-</div>
-<p style="margin: -12px 0 0; font-size: 14px; color: #2E3A4E">Every step should have a how-to guide and a Claude skill. Each card shows where both stand. Green cards have both the guide and the skill done. Dashed cards are guides that still need to be written.</p>
 <sc-for list="{{sections}}" as="sec">
 <h3 style="margin: 10px 0 0; font-size: 17px; font-weight: 700">{{sec.title}}</h3>
 <p style="margin: -16px 0 0; font-size: 13px; color: #4E5869">{{sec.sub}}</p>
