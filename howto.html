@@ -138,7 +138,7 @@ class Component extends DCLogic {
     const pdfNames = {'01':'01 - Add a New Owner','02':'02 - Add a New Property','03':'03 - Set Up an Owner Column Bank Account','04':'04 - Create a Work Order and Assign a Vendor','05':'05 - Close Out a Vendor Work Order','06':'06 - Close Out an In-House Work Order','07':'07 - File Money Received','08':'08 - Charge or Credit a Tenant','09':'09 - Renew a Lease','10':'10 - Close Out a Lease (Move-Out)','11':'11 - Send a Security Deposit Disposition Letter','12':'12 - End Management of a Property','13':'13 - Fix a Record Entered by Mistake','14':'14 - New Owner Onboarding Order','15':'15 - Move a Tenant In','16':'16 - Onboard a New Hire','17':'17 - List a Property for Rent','18':'18 - Write the Owner Inspection Email'};
     const spBase = 'https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Claude%20Tools/';
     const pdfOf = (g) => { const n = g.doc || (g.gstat === 'in14' ? '14' : ''); return pdfNames[n] ? spBase + 'How%20To/' + encodeURIComponent(pdfNames[n] + '.pdf') + '?web=1' : ''; };
-    const zipsOf = (g) => (g.skill || '').split('+').map((x) => x.trim().split(' ')[0]).filter(Boolean).map((k) => ({ key: k, title: 'Copy the Claude prompt for ' + k }));
+    const zipsOf = (g) => (g.skill || '').split('+').map((x) => x.trim().split(' ')[0]).filter(Boolean).map((k) => ({ key: k, title: 'Copy the Claude prompt for ' + k + ' (paste it into Claude)' }));
     const deco = (g) => ({ ...g, guideName: (() => { const n = g.doc || (g.gstat === 'in14' ? '14' : ''); return pdfNames[n] ? 'How To Guide ' + pdfNames[n] : ''; })(), pdf: pdfOf(g), zips: zipsOf(g), shadow: shadowOf(g), ...gTags[g.gstat], ...sTags[g.sstat], needed: !g.href, has: !!g.href, label: (g.step ? g.step + ' \u00b7 ' : '') + (g.doc ? 'GUIDE ' + g.doc + ' \u00b7 ' : '') + g.cat.toUpperCase(), border: isDone(g) ? '2px solid #2E8B57' : (isPart(g) ? '2px solid #E0A800' : (g.href ? '1px solid #C9D7E8' : '1.5px dashed #B9C6D8')), bg: isDone(g) ? 'linear-gradient(180deg, #EEF9F2 0%, #CFEBDA 100%)' : (g.href ? 'linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%)' : 'rgba(255,255,255,0.72)') });
     return { docs, summary: bothDone + ' of ' + all.length + ' done (guide and skill) \u00b7 ' + gDone + ' of ' + all.length + ' guides written \u00b7 ' + sDone + ' of ' + all.length + ' skills built', sections: sections.map((x) => ({ ...x, guides: x.guides.map(deco) })) };
   }
@@ -176,36 +176,27 @@ dcMount(Component);
     lines.push('Do it start to finish following the skill. Look up anything you can find yourself (AppFolio, SharePoint, Outlook) before asking. Only if something you need is still missing or unclear, reply with a short numbered list of questions for me to answer first. Never send anything without my OK.');
     return lines.join('\n');
   }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((res) => { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); res(); });
+  }
+  if (!document.getElementById('sp-style')) {
+    const st = document.createElement('style'); st.id = 'sp-style';
+    st.textContent = '@keyframes spPop{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(-8deg)}60%{transform:scale(0.95) rotate(4deg)}100%{transform:scale(1)}}'
+      + '@keyframes spTip{0%{opacity:0;transform:translate(-50%,4px)}15%{opacity:1;transform:translate(-50%,-6px)}80%{opacity:1;transform:translate(-50%,-6px)}100%{opacity:0;transform:translate(-50%,-12px)}}'
+      + '.sp-pop{animation:spPop .5s ease}'
+      + '.sp-tip{position:absolute;left:50%;bottom:100%;white-space:nowrap;background:#2E8B57;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none;animation:spTip 1.6s ease forwards;box-shadow:0 2px 8px rgba(46,139,87,.45)}';
+    document.head.appendChild(st);
+  }
   window.showSkillPrompt = function (btn) {
     const text = buildPrompt(btn.dataset.skill, btn.dataset.step, btn.dataset.guide);
-    let ov = document.getElementById('sp-overlay');
-    if (!ov) {
-      ov = document.createElement('div'); ov.id = 'sp-overlay';
-      ov.style.cssText = 'position:fixed;inset:0;background:rgba(12,28,52,0.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px';
-      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(12,28,52,0.35)">'
-        + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><img src="img/icon-skill.png?v=2" width="34" height="34" alt=""><b id="sp-title" style="font-size:17px;color:#0C1C34"></b></div>'
-        + '<div style="font-size:13px;color:#4E5869;margin-bottom:10px">Copy this into Claude and fill in the blanks. Claude only asks questions if something is missing.</div>'
-        + '<textarea id="sp-text" readonly style="width:100%;height:240px;box-sizing:border-box;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #C9D7E8;border-radius:10px;padding:12px;resize:vertical"></textarea>'
-        + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><span id="sp-msg" style="margin-right:auto;align-self:center;font-size:13px;font-weight:700;color:#2E8B57"></span>'
-        + '<button type="button" id="sp-close" style="font-family:inherit;border:1px solid #C9D7E8;background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Close</button>'
-        + '<button type="button" id="sp-copy" style="font-family:inherit;border:0;background:#0C1C34;color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer">Copy</button></div></div>';
-      ov.style.fontFamily = getComputedStyle(document.querySelector('main') || document.body).fontFamily;
-      document.body.appendChild(ov);
-      ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
-      ov.querySelector('#sp-close').onclick = () => { ov.style.display = 'none'; };
-      ov.querySelector('#sp-copy').onclick = () => copyIt();
-    }
-    function copyIt() {
-      const ta = ov.querySelector('#sp-text'); const msg = ov.querySelector('#sp-msg');
-      const done = () => { msg.textContent = 'Copied. Paste it into Claude.'; };
-      if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); document.execCommand('copy'); done(); });
-      else { ta.select(); document.execCommand('copy'); done(); }
-    }
-    ov.querySelector('#sp-title').textContent = btn.dataset.step;
-    ov.querySelector('#sp-text').value = text;
-    ov.querySelector('#sp-msg').textContent = '';
-    ov.style.display = 'flex';
-    copyIt();
+    copyText(text).then(() => {
+      btn.style.position = 'relative';
+      btn.classList.remove('sp-pop'); void btn.offsetWidth; btn.classList.add('sp-pop');
+      const old = btn.querySelector('.sp-tip'); if (old) old.remove();
+      const tip = document.createElement('span'); tip.className = 'sp-tip'; tip.textContent = 'Copied!';
+      btn.appendChild(tip); setTimeout(() => tip.remove(), 1700);
+    });
   };
 })();
 </script>
