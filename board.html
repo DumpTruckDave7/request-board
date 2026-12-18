@@ -94,7 +94,7 @@ body.rcol .right{display:none!important}body.rcol .content{grid-template-columns
 .fu .t small{display:block;font-size:13px;font-weight:600;color:#6B7689;margin:1px 0 4px}
 .fu .t .fu-ctx{display:block!important;margin-top:4px;color:#4E5869!important;font-size:13.5px!important}
 .fu .t .fu-dr{display:block;margin-top:5px;font-size:13px;color:#5B6B85;font-style:italic;line-height:1.4}
-.rp-draft{width:100%;box-sizing:border-box;min-height:150px;font:15px/1.5 inherit;padding:10px 12px;border:1px solid #D9DEE7;border-radius:10px;resize:vertical;color:#1D2A44}
+.rp-draft{width:100%;box-sizing:border-box;min-height:170px;font-family:inherit;font-size:15px;line-height:1.5;padding:10px 12px;border:1px solid #D9DEE7;border-radius:10px;resize:vertical;color:#1D2A44}
 .fu .t span{color:#33405A!important;font-size:14.5px;line-height:1.45;display:block!important;overflow:visible!important}
 .fu>div{padding:8px;border-radius:10px;background:#F7F9FC}.fu>div:hover{background:#EEF3FA}
 
@@ -901,7 +901,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-67";
+const BOARD_VERSION="2026.12.17-68";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
