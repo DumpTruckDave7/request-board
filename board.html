@@ -909,7 +909,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.18-84";
+const BOARD_VERSION="2026.12.18-85";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -966,7 +966,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
 </script>
 <style>
-#askbot{position:fixed;right:22px;bottom:22px;z-index:80;width:92px;height:123px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,28,52,.28));transition:transform .2s}
+#askbot{position:fixed;right:22px;bottom:22px;z-index:38;width:92px;height:123px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,28,52,.28));transition:transform .2s}
 #askbot:hover{transform:translateY(-4px) scale(1.05)}
 #askbot:focus-visible{outline:3px solid #C9A24A;outline-offset:4px;border-radius:50%}
 #askbot svg{width:100%;height:100%}
@@ -974,9 +974,9 @@ start();
 #askbot .rays{opacity:0}
 #askbot .tip{position:absolute;right:100px;bottom:58px;background:#0C2545;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:10px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
 #askbot:hover .tip,#askbot:focus-visible .tip{opacity:1;transform:none}
-#abhide{position:fixed;right:96px;bottom:118px;z-index:81;width:26px;height:26px;border-radius:50%;border:0;background:#0C2545;color:#fff;font-size:15px;line-height:26px;cursor:pointer;opacity:0;transition:opacity .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#abhide{position:fixed;right:96px;bottom:118px;z-index:39;width:26px;height:26px;border-radius:50%;border:0;background:#0C2545;color:#fff;font-size:15px;line-height:26px;cursor:pointer;opacity:0;transition:opacity .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #askbot:hover~#abhide,#abhide:hover,#abhide:focus-visible{opacity:1}
-#abshow{position:fixed;right:0;bottom:40px;z-index:80;border:0;background:#0C2545;color:#fff;font:600 13px Montserrat,system-ui,sans-serif;padding:8px 12px 8px 14px;border-radius:10px 0 0 10px;cursor:pointer;display:none;box-shadow:0 4px 12px rgba(12,28,52,.25)}
+#abshow{position:fixed;right:0;bottom:40px;z-index:38;border:0;background:#0C2545;color:#fff;font:600 13px Montserrat,system-ui,sans-serif;padding:8px 12px 8px 14px;border-radius:10px 0 0 10px;cursor:pointer;display:none;box-shadow:0 4px 12px rgba(12,28,52,.25)}
 body.nobolt #askbot,body.nobolt #abhide{display:none}body.nobolt #abshow{display:block}
 @keyframes abBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){#askbot,#askbot *{animation:none!important;transition:none!important}}
