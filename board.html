@@ -903,7 +903,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-73";
+const BOARD_VERSION="2026.12.17-74";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -958,6 +958,25 @@ $("sb-all").onclick=()=>$("pmmenu").classList.add("open");
 if($("sb-done"))$("sb-done").onclick=()=>setSt("done");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
+</script>
+<style>
+#askbot{position:fixed;right:22px;bottom:22px;z-index:80;width:74px;height:74px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,28,52,.28));transition:transform .2s}
+#askbot:hover{transform:translateY(-4px) scale(1.05)}
+#askbot:focus-visible{outline:3px solid #C9A24A;outline-offset:4px;border-radius:50%}
+#askbot svg{width:100%;height:100%}
+#askbot .eye{transform-box:fill-box;transform-origin:center;animation:abBlink 5s infinite}
+#askbot:hover .ray{animation:abRay .9s ease-in-out infinite}
+#askbot:hover .ray:nth-child(2){animation-delay:.15s}#askbot:hover .ray:nth-child(3){animation-delay:.3s}
+#askbot .tip{position:absolute;right:82px;bottom:22px;background:#0C2545;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:10px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
+#askbot:hover .tip,#askbot:focus-visible .tip{opacity:1;transform:none}
+@keyframes abBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes abRay{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){#askbot,#askbot *{animation:none!important;transition:none!important}}
+</style>
+<button id="askbot" type="button" aria-label="Ask Paragon" onclick="openAskBot()"><span class="tip">Ask Paragon</span>
+<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#D16847" stroke-width="5.5" stroke-linecap="round"><line class="ray" x1="50" y1="9" x2="50" y2="20"/><line class="ray" x1="35" y1="14" x2="40.5" y2="22.5"/><line class="ray" x1="65" y1="14" x2="59.5" y2="22.5"/></g><circle cx="16" cy="54" r="7.5" fill="#032341"/><circle cx="84" cy="54" r="7.5" fill="#032341"/><rect x="17" y="29" width="66" height="50" rx="17" fill="#D16847"/><rect x="24" y="37" width="52" height="33" rx="9" fill="#032341"/><g class="eye"><circle cx="38" cy="52" r="7" fill="#F7F2EB"/><circle cx="40.3" cy="52" r="5.3" fill="#032341"/><circle cx="41" cy="50.6" r="1.7" fill="#F7F2EB"/></g><g class="eye"><circle cx="62" cy="52" r="7" fill="#F7F2EB"/><circle cx="64.3" cy="52" r="5.3" fill="#032341"/><circle cx="65" cy="50.6" r="1.7" fill="#F7F2EB"/></g><path d="M44.5 61.5 Q50 66.5 55.5 61.5" fill="none" stroke="#F7F2EB" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<script>
+function openAskBot(){var u="https://claude.ai/artifact/HAnAejtrFjCGM3vBtigvtE";var w=window.open(u,"askparagon","popup,width=480,height=780,left="+Math.max(0,screen.availWidth-520)+",top=60");if(!w)window.open(u,"_blank");else w.focus()}
 </script>
 </body>
 </html>
