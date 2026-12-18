@@ -515,7 +515,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
         <h3><svg class="i"><use href="#i-layers"/></svg>Daily Sync</h3>
         <div class="sync-sub" id="syncSub">Last synced: -</div>
         <div class="sync-ok" id="syncBox"><div class="h"><span><svg class="i" style="width:16px;height:16px;stroke-width:3"><use href="#i-check"/></svg></span><b id="syncH">Sync complete</b></div>
-        <p><span id="syncN">0</span> open items across <span id="syncSrc">your systems</span>.</p></div>
+        <p><span id="syncN">0</span> open items across <span id="syncSrc">your systems</span>.</p><p id="syncCov" style="font-weight:700"></p><button class="btn" id="covFix" style="display:none;justify-content:center" onclick="copyCovFix()">Copy fix for Claude</button></div>
         <button class="btn gold sync-now" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board Now</button>
       </div>
     </div>
@@ -702,7 +702,7 @@ function render(){
   const w=(data.replies||[]).filter(x=>!x.done);window._W=w;
   $("fuTitle").textContent=`Waiting on a Reply (${w.length})`;
   $("fu").innerHTML=(view.fuAll?w:w.slice(0,5)).map(x=>{const k=w.indexOf(x),pv=x.draft?String(x.draft).replace(/\s+/g," "):"";return `<div style="cursor:pointer" onmouseenter="showTipH(event,TIPS[${TIPS.push(replyTip(x))-1}])" onmousemove="moveTip(event)" onmouseleave="hideTip()" onclick="hideTip();openReply(${k})"><span class="clk">${ic(x.channel==="Email"?"i-doc":"i-chat")}</span><span class="t"><b>${esc(x.who)}</b><small>${esc(replyWhen(x))}</small><span class="fu-sum">${esc(x.summary||"")}</span></span></div>`}).join("")+(w.length>5?`<button class="more" onclick="view.fuAll=!view.fuAll;render()">${view.fuAll?"Show less &#9650;":"Show "+(w.length-5)+" more &#9660;"}</button>`:"")||`<div style="color:#8A94A6">Nobody waiting on you. Updates at each sync.</div>`;
-  $("syncN").textContent=L.length;
+  $("syncN").textContent=L.length;try{renderCov()}catch(e){}
   const S=allSources();
   $("srcs").innerHTML=S.length?S.map((x,k)=>`<div class="src" title="${esc(x.note||"")}" onclick="srcInfo(${k})"><i class="${x.ok===true?"":x.ok==="partial"?"part":x.ok==="manual"?"man":"off"}"></i><b>${esc(x.name)}${x.ok==="manual"?" (manual)":""}${x.ok==="partial"?"<em>Partly done</em>":x.ok!==true&&x.ok!=="manual"?"<em>Reconnect</em>":""}</b><span${x.last&&Date.now()-new Date(x.last)>864e5?' class="stale" title="Last checked over 24 hours ago"':""}>${x.last?ago(x.last):"not connected"}</span></div>`).join(""):'<div class="src"><span>No sync yet</span></div>';
   $("syncSub").textContent="Last synced: "+(data.updated?ago(data.updated)+(data.updatedBy?" by "+data.updatedBy:""):"never");
@@ -811,7 +811,7 @@ function openDr(id){hideTip();
    <dl class="facts">${facts.map(f=>`<dt>${ic(factIcon(f[0],f[1]))}${f[0]}</dt><dd>${afOpen(i,f[0])?lead(i,f[0],""):""}${esc(noLLC(f[1]))}${afL(i,f[0])}</dd>`).join("")}</dl>
    <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
    <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}${isSk(i)?`<h4>Skill status</h4>${skHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${i.tl.map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
-   ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button></div></div>
+   ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}${(i.files||[]).length?`<div style="margin-top:14px"><h4 style="margin:0 0 6px">Files for Claude</h4>${i.files.map(f=>`<div style="font-size:14px;margin:3px 0"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a> <span style="color:${f.read?"#1E7A45":"#8A5F00"}">${f.read?"read by Claude":"waiting for Claude"}</span></div>`).join("")}</div>`:""}<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button><label class="btn" style="padding:8px 12px;cursor:pointer" title="Attach a file for Claude to read">${ic("i-clip")}<input type="file" style="display:none" onchange="addFile(${i.id},this)"></label></div></div>
    <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
   $("dr").classList.add("open");$("dbg").classList.add("open");render();
 }
@@ -831,6 +831,26 @@ function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i
  copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
 function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);saveCard(id,"Note added",v);toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
 const pendingNotes=i=>(i.notes||[]).filter(n=>!n.checked);
+/* ---- sync coverage: how many open cards the last sync actually re-checked ---- */
+function syncStart(){if(data.syncStart)return new Date(data.syncStart);const up=data.updated?new Date(data.updated):null;if(!up)return null;const t=(data.sources||[]).map(x=>new Date(x.last)).filter(d=>!isNaN(d)&&up-d<6*36e5&&d<=up);return t.length?new Date(Math.min(...t)):new Date(up-36e5)}
+function covCards(){return items.filter(i=>i.st!=="done"&&i.cat!=="skills")}
+function coverage(){const st=syncStart(),O=covCards();const ok=O.filter(i=>st&&i.verified&&i.verified.at&&new Date(i.verified.at)>=st);return {st,O,ok,miss:O.filter(i=>!ok.includes(i)),chg:ok.filter(i=>i.verified.changed===true)}}
+function renderCov(){const c=coverage(),n=c.O.length,el=$("syncCov"),b=$("covFix");if(!el)return;if(!n){el.textContent="";b.style.display="none";return}
+ const full=c.ok.length>=n;el.innerHTML=`<span style="color:${full?"#1E7A45":"#B3261E"}">${c.ok.length}/${n} cards checked</span> &middot; ${c.chg.length}/${n} updated${full?"":`<br><span style="font-weight:500;color:#B3261E">${n-c.ok.length} card${n-c.ok.length>1?"s were":" was"} not re-checked by the last sync.</span>`}`;
+ b.style.display=full?"none":"flex";if(!full){$("syncH").textContent="Sync incomplete: "+c.ok.length+"/"+n+" cards checked";$("syncBox").style.background="#FDECEA"}else $("syncBox").style.background=""}
+function copyCovFix(){const c=coverage(),n=c.O.length,since=c.st?c.st.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"the last sync";
+ copyText(`Finish my Paragon daily sync re-check (paragon-daily-sync, "Re-check every open card" and "Notes the PM left for Claude" rules) for ${curBoard}'s PM Task Board. ${c.miss.length} of ${n} open cards were not re-checked since ${since}. Card IDs: ${c.miss.map(i=>i.id+" ("+(i.wo||i.prop||"")+")").join(", ")}. Work in batches of 10. For each card read every system, fix or close it, read any unchecked notes and unread files on it, and stamp verified with at, ok, of, missed, seen and changed (true if anything on the card changed). Do not stop until every open card is stamped from this run, then report "${n}/${n} cards checked, <x>/${n} updated".`,"Copied. Paste into Claude to check the cards the sync missed:")}
+
+/* ---- files on a card for Claude to read ---- */
+async function addFile(id,inp){const f=inp.files&&inp.files[0];if(!f)return;const i=items.find(x=>x.id===id);if(!i)return;
+ const safe=s=>String(s||"").replace(/[\\/:*?"<>|#%&{}~]/g," ").replace(/\s+/g," ").trim();
+ const path=CFG.FOLDER+"/Card Files/"+safe(curBoard)+"/"+i.id+" - "+safe(i.prop).slice(0,60)+"/"+safe(f.name);
+ toast("Uploading "+esc(f.name)+"...");
+ try{const r=await fetch(fpath(path)+"/content?@microsoft.graph.conflictBehavior=rename",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":f.type||"application/octet-stream"},body:f});if(!r.ok)throw new Error(r.status);const j=await r.json();
+  const who=me.split(" ")[0]||"PM";i.files=(i.files||[]).concat([{name:j.name,path:path.replace(/[^/]*$/,j.name),url:j.webUrl,at:new Date().toISOString(),by:me,read:false}]);i.tl.push([stamp(),"Attached "+j.name+" ("+who+")","PM file"]);
+  await saveCard(id,"File attached",j.name);toast("File attached. Claude reads it on your next sync or when you Copy for Claude.");openDr(id)}
+ catch(e){toast("Couldn't upload the file ("+e.message+"). Try again or attach a smaller copy.")}inp.value=""}
+const unreadFiles=i=>(i.files||[]).filter(f=>!f.read);
 
 /* ---- live Outlook calendar for your own board (every calendar you have in Outlook) ---- */
 let LIVECAL=null,CALNEED=false;const CAL_SCOPES=["Calendars.Read"];
@@ -909,7 +929,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.18-85";
+const BOARD_VERSION="2026.12.18-86";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -929,7 +949,8 @@ How to check (slow and correct beats fast):
 3. Before you report, do a second pass: check your answer against a different source than the one that gave it to you (for example, confirm an email with the AppFolio notes or the ledger), and confirm nobody else already handled it, including other staff's replies in texts, ClerkChat, Teams and email.
 4. Don't list every system you checked. Only tell me if a system other than Mitti or Column couldn't be checked, and why. If anything changed your answer on the second pass, tell me what. When it's done, add what you found to the timeline on my PM Task Board, and if the item is finished, mark its card Done with a one-line "How it was solved" summary. If anything touches accounting, make sure the Accounting Request Board is updated (add or update the card, with the PM who manages the property as Requested by); if nothing is billed through Paragon, say so instead of adding a card. If an invoice or file is too large to upload, attach a smaller copy and tell me.`;
 function claudeTask(i){if(i.claude&&String(i.claude).trim()&&i.claude!=="undefined")return i.claude;if(i.skill)return "Run the "+i.skill+" skill.";const nx=String(i.next||"").replace(/^Next:\s*/i,"").trim();return [i.task,i.prop?"at "+i.prop+".":"",nx?"Next step: "+nx+".":""].filter(Boolean).join(" ").replace(/\.\./g,".")}
-function copyOne(id){copyText(claudeTask(items.find(x=>x.id===id))+CHECK_ALL(1),"Copied. Paste into Claude:")}
+function filesLine(i){const u=unreadFiles(i),n=pendingNotes(i);return (n.length?" Notes I left on this card: "+n.map(x=>"\u201c"+x.text+"\u201d").join("; ")+".":"")+(u.length?" Read the files I attached to this card in SharePoint: "+u.map(f=>f.path).join("; ")+", then mark them read on the card.":"")}
+function copyOne(id){const i0=items.find(x=>x.id===id);copyText(claudeTask(i0)+filesLine(i0)+CHECK_ALL(1),"Copied. Paste into Claude:")}
 function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 
