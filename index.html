@@ -338,8 +338,8 @@ button.pri{background:var(--navy);border-color:var(--navy)}
 </aside>
 <aside class="drawer" id="dpm" aria-label="Property managers">
   <h3>Who manages a property?</h3>
-  <p class="sub">Search by address, owner name, owner # or property manager. Bookmark this view: add #managers to the board link.</p>
-  <input id="pmq" type="search" placeholder="e.g. 7407, Allison or Brian" style="width:100%;margin-top:10px" aria-label="Search properties, owners or managers">
+  <p class="sub">Search by anything: address, tenant, owner, owner # or property manager. Words can be in any order and partial ("kouba", "26th st", "brian clearwater"). Bookmark this view: add #managers to the board link.</p>
+  <input id="pmq" type="search" placeholder="e.g. Kouba, 7407, Allison or Brian" style="width:100%;margin-top:10px" aria-label="Search properties, tenants, owners or managers">
   <div class="seg" id="pmf" style="margin-top:10px"></div>
   <table class="pmt"><thead><tr><th>Property</th><th>Owner</th><th>Property manager</th></tr></thead><tbody id="pmrows"></tbody></table>
   <div class="btns"><button id="pmclose">Close</button></div>
@@ -475,16 +475,27 @@ function pmRec(addr){const n=norm2(addr);if(!n)return "";const num=(n.match(/^\d
 function ownerLabel(i){if(!i.owner)return "";const p=pms.find(p=>p.owner===i.owner&&p.ownerName);return p?p.ownerName:i.owner}
 function pmOf(a){const h=pmRec(a);return h?h.manager:""}
 async function loadPms(){try{
-  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State,OwnerNum,OwnerName,Hidden,PriorType",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State,owner:x.OwnerNum||"",ownerName:x.OwnerName||"",hidden:!!x.Hidden,tag:x.PriorType==="old"?"(old)":"(hidden)"}))}
-  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State,OwnerNum,OwnerName,Hidden,PriorType)&$top=999"),all=page.value;
+  if(MODE==="sp"){const r=await fetch(CFG.SITE_PATH+"/_api/web/lists(guid'"+CFG.PM_LIST_ID+"')/items?$top=1000&$select=Title,Manager,State,OwnerNum,OwnerName,Hidden,PriorType,Tenants",{headers:J});if(!r.ok)throw fail(r);pms=(await r.json()).value.map(x=>({property:x.Title,manager:x.Manager,state:x.State,owner:x.OwnerNum||"",ownerName:x.OwnerName||"",hidden:!!x.Hidden,tag:x.PriorType==="old"?"(old)":"(hidden)",tenants:x.Tenants||""}))}
+  else{let page=await gapi("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/lists/"+CFG.PM_LIST_ID+"/items?expand=fields(select=Title,Manager,State,OwnerNum,OwnerName,Hidden,PriorType,Tenants)&$top=999"),all=page.value;
     while(page["@odata.nextLink"]){page=await gapi(page["@odata.nextLink"]);all=all.concat(page.value)}
-    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State,owner:x.fields.OwnerNum||"",ownerName:x.fields.OwnerName||"",hidden:!!x.fields.Hidden,tag:x.fields.PriorType==="old"?"(old)":"(hidden)"}))}
+    pms=all.map(x=>({property:x.fields.Title,manager:x.fields.Manager,state:x.fields.State,owner:x.fields.OwnerNum||"",ownerName:x.fields.OwnerName||"",hidden:!!x.fields.Hidden,tag:x.fields.PriorType==="old"?"(old)":"(hidden)",tenants:x.fields.Tenants||""}))}
   pms.sort((a,b)=>a.property.localeCompare(b.property,undefined,{numeric:true}));render();renderPms()}catch(e){}}
+/* Smart search: every word must match somewhere (any order, partial words), street words like St/Street are the same, one typo allowed on longer words */
+const SYN={street:"st",avenue:"ave",av:"ave",drive:"dr",road:"rd",circle:"cir",boulevard:"blvd",lane:"ln",court:"ct",place:"pl",trail:"trl",point:"pt",terrace:"ter",parkway:"pkwy",north:"n",south:"s",east:"e",west:"w",northeast:"ne",northwest:"nw",southeast:"se",southwest:"sw",apartment:"apt",unit:"apt",first:"1st",second:"2nd",third:"3rd"};
+const toks=a=>norm2(a).split(" ").filter(Boolean).map(w=>SYN[w]||w);
+function near(a,b){if(a.length===b.length){const d=[...a].map((c,i)=>c!==b[i]?i:-1).filter(i=>i>=0);if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])return true}if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function pmHay(p){return p._hay||(p._hay={all:toks([p.property,p.ownerName,p.owner,p.manager,p.state,p.tenants].join(" ")),ten:toks(p.tenants)})}
+function tokHit(q,words,fuzzy){return words.some(w=>w.startsWith(q)||(q.length>2&&w.includes(q))||(fuzzy&&q.length>=4&&(near(q,w)||near(q,w.slice(0,q.length)))))}
+function pmMatch(p,qs,fuzzy){const h=pmHay(p);return qs.every(q=>tokHit(q,h.all,fuzzy))}
 function renderPms(){
-  const q=norm2($("pmq").value);
+  const qs=toks($("pmq").value);
   $("pmf").innerHTML=["All","Brian","Matt","David","Biquiana","Prior properties"].map(m=>`<button class="chip" aria-pressed="${(pmFilter||"All")===m}" data-m="${m}">${m}</button>`).join("");
-  const rows=pms.filter(p=>(pmFilter==="Prior properties"?p.hidden:(!p.hidden&&(!pmFilter||p.manager===pmFilter)))&&(!q||norm2([p.property,p.ownerName,p.owner,p.manager].join(" ")).includes(q)));
-  $("pmrows").innerHTML=rows.length?rows.map(p=>`<tr><td>${p.hidden?p.tag+" ":""}${esc(p.property)}</td><td>${esc(p.ownerName&&p.owner&&p.ownerName.startsWith(p.owner)?p.ownerName:[p.owner,p.ownerName].filter(Boolean).join(" - "))}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="3">${pms.length?"No match.":"Loading..."}</td></tr>`;
+  const scope=pms.filter(p=>pmFilter==="Prior properties"?p.hidden:(!p.hidden&&(!pmFilter||p.manager===pmFilter)));
+  let rows=qs.length?scope.filter(p=>pmMatch(p,qs,false)):scope,fz=false;
+  if(qs.length&&!rows.length){rows=scope.filter(p=>pmMatch(p,qs,true));fz=rows.length>0}
+  if(qs.length&&!rows.length&&pmFilter){const other=pms.filter(p=>pmMatch(p,qs,true));if(other.length){$("pmrows").innerHTML=`<tr><td colspan="3">No match under ${esc(pmFilter)}. <a href="#" id="pmall">Search all properties (${other.length})</a></td></tr>`;$("pmall").onclick=e=>{e.preventDefault();pmFilter="";renderPms()};return}}
+  const tenLine=p=>{if(!qs.length||!p.tenants)return "";const names=p.tenants.split(/;\s*/).filter(nm=>qs.some(q=>tokHit(q,toks(nm),fz)));return names.length?`<div class="sub" style="margin-top:2px">Tenant: ${esc(names.join(", "))}</div>`:""};
+  $("pmrows").innerHTML=(fz?`<tr><td colspan="3" class="sub">No exact match, showing close spellings.</td></tr>`:"")+(rows.length?rows.map(p=>`<tr><td>${p.hidden?p.tag+" ":""}${esc(p.property)}${tenLine(p)}</td><td>${esc(p.ownerName&&p.owner&&p.ownerName.startsWith(p.owner)?p.ownerName:[p.owner,p.ownerName].filter(Boolean).join(" - "))}</td><td>${esc(p.manager)}</td></tr>`).join(""):`<tr><td colspan="3">${pms.length?"No match.":"Loading..."}</td></tr>`);
 }
 $("pmq").oninput=renderPms;
 $("pmf").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;pmFilter=b.dataset.m==="All"?"":b.dataset.m;renderPms()};
