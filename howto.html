@@ -176,9 +176,13 @@ dcMount(Component);
     lines.push('Do it start to finish following the skill. Look up anything you can find yourself (AppFolio, SharePoint, Outlook) before asking. Only if something you need is still missing or unclear, reply with a short numbered list of questions for me to answer first. Never send anything without my OK.');
     return lines.join('\n');
   }
+  function fallbackCopy(text) {
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok;
+  }
   function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
-    return new Promise((res) => { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); res(); });
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => fallbackCopy(text));
+    return Promise.resolve(fallbackCopy(text));
   }
   if (!document.getElementById('sp-style')) {
     const st = document.createElement('style'); st.id = 'sp-style';
@@ -190,11 +194,11 @@ dcMount(Component);
   }
   window.showSkillPrompt = function (btn) {
     const text = buildPrompt(btn.dataset.skill, btn.dataset.step, btn.dataset.guide);
-    copyText(text).then(() => {
+    copyText(text).then((ok) => {
       btn.style.position = 'relative';
       btn.classList.remove('sp-pop'); void btn.offsetWidth; btn.classList.add('sp-pop');
       const old = btn.querySelector('.sp-tip'); if (old) old.remove();
-      const tip = document.createElement('span'); tip.className = 'sp-tip'; tip.textContent = 'Copied!';
+      const tip = document.createElement('span'); tip.className = 'sp-tip'; tip.textContent = ok === false ? 'Copy blocked' : 'Copied!';
       btn.appendChild(tip); setTimeout(() => tip.remove(), 1700);
     });
   };
