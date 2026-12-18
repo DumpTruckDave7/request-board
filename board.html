@@ -903,7 +903,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-75";
+const BOARD_VERSION="2026.12.17-76";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -960,13 +960,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
 </script>
 <style>
-#askbot{position:fixed;right:22px;bottom:22px;z-index:80;width:66px;height:88px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,28,52,.28));transition:transform .2s}
+#askbot{position:fixed;right:22px;bottom:22px;z-index:80;width:92px;height:123px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,28,52,.28));transition:transform .2s}
 #askbot:hover{transform:translateY(-4px) scale(1.05)}
 #askbot:focus-visible{outline:3px solid #C9A24A;outline-offset:4px;border-radius:50%}
 #askbot svg{width:100%;height:100%}
 #askbot .eye{transform-box:fill-box;transform-origin:center;animation:abBlink 5s infinite}
 #askbot .rays{opacity:0}
-#askbot .tip{position:absolute;right:82px;bottom:40px;background:#0C2545;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:10px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
+#askbot .tip{position:absolute;right:100px;bottom:58px;background:#0C2545;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:10px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
 #askbot:hover .tip,#askbot:focus-visible .tip{opacity:1;transform:none}
 @keyframes abBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){#askbot,#askbot *{animation:none!important;transition:none!important}}
