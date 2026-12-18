@@ -182,13 +182,14 @@ dcMount(Component);
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'sp-overlay';
       ov.style.cssText = 'position:fixed;inset:0;background:rgba(12,28,52,0.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px';
-      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(12,28,52,0.35);font-family:inherit">'
+      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(12,28,52,0.35)">'
         + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><img src="img/icon-skill.png?v=2" width="34" height="34" alt=""><b id="sp-title" style="font-size:17px;color:#0C1C34"></b></div>'
         + '<div style="font-size:13px;color:#4E5869;margin-bottom:10px">Copy this into Claude and fill in the blanks. Claude only asks questions if something is missing.</div>'
         + '<textarea id="sp-text" readonly style="width:100%;height:240px;box-sizing:border-box;font:13px/1.5 Consolas,Menlo,monospace;border:1px solid #C9D7E8;border-radius:10px;padding:12px;resize:vertical"></textarea>'
         + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><span id="sp-msg" style="margin-right:auto;align-self:center;font-size:13px;font-weight:700;color:#2E8B57"></span>'
-        + '<button type="button" id="sp-close" style="border:1px solid #C9D7E8;background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Close</button>'
-        + '<button type="button" id="sp-copy" style="border:0;background:#0C1C34;color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer">Copy</button></div></div>';
+        + '<button type="button" id="sp-close" style="font-family:inherit;border:1px solid #C9D7E8;background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Close</button>'
+        + '<button type="button" id="sp-copy" style="font-family:inherit;border:0;background:#0C1C34;color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer">Copy</button></div></div>';
+      ov.style.fontFamily = getComputedStyle(document.querySelector('main') || document.body).fontFamily;
       document.body.appendChild(ov);
       ov.addEventListener('click', (e) => { if (e.target === ov) ov.style.display = 'none'; });
       ov.querySelector('#sp-close').onclick = () => { ov.style.display = 'none'; };
