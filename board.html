@@ -478,7 +478,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
           <div class="pm-menu" id="pmmenu"><small>View a team member's board</small></div>
         </div>
         <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
-        <button class="btn" onclick="copyDeep()" title="Copy the 90-day deep dive for Claude: reads every line of every email, text and work order and corrects every card. Takes hours."><svg class="i"><use href="#i-layers"/></svg>Deep Dive</button>
+        <button class="btn" onclick="copyDeep()" title="Copy the deep dive for Claude: reads every line of every email, text and work order for the next week not yet covered and corrects every card. Change 1 week to any number of days or weeks."><svg class="i"><use href="#i-layers"/></svg>Deep Dive</button>
         <button class="btn gold"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
       </div>
     </div>
@@ -898,12 +898,12 @@ async function start(){
 function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();saveCard(id,"Reopened","State done to "+i.st)}
 function doneSelected(){const ids=[...sel];ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
 const RULES="\n\nRules for this request: follow the Paragon team skills (paragon-message-writing for every draft). Be direct: no more than 10 sentences, anything past about 5 in short bullets; if it is complex, give me the context and timeline I need to decide. Never send, pay, move money or delete anything without my OK.";
-const withRules=t=>(/Rules for this request:/.test(t)||/^Run my Paragon (daily sync|deep dive)\.$/.test(String(t).trim()))?String(t).trim():String(t).trim()+RULES;
+const withRules=t=>(/Rules for this request:/.test(t)||/^Run my Paragon (daily sync\.|deep dive.*)$/.test(String(t).trim()))?String(t).trim():String(t).trim()+RULES;
 function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").title=c?"Show the right side":"Hide the right side";try{localStorage.setItem("pmRightCol",c?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-72";
+const BOARD_VERSION="2026.12.17-73";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -940,7 +940,7 @@ Part 2: Build my board (90-day first sync)
 Run the paragon-daily-sync skill as my first sync. Read every source back 90 days, not just since yesterday: AppFolio work orders, service requests, texts, ledgers, renewals and bills; my Outlook inbox and Sent Items; Teams chats and my call history; my ClerkChat inbox; SharePoint client folders; and my calendar. Only my properties and work count. Create one card per open item in "PM Task Board Cards" with BoardPM set to "${who}", each with a dated timeline back to when it started, and log every card you add in "PM Task Board Log" with Source "First time sync". Create my board file "Claude Tools/PM Task Board/${who}.json" with the sync time for each system. Before you finish, go back through every card and prove it's still open (my sent replies, other staff's replies, AppFolio ledgers and work order status, SharePoint), and drop anything already handled.
 
 When you're done, give me: how many cards you created by category, any system you couldn't reach and why, and anything you need me to decide. From now on I'll use the regular Sync My Board button.`,"Copied. Paste into Claude for your first-time sync:")}
-function copyDeep(){copyText("Run my Paragon deep dive.","Copied. Paste into Claude. It takes hours and picks up where it left off if it stops:")}
+function copyDeep(){copyText("Run my Paragon deep dive: 1 week back.","Copied. Paste into Claude (change 1 week to any number of days or weeks):")}
 function copySync(){copyText("Run my Paragon daily sync.")}
 let tt,tHover=false;function hideSoon(ms){clearTimeout(tt);tt=setTimeout(()=>{if(!tHover)$("toast").style.display="none"},ms)}
 function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";hideSoon(4500)}
