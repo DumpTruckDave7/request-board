@@ -902,7 +902,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.17-69";
+const BOARD_VERSION="2026.12.17-70";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -921,9 +921,10 @@ How to check (slow and correct beats fast):
 2. If a system won't open or asks for a login, stop at the sign-in so I can log in. If Realm-X times out, read the AppFolio pages directly and try Realm-X once more. If a system still can't be reached, use the stored information (this item's PM Task Board timeline, SharePoint copies, AppFolio pages) and say so.
 3. Before you report, do a second pass: check your answer against a different source than the one that gave it to you (for example, confirm an email with the AppFolio notes or the ledger), and confirm nobody else already handled it, including other staff's replies in texts, ClerkChat, Teams and email.
 4. Don't list every system you checked. Only tell me if a system other than Mitti or Column couldn't be checked, and why. If anything changed your answer on the second pass, tell me what. When it's done, add what you found to the timeline on my PM Task Board, and if the item is finished, mark its card Done with a one-line "How it was solved" summary. If anything touches accounting, make sure the Accounting Request Board is updated (add or update the card, with the PM who manages the property as Requested by); if nothing is billed through Paragon, say so instead of adding a card. If an invoice or file is too large to upload, attach a smaller copy and tell me.`;
-function copyOne(id){copyText(items.find(x=>x.id===id).claude+CHECK_ALL(1),"Copied. Paste into Claude:")}
-function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
-function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+i.claude).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
+function claudeTask(i){if(i.claude&&String(i.claude).trim()&&i.claude!=="undefined")return i.claude;if(i.skill)return "Run the "+i.skill+" skill.";const nx=String(i.next||"").replace(/^Next:\s*/i,"").trim();return [i.task,i.prop?"at "+i.prop+".":"",nx?"Next step: "+nx+".":""].filter(Boolean).join(" ").replace(/\.\./g,".")}
+function copyOne(id){copyText(claudeTask(items.find(x=>x.id===id))+CHECK_ALL(1),"Copied. Paste into Claude:")}
+function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
+function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 
 function copyFirst(){const who=me||"[your full name]";copyText(`This is my FIRST TIME syncing the Paragon PM Task Board. I am ${who}. Get me connected, then build my board from the last 90 days. Go step by step and stop whenever you need me to sign in or approve something, then keep going.
 
