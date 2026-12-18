@@ -88,7 +88,7 @@ main a{cursor:pointer}
 <h2 style="margin: 0; font-size: 20px; font-weight: 700">Guides and skills</h2>
 <span style="font-size: 13px; font-weight: 700; color: #2E3A4E">{{summary}}</span>
 </div>
-<p style="margin: -12px 0 0; font-size: 14px; color: #2E3A4E">Every step should have a how-to guide and a Claude skill. Each card shows where both stand. Dashed cards are guides that still need to be written.</p>
+<p style="margin: -12px 0 0; font-size: 14px; color: #2E3A4E">Every step should have a how-to guide and a Claude skill. Each card shows where both stand. Green cards have both the guide and the skill done. Dashed cards are guides that still need to be written.</p>
 <sc-for list="{{sections}}" as="sec">
 <h3 style="margin: 10px 0 0; font-size: 17px; font-weight: 700">{{sec.title}}</h3>
 <p style="margin: -16px 0 0; font-size: 13px; color: #4E5869">{{sec.sub}}</p>
@@ -130,8 +130,10 @@ class Component extends DCLogic {
     const all = sections.flatMap((x) => x.guides);
     const gDone = all.filter((g) => g.gstat === 'tested' || g.gstat === 'draft' || g.gstat === 'in14').length;
     const sDone = all.filter((g) => g.sstat === 'built' || g.sstat === 'testing').length;
-    const deco = (g) => ({ ...g, ...gTags[g.gstat], ...sTags[g.sstat], needed: !g.href, has: !!g.href, label: (g.step ? g.step + ' \u00b7 ' : '') + (g.doc ? 'GUIDE ' + g.doc + ' \u00b7 ' : '') + g.cat.toUpperCase(), border: g.href ? '1px solid #C9D7E8' : '1.5px dashed #B9C6D8', bg: g.href ? 'linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%)' : 'rgba(255,255,255,0.72)' });
-    return { docs, summary: gDone + ' of ' + all.length + ' guides written \u00b7 ' + sDone + ' of ' + all.length + ' skills built', sections: sections.map((x) => ({ ...x, guides: x.guides.map(deco) })) };
+    const isDone = (g) => !!g.href && (g.gstat === 'tested' || g.gstat === 'draft' || g.gstat === 'in14') && (g.sstat === 'built' || g.sstat === 'testing');
+    const bothDone = all.filter(isDone).length;
+    const deco = (g) => ({ ...g, ...gTags[g.gstat], ...sTags[g.sstat], needed: !g.href, has: !!g.href, label: (g.step ? g.step + ' \u00b7 ' : '') + (g.doc ? 'GUIDE ' + g.doc + ' \u00b7 ' : '') + g.cat.toUpperCase(), border: isDone(g) ? '2px solid #2E8B57' : (g.href ? '1px solid #C9D7E8' : '1.5px dashed #B9C6D8'), bg: isDone(g) ? 'linear-gradient(180deg, #EEF9F2 0%, #CFEBDA 100%)' : (g.href ? 'linear-gradient(180deg, #F3F7FC 0%, #DCE6F3 100%)' : 'rgba(255,255,255,0.72)') });
+    return { docs, summary: bothDone + ' of ' + all.length + ' done (guide and skill) \u00b7 ' + gDone + ' of ' + all.length + ' guides written \u00b7 ' + sDone + ' of ' + all.length + ' skills built', sections: sections.map((x) => ({ ...x, guides: x.guides.map(deco) })) };
   }
 }
 
