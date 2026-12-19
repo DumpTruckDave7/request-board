@@ -42,6 +42,7 @@ main a{cursor:pointer}
   #dc-root div[style*="align-items: flex-end; text-align: right"]{align-items:flex-start !important;text-align:left !important}
 }
 </style>
+<script src="gate.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
 <script src="dc-lite.js"></script>
 </head>
@@ -150,34 +151,8 @@ class Component extends DCLogic {
       btn: this.state.copied === id ? 'Copied' : 'Copy',
       copy: () => { try { navigator.clipboard.writeText(value); } catch (e) {} this.setState({ copied: id }); }
     });
-    const groups = [
-      { title: 'Company', icon: 'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M3 21h18M8 8h3M8 12h3M8 16h3', rows: [
-        mk('main', 'Main Office Line', '(402) 868-8561'),
-        mk('line', 'Applicant Line (Text)', '575-900-2642'),
-        mk('after', 'After Hours (Abodea)', '(844) 772-8921'),
-        mk('addr', 'Mailing Address', '1408 Fort Crook Rd S, Ste 300, Bellevue, NE 68005'),
-        mk('web', 'Website', 'propertieswithparagon.com'),
-        mk('rev', 'Google Reviews Link', 'https://g.page/r/CR89jL5kx6ZdEBM/review')
-      ] },
-      { title: 'Legal and Licensing', icon: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9c-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5l4.5-4.5', rows: [
-        mk('ent', 'Legal Entity', 'Paragon Management LLC, DBA Paragon Property Management'),
-        mk('ne', 'Nebraska Brokerage Name', 'Paragon Realty LLC'),
-        mk('ein', 'EIN', '[removed]'),
-        mk('licne', 'Nebraska Broker License', '20240665'),
-        mk('licco', 'Colorado Broker License', 'IR.100107144'),
-        mk('licnm', 'New Mexico Broker License', 'QB REC-2024-0219'),
-        mk('w9', 'W-9', 'Signed 12/31/2025', 'https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Legal/20251231%20-%20W-9%20-%20signed.pdf'),
-        mk('coi', 'Certificate of Insurance', 'Dated 11/18/2025', 'https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Insurance/20251118%20-%20Certificate%20of%20Liability%20Insurance.pdf')
-      ] }
-    ];
-    const staff = [
-      { name: 'David Tyree', role: 'Co-Founder and COO', phone: '[removed]', email: 'David.Tyree@propertieswithparagon.com' },
-      { name: 'Eric Bonick', role: 'CEO, Co-Founder and Broker', phone: '[removed]', email: 'Eric.Bonick@propertieswithparagon.com' },
-      { name: 'Matthew Nelson', role: 'Property Manager (NE, CO, NM)', phone: '[removed]', email: 'Matthew.Nelson@propertieswithparagon.com' },
-      { name: 'Brian Fidler', role: 'Property Manager', phone: '[removed]', email: 'Brian.Fidler@propertieswithparagon.com' },
-      { name: 'Biquiana Rivas', role: 'Property Manager', phone: '[removed]', email: 'Biquiana.Rivas@propertieswithparagon.com' },
-      { name: 'Matthew Asher', role: 'Maintenance Technician', phone: '[removed]', email: 'Matthew.Asher@propertieswithparagon.com' }
-    ];
+    const groups = [{ title: "Company", icon: "M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M3 21h18M8 8h3M8 12h3M8 16h3", rows: [] }, { title: "Legal and Licensing", icon: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9c-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5l4.5-4.5", rows: [] }];
+    const staff = [];
     const cp = (id, v) => () => { try { navigator.clipboard.writeText(v); } catch (e) {} this.setState({ copied: id }); setTimeout(() => { if (this.state.copied === id) this.setState({ copied: '' }); }, 1500); };
     const staffV = staff.map((p, k) => ({ ...p,
       phoneLbl: this.state.copied === 'ph' + k ? 'Copied' : p.phone, emailLbl: this.state.copied === 'em' + k ? 'Copied' : p.email,
@@ -197,7 +172,7 @@ class Component extends DCLogic {
       const asof = last ? 'Updated ' + last.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1') : '';
       return { groups: lg.map((g, i) => ({ ...g, isCompany: i === 0 })), staff: ls, asof };
     }
-    return { groups: groups.map((g, i) => ({ ...g, isCompany: i === 0 })), staff: staffV, asof: 'Updated 12/03/2026' };
+    return { groups: groups.map((g, i) => ({ ...g, isCompany: i === 0 })), staff: staffV, asof: '' };
   }
 }
 
