@@ -4,12 +4,12 @@ name: AppFolio work orders
 # unchanged, to SharePoint (Claude Tools/AppFolio Feed/work_orders.json).
 # Nothing is committed to this public repo, and the log shows only counts.
 #
-# Manual runs only for now. The 15-minute schedule is turned on after the
-# rows are checked against AppFolio's Work Orders screen:
-#   schedule:
-#     - cron: "4,19,34,49 * * * *"   # every 15 min, off the top of the hour
+# Runs every 15 minutes, off the top of the hour (GitHub delays or drops
+# some scheduled runs at :00). Can also be started by hand from the Actions tab.
 
 on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
 
 permissions:
