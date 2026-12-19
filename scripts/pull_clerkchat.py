@@ -39,6 +39,7 @@ def main():
     doc = {"fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
            "source": "ClerkChat public API, last %d days" % DAYS, "row_count": len(rows), "results": rows}
     content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
+    wo.upload(json.dumps({'fetched_at': doc['fetched_at'], 'row_count': doc['row_count']}).encode(), 'clerkchat_status.json')
     print(f"SharePoint {wo.upload(content, 'clerkchat.json')}, saved clerkchat.json ({len(content)} bytes)")
 
 
