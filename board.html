@@ -1059,7 +1059,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-117";
+const BOARD_VERSION="2026.12.19-118";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1117,15 +1117,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
 </script>
 <style>
-#askbot{position:fixed;right:22px;bottom:22px;z-index:38;touch-action:none;width:132px;height:178px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,28,52,.28));transition:transform .2s}
+#askbot{position:fixed;right:22px;bottom:22px;z-index:38;touch-action:none;width:110px;height:148px;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(12,28,52,.28));transition:transform .2s}
 #askbot:hover{transform:translateY(-4px) scale(1.05)}
 #askbot:focus-visible{outline:3px solid #C9A24A;outline-offset:4px;border-radius:50%}
 #askbot svg{width:100%;height:100%}
 #askbot .eye{transform-box:fill-box;transform-origin:center;animation:abBlink 5s infinite}
 #askbot .rays{opacity:0}
-#askbot .tip{position:absolute;right:140px;bottom:84px;background:#0C2545;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:10px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
+#askbot .tip{position:absolute;right:118px;bottom:70px;background:#0C2545;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:10px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
 #askbot:hover .tip,#askbot:focus-visible .tip{opacity:1;transform:none}
-#abhide{position:fixed;right:134px;bottom:168px;z-index:39;width:26px;height:26px;border-radius:50%;border:0;background:#0C2545;color:#fff;font-size:15px;line-height:26px;cursor:pointer;opacity:0;transition:opacity .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#abhide{position:fixed;right:112px;bottom:140px;z-index:39;width:26px;height:26px;border-radius:50%;border:0;background:#0C2545;color:#fff;font-size:15px;line-height:26px;cursor:pointer;opacity:0;transition:opacity .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #askbot:hover~#abhide,#abhide:hover,#abhide:focus-visible{opacity:1}
 #abshow{position:fixed;right:0;bottom:40px;z-index:38;border:0;background:#0C2545;color:#fff;font:600 13px Montserrat,system-ui,sans-serif;padding:8px 12px 8px 14px;border-radius:10px 0 0 10px;cursor:pointer;display:none;box-shadow:0 4px 12px rgba(12,28,52,.25)}
 body.nobolt #askbot,body.nobolt #abhide{display:none}body.nobolt #abshow{display:block}
@@ -1133,7 +1133,7 @@ body.nobolt #askbot,body.nobolt #abhide{display:none}body.nobolt #abshow{display
 #askbot.party .armdn{opacity:0}#askbot.party .armup{opacity:1}
 #askbot.party{animation:abHop .45s ease-out 3}
 #askbot.party .rays{animation:abRays .45s ease-out 3}
-#askbot .yay{position:absolute;right:136px;bottom:120px;background:#C9A24A;color:#0C2545;font:800 14px Montserrat,system-ui,sans-serif;white-space:nowrap;padding:7px 11px;border-radius:12px 12px 2px 12px;opacity:0;transform:scale(.6);transform-origin:right bottom;transition:.18s;pointer-events:none}
+#askbot .yay{position:absolute;right:114px;bottom:100px;background:#C9A24A;color:#0C2545;font:800 14px Montserrat,system-ui,sans-serif;white-space:nowrap;padding:7px 11px;border-radius:12px 12px 2px 12px;opacity:0;transform:scale(.6);transform-origin:right bottom;transition:.18s;pointer-events:none}
 #askbot.party .yay{opacity:1;transform:none}
 @keyframes abHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-3deg)}70%{transform:translateY(-4px) rotate(2deg)}}
 @keyframes abRays{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
@@ -1170,7 +1170,7 @@ body.nobolt #askbot,body.nobolt #abhide{display:none}body.nobolt #abshow{display
 <button id="abshow" type="button" title="Bring Bolt back" onclick="hideBolt(false)">Bolt</button>
 <script>
 (function(){const b=document.getElementById("askbot"),x=document.getElementById("abhide");if(!b)return;
- const place=(r,bt)=>{r=Math.max(0,Math.min(innerWidth-132,r));bt=Math.max(0,Math.min(innerHeight-178,bt));b.style.right=r+"px";b.style.bottom=bt+"px";if(x){x.style.right=(r+108)+"px";x.style.bottom=(bt+142)+"px"}return [r,bt]};
+ const place=(r,bt)=>{r=Math.max(0,Math.min(innerWidth-110,r));bt=Math.max(0,Math.min(innerHeight-148,bt));b.style.right=r+"px";b.style.bottom=bt+"px";if(x){x.style.right=(r+90)+"px";x.style.bottom=(bt+118)+"px"}return [r,bt]};
  try{localStorage.removeItem("boltPos")}catch(e){}
  let d=null,moved=false;
  b.addEventListener("pointerdown",e=>{if(e.button!==0)return;const rc=b.getBoundingClientRect();d={sx:e.clientX,sy:e.clientY,r:innerWidth-rc.right,bt:innerHeight-rc.bottom};moved=false;b.setPointerCapture(e.pointerId)});
