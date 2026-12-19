@@ -11,6 +11,7 @@ Output file (SharePoint: Claude Tools/AppFolio Feed/work_orders.json):
 "results" is exactly what the AppFolio Reports API returned, pages joined.
 """
 import base64
+import hashlib
 import datetime
 import json
 import os
@@ -151,7 +152,10 @@ def main():
     up = upload(content)
     print(f"SharePoint {up}, saved {FILE_NAME} ({len(content)} bytes)")
     ids = [{"sr": r.get("service_request_id"), "wo": r.get("work_order_id"),
-            "number": r.get("work_order_number"), "status": r.get("status")} for r in rows]
+            "number": r.get("work_order_number"), "status": r.get("status"),
+            # fingerprint of every field in the report row: changes when anything AppFolio reports changes
+            "fp": hashlib.sha1(json.dumps(r, sort_keys=True, default=str).encode()).hexdigest()[:12]}
+           for r in rows]
     small = json.dumps({"fetched_at": doc["fetched_at"], "work_orders": ids}).encode()
     print(f"SharePoint {upload(small, 'wo_ids.json')}, saved wo_ids.json ({len(ids)} ids)")
 
