@@ -63,7 +63,7 @@ def main():
            "row_count": len(out), "results": out}
     content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
     wo.upload(json.dumps({'fetched_at': doc['fetched_at'], 'row_count': doc['row_count']}).encode(), 'mail_status.json')
-    print(f"SharePoint {wo.upload(content, 'mail.json')}, saved mail.json ({len(content)} bytes)")
+    print(f"SharePoint {wo.upload(content, 'Private/mail.json')}, saved Private/mail.json ({len(content)} bytes)")
 
 
 if __name__ == "__main__":
