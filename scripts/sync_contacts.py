@@ -224,8 +224,9 @@ def body_for(key, w):
 
 
 def existing(mb):
-    ex = f"$expand=singleValueExtendedProperties($filter=id eq '{KEY_PROP}' or id eq '{HASH_PROP}')"
-    url = f"/users/{urllib.parse.quote(mb)}/contacts?$select=id,displayName,mobilePhone,homePhones,businessPhones,categories&$top=250&{ex}"
+    url = (f"/users/{urllib.parse.quote(mb)}/contacts?" + urllib.parse.urlencode({
+        "$select": "id,displayName,mobilePhone,homePhones,businessPhones,categories", "$top": "250",
+        "$expand": f"singleValueExtendedProperties($filter=id eq '{KEY_PROP}' or id eq '{HASH_PROP}')"}, quote_via=urllib.parse.quote))
     out = []
     while url:
         s, page = req("GET", url)
