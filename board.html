@@ -422,6 +422,17 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
  .dr-head{position:relative}
  .row,#fu>div,#dl>div,.grp,.chip,.stat{cursor:pointer}
 }
+
+/* burn-on-done */
+.row.item.burning{position:relative;overflow:hidden;pointer-events:none;animation:burnRow 1.25s ease-in forwards}
+.row.item.burning>*{animation:char 1s ease-in forwards}
+.row.item.burning::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,#2b0d00 0%,#b32000 25%,#ff6a00 55%,#ffcf3a 80%,rgba(255,220,80,0) 100%);filter:blur(1px);animation:flameUp 1.1s ease-in forwards}
+.ember{position:fixed;width:6px;height:6px;border-radius:50%;background:#ffb02e;box-shadow:0 0 8px 3px #ff5a00;pointer-events:none;z-index:9999;animation:emberUp var(--t,900ms) ease-out forwards}
+@keyframes flameUp{0%{height:0;opacity:.9}55%{height:140%;opacity:1}100%{height:140%;opacity:0}}
+@keyframes char{0%{filter:none}50%{filter:sepia(1) saturate(4) hue-rotate(-20deg) brightness(.7)}100%{filter:brightness(0);opacity:0}}
+@keyframes burnRow{0%,70%{max-height:120px;opacity:1}100%{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin:0;border-width:0}}
+@keyframes emberUp{to{transform:translate(var(--dx),-90px) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.row.item.burning,.row.item.burning>*,.row.item.burning::after{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -795,7 +806,7 @@ function moveTip(e){const t=document.getElementById("tip");if(!t)return;const w=
 function hideTip(){const t=document.getElementById("tip");if(t)t.style.display="none"}
 function row(i){
   const red=i.st==="over";
-  return `<div class="row item ${open===i.id?"active":""}" onclick="openDr(${i.id})">
+  return `<div class="row item ${open===i.id?"active":""}" data-rid="${i.id}" onclick="openDr(${i.id})">
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
    <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${i.priority==="high"?`<span class="tag red" style="margin-right:6px;vertical-align:2px">Priority</span>`:""}${esc(i.prop)}${afL(i,"Property")}</b><small>${esc(taskTxt(i))}</small></span></span>
    <span class="cell c-facts facts">${factLine(i)}</span>
@@ -827,7 +838,11 @@ function updBatch(){$("batch").classList.toggle("show",sel.size>0);$("batchN").t
 $("cball").onchange=e=>{filtered().forEach(i=>e.target.checked?sel.add(i.id):sel.delete(i.id));render()};
 function clearSel(){sel.clear();render()}
 const stamp=()=>new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
-function done(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();saveCard(id,"Marked done","State "+i.prev+" to done")}
+function burnRows(ids,then){const els=ids.map(id=>document.querySelector('.row.item[data-rid="'+id+'"]')).filter(Boolean);if(!els.length||matchMedia("(prefers-reduced-motion:reduce)").matches){then();return}
+ els.forEach(el=>{el.classList.add("burning");const r=el.getBoundingClientRect();for(let k=0;k<14;k++){const e=document.createElement("span");e.className="ember";e.style.left=(r.left+Math.random()*r.width)+"px";e.style.top=(r.top+r.height*(.4+Math.random()*.6))+"px";e.style.setProperty("--dx",(Math.random()*60-30)+"px");e.style.setProperty("--t",(700+Math.random()*600)+"ms");e.style.animationDelay=(Math.random()*500)+"ms";document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}});
+ setTimeout(then,1250)}
+function done(id){burnRows([id],()=>done0(id))}
+function done0(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();saveCard(id,"Marked done","State "+i.prev+" to done")}
 const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
 function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
@@ -925,14 +940,15 @@ async function start(){
   if(account)await go();
 }
 function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();saveCard(id,"Reopened","State done to "+i.st)}
-function doneSelected(){const ids=[...sel];ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
+function doneSelected(){const ids=[...sel];burnRows(ids,()=>doneSel0(ids))}
+function doneSel0(ids){ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
 const RULES="\n\nRules for this request: follow the Paragon team skills (paragon-message-writing for every draft). Be direct: no more than 10 sentences, anything past about 5 in short bullets; if it is complex, give me the context and timeline I need to decide. Never send, pay, move money or delete anything without my OK.";
 const withRules=t=>(/Rules for this request:/.test(t)||/^Run my Paragon (daily sync\.|deep dive.*)$/.test(String(t).trim()))?String(t).trim():String(t).trim()+RULES;
 function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").title=c?"Show the right side":"Hide the right side";try{localStorage.setItem("pmRightCol",c?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.18-89";
+const BOARD_VERSION="2026.12.19-90";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
