@@ -32,7 +32,7 @@ def main():
         data = j.get("data") or []
         total = j.get("total", total)
         rows.extend(data)
-        if not data or len(data) < 50 or (total is not None and len(rows) >= total):
+        if not data or (total is not None and len(rows) >= total):
             break
         page += 1
     print(f"ClerkChat 200, {len(rows)} messages ({page} page(s), total {total})")
