@@ -655,8 +655,14 @@ const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-
  FOLDER:"Claude Tools/PM Task Board",SHARED:"Claude Tools/PM Task Board Shared/Shared Sources.json"};
 let shared={sources:[]};
 function visSources(){return allSources().filter(x=>!/company info/i.test(x.name||""))}
-function allSources(){const own=(data.sources||[]).map(x=>({...x}));(shared.sources||[]).forEach(sh=>{const i=own.findIndex(x=>x.name===sh.name);const mine=own[i];const newer=!mine||!mine.last||(sh.last&&new Date(sh.last)>new Date(mine.last));const v={...(newer?sh:mine),shared:true,by:newer?sh.by:(mine.by||"")};if(i<0)own.push(v);else own[i]=v});return own}
-async function loadShared(){try{const r=await fetch(fpath(CFG.SHARED)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(r.ok)shared=await r.json()}catch(e){}}
+/* Column is read automatically every 15 minutes by a GitHub Action (read-only key) into column.json; its fetched_at is the sync time. */
+const COLFEED="Claude Tools/AppFolio Feed/column.json";let COLAT="",COLN=null,COLMOD="";
+async function loadColumnStatus(){try{const H={Authorization:"Bearer "+await token()};const m=await fetch(fpath(COLFEED)+"?$select=lastModifiedDateTime&t="+Date.now(),{headers:H,cache:"no-store"});if(!m.ok)return;const mod=(await m.json()).lastModifiedDateTime||"";if(mod&&mod===COLMOD)return;
+ const r=await fetch(fpath(COLFEED)+"/content?t="+Date.now(),{headers:H,cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.fetched_at){COLAT=j.fetched_at;COLN=j.counts||null;COLMOD=mod}}catch(e){}}
+function colSource(base){const n=COLN||{};const tr=Object.keys(n).filter(k=>k!=="bank_accounts").reduce((a,k)=>a+(+n[k]||0),0);
+ return {...(base||{}),name:"Column",ok:true,last:COLAT,auto:true,shared:false,by:"",note:"Read automatically every 15 minutes with a read-only key"+(COLN?": "+(n.bank_accounts||0)+" bank accounts and "+tr+" transfers from the last 30 days.":".")}}
+function allSources(){const own=(data.sources||[]).map(x=>({...x}));(shared.sources||[]).forEach(sh=>{const i=own.findIndex(x=>x.name===sh.name);const mine=own[i];const newer=!mine||!mine.last||(sh.last&&new Date(sh.last)>new Date(mine.last));const v={...(newer?sh:mine),shared:true,by:newer?sh.by:(mine.by||"")};if(i<0)own.push(v);else own[i]=v});if(COLAT){const c=own.findIndex(x=>x.name==="Column");if(c<0)own.push(colSource());else own[c]=colSource(own[c])}return own}
+async function loadShared(){try{const r=await fetch(fpath(CFG.SHARED)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(r.ok)shared=await r.json()}catch(e){}await loadColumnStatus()}
 const SCOPES=["Sites.ReadWrite.All"];
 const PEOPLE={david:"David Tyree",eric:"Eric Bonick",brian:"Brian Fidler",matthew:"Matt Nelson",matt:"Matt Nelson",biquiana:"Biquiana Rivas"};
 const ADMINS=["David Tyree","Eric Bonick"];
@@ -763,7 +769,7 @@ function srcInfo(k,stage){const x=visSources()[k];if(!x)return;clearInterval(src
   <div class="sp-wait"><span class="sp-spin"></span>Watching for Claude to finish. This updates on its own.</div>
   <div class="sp-row"><button class="btn" onclick="copyText(window._srcPrompt,'Copied again. Paste into Claude:')">Copy again</button><button class="btn" onclick="closeSrc()">Close</button></div>`}
  else if(stage==="ok"){body=`<div class="sp-done">&#10003; ${esc(x.name)} is reconnected. Your board is up to date.</div><div class="sp-row"><button class="btn gold" onclick="closeSrc()">Done</button></div>`}
- else if(ok){body=info+`<p class="sp-p">Nothing to do. Claude reads ${esc(x.name)} every time your board syncs.</p><div class="sp-row"><button class="btn" onclick="closeSrc()">Close</button></div>`}
+ else if(ok){body=info+`<p class="sp-p">${x.auto?`Nothing to do. ${esc(x.name)} is read automatically every 15 minutes, no sign-in needed.`:`Nothing to do. Claude reads ${esc(x.name)} every time your board syncs.`}</p><div class="sp-row"><button class="btn" onclick="closeSrc()">Close</button></div>`}
  else{body=info+`<p class="sp-p">${man?esc(x.name)+" is connected by hand for now. One click copies the request; paste it into Claude and it signs in to "+esc(x.name)+" (stopping if you need to log in) and pulls everything since the last sync.":"Claude needs to get back into "+esc(x.name)+". One click copies the request; paste it into Claude and it handles the rest, stopping only if you need to sign in."}</p>
   <div class="sp-row"><button class="btn gold sp-big" onclick="startReconnect(${k})">${man?"Connect "+esc(x.name)+" with Claude":"Reconnect with Claude"}</button><button class="btn" onclick="closeSrc()">Not now</button></div>`}
  $("mdl").innerHTML=head+body;$("mbg").classList.add("open")}

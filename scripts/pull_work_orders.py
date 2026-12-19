@@ -106,10 +106,10 @@ def graph_token():
     return json.loads(raw)["access_token"]
 
 
-def upload(content):
+def upload(content, file_name=FILE_NAME):
     token = graph_token()
     base = (f"https://graph.microsoft.com/v1.0/drives/{DRIVE_ID}"
-            f"/items/{FOLDER_ID}:/{FILE_NAME}:")
+            f"/items/{FOLDER_ID}:/{file_name}:")
     auth = {"Authorization": "Bearer " + token}
     if len(content) <= SIMPLE_UPLOAD_MAX:
         req = urllib.request.Request(

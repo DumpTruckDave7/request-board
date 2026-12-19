@@ -1,0 +1,37 @@
+name: Column feed
+
+# Reads Column with a View Only key (GET requests only) and saves the result,
+# unchanged, to SharePoint (Claude Tools/AppFolio Feed/column.json): every bank
+# account with balances, plus transfers and check deposits from the last 30
+# days. Nothing is committed to this public repo, and the log shows only counts.
+#
+# Runs every 15 minutes at :09, :24, :39, :54, off the top of the hour and
+# apart from the AppFolio feed. Can also be started by hand from the Actions tab.
+
+on:
+  schedule:
+    - cron: "9,24,39,54 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: column-feed
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Read Column and save to SharePoint
+        run: python3 scripts/pull_column.py
+        env:
+          COLUMN_API_KEY: ${{ secrets.COLUMN_API_KEY }}
+          MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
