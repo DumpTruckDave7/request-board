@@ -581,6 +581,7 @@ const CATS=[
  {k:"wo",n:"Work Orders",chip:"Work Orders",ic:"i-woic"},
  {k:"inv",n:"Invoicing & Close-outs",chip:"Invoicing",ic:"i-doc"},
  {k:"del",n:"Delinquency",chip:"Delinquency",ic:"i-alert"},
+ {k:"ins",n:"Owner Insurance",chip:"Insurance",ic:"i-doc"},
  {k:"lease",n:"Leasing & Prospects",chip:"Leasing",ic:"i-house"},
  {k:"ren",n:"Renewals & Move-ins/outs",chip:"Renewals",ic:"i-renew"},
  {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
@@ -644,6 +645,7 @@ const dueKey=i=>i.due?String(i.due):i.checkIn?String(i.checkIn):"9999-12-31";
 function norm(){const now=Date.now();items.forEach(i=>{if(isSk(i)){skNorm(i);return}if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
  const sent=i.noReplySince?new Date(i.noReplySince).getTime():NaN;i.noReplyHrs=isNaN(sent)?null:Math.floor((now-sent)/36e5);
  if(i.checkIn&&!i.due&&["move","over","today"].includes(i.st))i.st=i.checkIn<=TODAY?"today":"move";
+ if(i.warnOn&&["move","wait"].includes(i.st)&&dueDay(i.warnOn)<=TODAY&&!(i.due&&dueDay(i.due)<TODAY))i.st="today";
  i.waitLate=i.st==="wait"&&((i.noReplyHrs!==null&&i.noReplyHrs>=48)||(!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)))})}
 const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
 const stIcon=st=>`<span class="sti" style="background:${ST_COLOR[st]}"><svg class="i"><use href="#${ST_ICON[st]}"/></svg></span>`;
@@ -930,7 +932,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.18-88";
+const BOARD_VERSION="2026.12.18-89";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
