@@ -1025,7 +1025,7 @@ async function loadTeams(popup){if(!account)return;const owner=(data&&data.pm)||
    out.push({chatId:c.id,topic:c.topic||"",type:c.chatType,webUrl:c.webUrl,last:c.lastMessagePreview.createdDateTime,messages:msgs})}catch(x){}}));
   out.sort((a,b)=>String(b.last).localeCompare(String(a.last)));TEAMS=out;TEAMSAT=new Date().toISOString();render()}catch(e){}}
 async function connectTeams(){await loadTeams(true)}
-(function(){const _r=render;render=function(){const v=_r.apply(this,arguments);try{if(TEAMSNEED&&((data&&data.pm)||me)===me&&$("dl")&&!document.getElementById("teamsConnect")){$("dl").insertAdjacentHTML("afterbegin",`<button id="teamsConnect" class="more" style="margin-bottom:8px" onclick="connectTeams()">Connect my Teams chats</button>`)}}catch(e){}return v}})();
+(function(){const _r=render;render=function(){const v=_r.apply(this,arguments);try{const tb=document.getElementById("teamsConnect");if(TEAMSNEED&&((data&&data.pm)||me)===me){if(!tb){const at=document.querySelector('[onclick="addTask()"]');if(at)at.insertAdjacentHTML("afterend",`<button id="teamsConnect" class="${at.className}" style="background:#F2C14E;color:#032341;border-color:#C9A24A" onclick="connectTeams()">Connect my Teams chats</button>`)}}else if(tb)tb.remove()}catch(e){}return v}})();
 setTimeout(function liveLoop(){if(typeof account!=="undefined"&&account&&typeof data!=="undefined"&&data){if(!LIVECAL)loadCal(false);loadTeams(false);setTimeout(liveLoop,5*60*1000)}else setTimeout(liveLoop,3000)},4000);
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
@@ -1151,7 +1151,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-139";
+const BOARD_VERSION="2026.12.19-140";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
