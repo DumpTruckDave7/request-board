@@ -1,4 +1,4 @@
-# schedule owner: DumpTruckDave7
+# schedule owner: DumpTruckDave7 (saved on GitHub)
 name: AppFolio work orders
 
 # Pulls open work orders from the AppFolio Reports API and saves them,
