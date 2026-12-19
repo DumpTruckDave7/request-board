@@ -1,0 +1,37 @@
+# schedule owner: DumpTruckDave7 (saved on GitHub)
+name: Paragon contacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry = build and check only, write = update Outlook contacts"
+        default: dry
+  repository_dispatch:
+    types: [contacts]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contacts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Build the contact list and update staff contacts
+        run: python3 scripts/sync_contacts.py
+        env:
+          MODE: ${{ github.event.inputs.mode || github.event.client_payload.mode || 'dry' }}
+          APPFOLIO_DB: ${{ secrets.APPFOLIO_DB }}
+          APPFOLIO_CLIENT_ID: ${{ secrets.APPFOLIO_CLIENT_ID }}
+          APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
+          MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
