@@ -1,4 +1,4 @@
-# schedule owner: DumpTruckDave7
+# schedule owner: DumpTruckDave7 (saved on GitHub)
 name: Column feed
 
 # Reads Column with a View Only key (GET requests only) and saves the result,
