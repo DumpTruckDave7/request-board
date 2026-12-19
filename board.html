@@ -1092,7 +1092,7 @@ async function withMessages(list){try{const M=await loadMsgSources();const st=x=
   const people=[c.tenant,c.owner].filter(Boolean).join(" ; ");const pt=toks(people);const ph=new Set(),em=new Set();
   const addP=r=>{phones(r.phone_numbers).forEach(p=>ph.add(p));String(r.emails||r.email||"").toLowerCase().split(/[ ,;]+/).filter(e=>e.includes("@")).forEach(e=>em.add(e))};
   M.td.filter(r=>st(r.property_street||r.property_name)===street&&!/past/i.test(r.status||"")).forEach(addP);
-  M.od.filter(r=>(c.af&&String(r.owner_id)===String(c.af.owner))||(pt.length&&toks(r.name).filter(t=>pt.includes(t)).length>=2)).forEach(addP);
+  M.od.filter(r=>((c.af&&String(r.owner_id)===String(c.af.owner))||(pt.length&&toks(r.name).filter(t=>pt.includes(t)).length>=2))&&String(r.properties_owned||"").split(/[,;\n]/).filter(x=>x.trim()).length<=1).forEach(addP);
   const out=[];
   M.af.forEach(r=>{const hit=(r.property&&st(r.property.name||r.property.address)===street)||(c.af&&((r.party_type==="tenant"&&String(r.party_id)===String(c.af.tenant))||(r.party_type==="owner"&&String(r.party_id)===String(c.af.owner))||(r.party_type==="vendor"&&String(r.party_id)===String(c.af.vendor))))||ph.has(String(r.remote_number||"").replace(/\D/g,"").slice(-10));if(hit&&(r.body||r.media_count))out.push({at:r.at,ch:"AppFolio text",who:/inbound/.test(r.direction)?r.party_name:(r.sender_user||"Paragon")+" to "+r.party_name,text:r.body||"(photo)"})});
   M.cc.forEach(r=>{const mem=(r.members||[]).map(x=>String(x).replace(/\D/g,"").slice(-10));const hit=mem.some(p=>ph.has(p))||(r.body&&r.body.toLowerCase().includes(street));if(hit&&r.body)out.push({at:r.created||r.timestamp,ch:"ClerkChat",who:r.inbound?(r.sender||"them"):(r.sentByName||"Paragon"),text:r.body})});
@@ -1180,7 +1180,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-141";
+const BOARD_VERSION="2026.12.19-142";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
