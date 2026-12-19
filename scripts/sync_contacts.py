@@ -153,7 +153,7 @@ def build():
         add(f"v{v.get('vendor_id')}", f"{co} - Vendor" + (f" - {trade}" if trade else ""), co, "Vendor",
             "Paragon Vendor", trade, phones(v.get("phone_numbers")), v.get("email") or "", "AppFolio vendors")
     n_pro = prospects(add)
-    carry = (sp_json(f"{CS}/inputs/carryover.json") or {}).get("contacts") or []
+    carry = (sp_json(f"{FEED}/Contacts/carryover.json") or {}).get("contacts") or []
     cutoff = (datetime.date.today() - datetime.timedelta(days=TENANT_PROSPECT_DAYS)).isoformat()
     have_phone = {p[1] for w in want.values() for p in w["phones"]}
     n_car = 0
@@ -181,7 +181,7 @@ def prospects(add):
     lst = next((l for l in lists.get("value", []) if re.search(r"prospect|onboarding", l["displayName"], re.I)
                 and not re.search(r"tenant", l["displayName"], re.I)), None)
     if not lst:
-        print("prospect list: not found")
+        print("prospect list: not found among " + "; ".join(sorted(l["displayName"] for l in lists.get("value", []))))
         return 0
     url, n, keys = f"/sites/{SITE}/lists/{lst['id']}/items?$expand=fields&$top=200", 0, set()
     while url:
@@ -285,10 +285,10 @@ def main():
     want = build()
     stats = [sync_mailbox(mb, want) for mb in STAFF]
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-    sp_put(f"{CS}/contact_list.json", {"built_at": now, "mode": MODE, "count": len(want),
+    sp_put(f"{FEED}/Contacts/contact_list.json", {"built_at": now, "mode": MODE, "count": len(want),
                                         "contacts": [{"key": k, **v} for k, v in sorted(want.items(), key=lambda x: x[1]["display"])]})
     ok = all("error" not in s for s in stats)
-    sp_put(f"{CS}/sync_status.json", {"at": now, "mode": MODE, "ok": ok, "count": len(want), "mailboxes": stats})
+    sp_put(f"{FEED}/Contacts/sync_status.json", {"at": now, "mode": MODE, "ok": ok, "count": len(want), "mailboxes": stats})
 
 
 if __name__ == "__main__":
