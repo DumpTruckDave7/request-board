@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Pull more AppFolio reports (labor, billables, money, leases, people) and save
+each one, unchanged, to SharePoint "Claude Tools/AppFolio Feed/<report>.json".
+
+Run by .github/workflows/appfolio-reports.yml. Like pull_work_orders.py, this
+prints only report names, status codes and counts, never any row data.
+A report AppFolio refuses is logged and skipped; the others still save.
+"""
+import datetime
+import json
+import sys
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+import pull_work_orders as wo  # shares keys, Graph upload and SharePoint folder
+
+TODAY = datetime.date.today()
+REPORTS = {
+    # work order detail the work_order report leaves out
+    "work_order_labor_summary": {"status_date": "all"},
+    "work_order_billable_detail": {},
+    # money
+    "delinquency": {},
+    "aged_payables_summary": {},
+    # leases and units
+    "rent_roll": {},
+    "lease_expiration_detail": {"from_date": TODAY.isoformat(),
+                                "to_date": (TODAY + datetime.timedelta(days=180)).isoformat()},
+    "unit_vacancy": {},
+    # people
+    "owner_directory": {},
+    "tenant_directory": {},
+    "vendor_directory": {},
+    "property_directory": {},
+}
+
+
+def fetch(name, filters):
+    import base64
+    db = wo.env("APPFOLIO_DB")
+    basic = base64.b64encode(
+        f"{wo.env('APPFOLIO_CLIENT_ID')}:{wo.env('APPFOLIO_CLIENT_SECRET')}".encode()).decode()
+    headers = {"Authorization": "Basic " + basic, "Content-Type": "application/json",
+               "Accept": "application/json"}
+    url = f"https://{db}.appfolio.com/api/v2/reports/{name}.json"
+    req = urllib.request.Request(url, data=json.dumps(filters).encode(), headers=headers, method="POST")
+    rows, pages = [], 0
+    while True:
+        try:
+            with urllib.request.urlopen(req, timeout=wo.TIMEOUT) as r:
+                page = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            e.read()
+            return e.code, None
+        except urllib.error.URLError:
+            return "no connection", None
+        pages += 1
+        rows.extend(page.get("results") or [])
+        nxt = page.get("next_page_url")
+        if not nxt or pages > 200:
+            break
+        if not nxt.startswith(f"https://{db}.appfolio.com/"):
+            return "bad next page host", None
+        req = urllib.request.Request(nxt, headers=headers, method="GET")
+    return 200, rows
+
+
+def main():
+    summary = {}
+    for name, filters in REPORTS.items():
+        status, rows = fetch(name, filters)
+        if rows is None:
+            print(f"{name}: AppFolio {status}, skipped")
+            summary[name] = {"status": status}
+            continue
+        doc = {"fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+               "source": f"AppFolio Reports API v2, {name} report", "filters": filters,
+               "status": 200, "row_count": len(rows), "results": rows}
+        content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
+        up = wo.upload(content, f"{name}.json")
+        print(f"{name}: AppFolio 200, {len(rows)} rows; SharePoint {up}")
+        summary[name] = {"status": 200, "rows": len(rows),
+                         "columns": sorted(rows[0].keys()) if rows else []}
+    idx = {"fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+           "reports": summary}
+    wo.upload(json.dumps(idx).encode(), "reports_index.json")
+    print("index saved")
+
+
+if __name__ == "__main__":
+    main()
