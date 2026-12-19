@@ -24,8 +24,11 @@ import urllib.request
 #   8 Work Done, 9 Assigned, 12 Ready to Bill (all open)
 #   4 Completed, 5 Canceled, 7 Completed No Need To Bill (closed, left out)
 # Without this filter AppFolio leaves out Waiting, Work Done and Ready to Bill.
+# "status_date": "all" turns off the report's default date window (created on
+# or after the 1st of the month three months back), which hid older open WOs.
 FILTERS = {
     "work_order_statuses": ["0", "1", "2", "3", "6", "8", "9", "12"],
+    "status_date": "all",
 }
 
 # SharePoint folder "Claude Tools/AppFolio Feed" (ParagonManagement2 Documents).
