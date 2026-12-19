@@ -331,6 +331,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 .dr-head h2{margin:6px 0 4px;font-size:23px;font-weight:800}
 .dr-tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:#EEF2F8;color:#33405A}
+.feedat{font-size:13px;font-weight:600;color:#4E5869;margin-left:8px;text-transform:none}.feedat.stale{color:#B3261E}
 .tag.red{background:#FBE3E3;color:#B3261E}.tag.blue{background:#EAF2FD;color:#1F5FBF}.tag.green{background:#E9F6EE;color:#1E7A45}.tag.purple{background:#F1EBFB;color:#5B33B0}.tag.gold{background:#FBF3E2;color:#8A6A22}
 .vtag{display:inline-flex;vertical-align:-3px;margin-right:4px}.vtag svg.i{width:15px;height:15px;color:#8A94A6}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;margin-top:14px;align-items:center}
@@ -701,7 +702,7 @@ function render(){
   CATS.forEach(c=>{
     const g=l.filter(i=>i.cat===c.k);if(!g.length)return;
     const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
-    h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n} (${g.length})</span>${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
+    h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n} (${g.length})</span>${c.k==="wo"&&FEEDOK?`<span class="feedat ${FEEDAT&&Date.now()-new Date(FEEDAT)>36e5?"stale":""}">From AppFolio, updated ${esc(ago(FEEDAT))}</span>`:""}${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
     if(!isC)h+=g.map(row).join("");
   });
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
@@ -753,7 +754,7 @@ function srcInfo(k,stage){const x=visSources()[k];if(!x)return;clearInterval(src
 function startReconnect(k){const x=visSources()[k];const since=x.last||"";copyText(window._srcPrompt,"Copied. Paste into Claude:");srcInfo(k,"wait");
  srcPoll=setInterval(async()=>{try{await reloadData(true);const A=allSources(),y=A.find(s=>s.name===x.name);if(y&&y.last&&y.last!==since&&(y.ok===true||y.ok==="manual")){clearInterval(srcPoll);srcPoll=null;srcInfo(A.indexOf(y),"ok")}}catch(e){}},10000)}
 function showLoadErr(msg){let b=document.getElementById("loaderr");if(!msg){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="loaderr";b.style.cssText="grid-column:1/2;background:#FDECEA;border:1px solid #E03A2F;color:#B3261E;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px";document.querySelector(".left").prepend(b)}b.innerHTML="Your cards didn't load from SharePoint, so nothing below is current. "+esc(msg)+' <button class="btn" style="margin-left:8px;padding:5px 12px;font-size:14px" onclick="location.reload()">Try again</button>'}
-async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();let lc=null;try{lc=await loadCards(curBoard);showLoadErr("")}catch(e){showLoadErr(e.message);return}const nextItems=lc;const same=JSON.stringify(nextItems)===JSON.stringify(items);if(same&&d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=nextItems;DEADLINES=data.deadlines||[];norm();render()}
+async function reloadData(quiet){if(!boardFile)return;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)return;const d=await r.json();let lc=null;try{lc=await loadCards(curBoard);showLoadErr("")}catch(e){showLoadErr(e.message);return}const nextItems=await withFeed(lc);const same=JSON.stringify(nextItems)===JSON.stringify(items);if(same&&d.updated===data.updated&&quiet){if(shChanged)render();return}data=d;items=nextItems;DEADLINES=data.deadlines||[];norm();render()}
 setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{});checkVer()},60000);
 async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();const vn=x=>String(x||"").split(/[.-]/).map(Number);const newer=(a,b)=>{a=vn(a);b=vn(b);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false};if(v.board&&newer(v.board,BOARD_VERSION)){let b=document.getElementById("verbar");if(!b){b=document.createElement("div");b.id="verbar";b.innerHTML='A newer version of the board is out. Reload before copying anything for Claude.<button onclick="location.reload()">Reload</button>';document.body.appendChild(b)}b.style.display="block"}}catch(e){}}
 checkVer();
@@ -812,10 +813,10 @@ function row(i){
   const red=i.st==="over";
   return `<div class="row item ${open===i.id?"active":""}" data-rid="${i.id}" onclick="openDr(${i.id})">
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
-   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${i.priority==="high"?`<span class="tag red" style="margin-right:6px;vertical-align:2px">Priority</span>`:""}${esc(i.prop)}${afL(i,"Property")}</b><small>${esc(taskTxt(i))}</small></span></span>
+   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${i.priority==="high"?`<span class="tag red" style="margin-right:6px;vertical-align:2px">Priority</span>`:""}${esc(i.prop)}${afL(i,"Property")}</b><small>${isAF(i)?`<span class="tag blue" style="margin-right:6px;font-size:11px;padding:1px 7px">From AppFolio</span>`:""}${esc(taskTxt(i))}</small></span></span>
    <span class="cell c-facts facts">${factLine(i)}</span>
    <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${i.sub?`<span class="sub">${esc(i.sub)}</span>`:""}${dueTxt(i)?`<span class="due" style="color:${i.waitLate?"#C62828":ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}</span>
-   <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="Done" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
+   <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="${isAF(i)?"Close in AppFolio (opens the work order)":"Done"}" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
   </div>`;
 }
 const tlRow=x=>Array.isArray(x)?x:[(x&&(x.d||x.date))||"",(x&&(x.t||x.text))||"",(x&&(x.s||x.src))||""];
@@ -824,13 +825,13 @@ function openDr(id){hideTip();
   const st={over:["Overdue","red"],today:["Action today","gold"],move:["To do","blue"],wait:["Waiting","green"],need:["Help the Clanker","purple"],close:["Close in AppFolio","teal"],done:["Completed","grey"]}[i.st];
   const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
   $("dr").innerHTML=`<div class="dr-head"><button class="x" onclick="closeDr()">${ic("i-x")}</button>
-   <div class="dr-tags"><span class="tag gold">${cat.n}</span><span class="tag ${st[1]}">${st[0]}</span></div>
+   <div class="dr-tags"><span class="tag gold">${cat.n}</span>${isAF(i)?`<span class="tag blue">From AppFolio</span>`:""}<span class="tag ${st[1]}">${st[0]}</span></div>
    <h2>${esc(i.prop)}</h2><div style="font-size:15px;color:#4E5869">${esc(i.task)}</div>
    <dl class="facts">${facts.map(f=>`<dt>${ic(factIcon(f[0],f[1]))}${f[0]}</dt><dd>${afOpen(i,f[0])?lead(i,f[0],""):""}${esc(noLLC(f[1]))}${afL(i,f[0])}</dd>`).join("")}</dl>
-   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
+   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${isAF(i)?`<span class="vst ok">From AppFolio, updated ${esc(ago(FEEDAT))}. Change it in AppFolio; the board follows within 15 minutes.</span>`:vstamp(i,1)}</div>${(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">Open in AppFolio &rarr;</a>`:""}</div></div>
    <div class="dr-body">${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}${isSk(i)?`<h4>Skill status</h4>${skHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${(i.tl||[]).map(tlRow).map(([d,t,s,f])=>`<li class="${f?"fut":""}"><div class="w">${d}<em>${s}</em></div>${esc(t)}</li>`).join("")}</ol>
-   ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}${(i.files||[]).length?`<div style="margin-top:14px"><h4 style="margin:0 0 6px">Files for Claude</h4>${i.files.map(f=>`<div style="font-size:14px;margin:3px 0"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a> <span style="color:${f.read?"#1E7A45":"#8A5F00"}">${f.read?"read by Claude":"waiting for Claude"}</span></div>`).join("")}</div>`:""}<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button><label class="btn" style="padding:8px 12px;cursor:pointer" title="Attach a file for Claude to read">${ic("i-clip")}<input type="file" style="display:none" onchange="addFile(${i.id},this)"></label></div></div>
-   <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button><button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}</div>`;
+   ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}${(i.files||[]).length?`<div style="margin-top:14px"><h4 style="margin:0 0 6px">Files for Claude</h4>${i.files.map(f=>`<div style="font-size:14px;margin:3px 0"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a> <span style="color:${f.read?"#1E7A45":"#8A5F00"}">${f.read?"read by Claude":"waiting for Claude"}</span></div>`).join("")}</div>`:""}${isAF(i)?"":`<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button><label class="btn" style="padding:8px 12px;cursor:pointer" title="Attach a file for Claude to read">${ic("i-clip")}<input type="file" style="display:none" onchange="addFile(${i.id},this)"></label></div>`}</div>
+   <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button>${isAF(i)?`<a class="btn navy" href="${esc(i.link)}" target="_blank" rel="noopener">${ic("i-check")}Close in AppFolio</a>`:`<button class="btn navy" onclick="done(${i.id});closeDr()">${ic("i-check")}Done</button>`}`}</div>`;
   $("dr").classList.add("open");$("dbg").classList.add("open");render();
 }
 function closeDr(){$("dr").classList.remove("open");$("dbg").classList.remove("open");open=null;render()}
@@ -849,7 +850,7 @@ function burnRows(ids,then){const els=ids.map(id=>document.querySelector('.row.i
  burnSound();
  els.forEach(el=>{el.classList.add("burning");const r=el.getBoundingClientRect();for(let k=0;k<14;k++){const e=document.createElement("span");e.className="ember";e.style.left=(r.left+Math.random()*r.width)+"px";e.style.top=(r.top+r.height*(.4+Math.random()*.6))+"px";e.style.setProperty("--dx",(Math.random()*60-30)+"px");e.style.setProperty("--t",(700+Math.random()*600)+"ms");e.style.animationDelay=(Math.random()*500)+"ms";document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}});
  setTimeout(then,1250)}
-function done(id){burnRows([id],()=>done0(id))}
+function done(id){const i0=items.find(x=>x.id===id);if(isAF(i0)){window.open(i0.link,"_blank","noopener");toast("Close it in AppFolio. The board updates within 15 minutes.");return}burnRows([id],()=>done0(id))}
 function done0(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();saveCard(id,"Marked done","State "+i.prev+" to done")}
 const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
 function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
@@ -893,6 +894,29 @@ async function connectCal(){await loadCal(true)}
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
 
+/* ---- AppFolio work orders: read-only cards from the feed a GitHub Action saves every 15 minutes ----
+   The file is AppFolio's Reports API output, unchanged. When it loads, it is the only source of work order cards;
+   older Claude-made work order cards are hidden. Nothing here writes to AppFolio or saves these cards to SharePoint. */
+const FEED="Claude Tools/AppFolio Feed/work_orders.json",FEED_ID0=900000000;let FEEDOK=false,FEEDAT="";
+const isAF=i=>!!i&&i.src==="appfolio";
+const samePerson=(a,b)=>{a=String(a).toLowerCase().trim().split(/\s+/);b=String(b).toLowerCase().trim().split(/\s+/);return a.length>1&&b.length>1&&a[a.length-1]===b[b.length-1]&&a[0][0]===b[0][0]};
+function feedOnBoard(w,pm){const pms=[...new Set(Object.values(PEOPLE))];const names=String(w.assigned_user||"").split(",").map(x=>x.trim()).filter(Boolean);
+ const mine=names.map(n=>pms.find(p=>samePerson(p,n))).filter(Boolean);return mine.length?mine.includes(pm):ADMINS.includes(pm)}
+const afDay=d=>{const t=new Date(String(d||"").replace(" ","T"));return isNaN(t)?"":t.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
+function feedCard(w){const st=/^waiting$/i.test(w.status||"")?"wait":"move";const tl=[];
+ if(w.created_at)tl.push([afDay(w.created_at),"Created in AppFolio"+(w.created_by?" by "+w.created_by:""),"AppFolio"]);
+ if(w.scheduled_start)tl.push([afDay(w.scheduled_start),"Scheduled","AppFolio"]);
+ if(w.work_completed_on)tl.push([afDay(w.work_completed_on),"Work completed","AppFolio"]);
+ return {id:FEED_ID0+(+w.work_order_id||0),src:"appfolio",cat:"wo",st,prop:w.property_name||w.property_address||"",
+  task:String(w.job_description||w.service_request_description||"").split("\n")[0].slice(0,160),vendor:w.vendor||"",wo:w.work_order_number||"",
+  next:"AppFolio status: "+(w.status||""),sub:[w.unit_name?"Unit "+w.unit_name:"",w.assigned_user?"Assigned: "+w.assigned_user:""].filter(Boolean).join(" · "),
+  priority:/urgent|emergency/i.test(w.priority||"")?"high":"",link:AF+"/maintenance/service_requests/"+w.service_request_id+"/work_orders/"+w.work_order_id,
+  af:{prop:w.property_id,vendor:w.vendor_id},tl,notes:[],files:[]}}
+async function loadFeed(){try{const r=await fetch(fpath(FEED)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});
+ if(!r.ok){FEEDOK=false;return []}const j=await r.json();FEEDOK=Array.isArray(j.results);FEEDAT=j.fetched_at||"";
+ return (j.results||[]).filter(w=>feedOnBoard(w,curBoard)).map(feedCard)}catch(e){FEEDOK=false;return []}}
+async function withFeed(lc){const fc=await loadFeed();return FEEDOK?lc.filter(i=>i.cat!=="wo").concat(fc):lc}
+
 /* ---- card storage: one SharePoint list row per card, plus a change log ---- */
 const CARDS_LIST="06cb701d-2278-4775-8655-b241e7ee9eaa",LOG_LIST="8d043357-7812-4173-a673-9a37a0c30f4f";let rowId={},rowTag={},rowMod={},curBoard="",fromList=false;
 const esq=v=>String(v).replace(/'/g,"''");
@@ -910,7 +934,7 @@ async function importStray(old,fileTime){const ch=[];const ft=fileTime?new Date(
  if(!ch.length)return;norm();render();for(const [id,a,d] of ch)await saveCard(id,a+" (from board file)",d)}
 function mergeCard(mine,theirs){const seen=new Set((mine.tl||[]).map(t=>JSON.stringify(t)));(theirs.tl||[]).forEach(t=>{if(!seen.has(JSON.stringify(t)))mine.tl.push(t)});mine.tl.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));const na=new Set((mine.notes||[]).map(n=>n.at));(theirs.notes||[]).forEach(n=>{if(!na.has(n.at))(mine.notes=mine.notes||[]).push(n)});["next","sub","summary","verified","af","link"].forEach(k=>{if(theirs[k]!==undefined&&mine[k]===undefined)mine[k]=theirs[k]})}
 function cardFields(c){return {Title:String(c.task||"").slice(0,250),BoardPM:curBoard,CardId:c.id,CardState:c.st,Category:c.cat||"",Property:String(c.prop||"").slice(0,250),CardJson:JSON.stringify(c)}}
-async function saveCard(ids,action,detail){if(!curBoard)return;for(const id of [].concat(ids)){const c=items.find(x=>x.id===id);if(!c)continue;
+async function saveCard(ids,action,detail){if(!curBoard)return;for(const id of [].concat(ids)){const c=items.find(x=>x.id===id);if(!c||isAF(c))continue;
  try{const H={Authorization:"Bearer "+await token(),"Content-Type":"application/json"};let r;
   if(rowId[id]){const u=CFG.G+"/lists/"+CARDS_LIST+"/items/"+rowId[id]+"/fields";r=await fetch(u,{method:"PATCH",headers:{...H,"If-Match":rowTag[id]||"*"},body:JSON.stringify(cardFields(c))});
    if(r.status===412){const cur=await (await fetch(CFG.G+"/lists/"+CARDS_LIST+"/items/"+rowId[id]+"?$expand=fields($select=CardJson)",{headers:H,cache:"no-store"})).json();mergeCard(c,JSON.parse(cur.fields.CardJson));r=await fetch(u,{method:"PATCH",headers:{...H,"If-Match":cur["@odata.etag"]},body:JSON.stringify(cardFields(c))});detail=(detail?detail+" ":"")+"(merged with a change someone else saved first)"}
@@ -926,7 +950,7 @@ async function loadBoard(name){
   if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
   curBoard=data.pm||name;let lc=[],loadErr="";try{lc=await loadCards(curBoard)}catch(e){loadErr=e.message}
   /* Cards come only from the SharePoint list. The old board file's items are never shown or merged back in (they were overwriting newer cards). */
-  fromList=!loadErr;items=fromList?lc:[];showLoadErr(loadErr);DEADLINES=data.deadlines||[];norm();await loadShared();
+  fromList=!loadErr;items=fromList?await withFeed(lc):[];showLoadErr(loadErr);DEADLINES=data.deadlines||[];norm();await loadShared();
   if($("boardTitle"))$("boardTitle").textContent=(data.pm||name)===me?"Team boards":"Viewing "+(data.pm||name).split(" ")[0];document.querySelectorAll("#pmmenu button").forEach(b=>b.classList.toggle("cur",b.dataset.n===(data.pm||name)));
   $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
   $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
@@ -948,7 +972,7 @@ async function start(){
   if(account)await go();
 }
 function reopen(id){const i=items.find(x=>x.id===id);i.st=i.prev||"move";i.tl.push([stamp(),"Reopened","Board"]);norm();render();saveCard(id,"Reopened","State done to "+i.st)}
-function doneSelected(){const ids=[...sel];burnRows(ids,()=>doneSel0(ids))}
+function doneSelected(){const ids=[...sel].filter(id=>!isAF(items.find(x=>x.id===id)));if(ids.length<sel.size)toast("AppFolio work orders close in AppFolio, so they were left as they are.");burnRows(ids,()=>doneSel0(ids))}
 function doneSel0(ids){ids.forEach(id=>{const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"])});sel.clear();render();saveCard(ids,"Marked done","Marked done with Mark done (selected)")}
 const RULES="\n\nRules for this request: follow the Paragon team skills (paragon-message-writing for every draft). Be direct: no more than 10 sentences, anything past about 5 in short bullets; if it is complex, give me the context and timeline I need to decide. Never send, pay, move money or delete anything without my OK.";
 const withRules=t=>(/Rules for this request:/.test(t)||/^Run my Paragon (daily sync\.|deep dive.*)$/.test(String(t).trim()))?String(t).trim():String(t).trim()+RULES;
@@ -956,7 +980,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-93";
+const BOARD_VERSION="2026.12.19-94";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
