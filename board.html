@@ -491,7 +491,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
         </div>
         <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
         <button class="btn" onclick="copyDeep()" title="Copy the deep dive for Claude: reads every line of every email, text and work order for the next week not yet covered and corrects every card. Change 1 week to any number of days or weeks."><svg class="i"><use href="#i-layers"/></svg>Deep Dive</button>
-        <button class="btn gold"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
+        <button class="btn gold" onclick="addTask()"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
       </div>
     </div>
 
@@ -850,6 +850,23 @@ function burnRows(ids,then){const els=ids.map(id=>document.querySelector('.row.i
  burnSound();
  els.forEach(el=>{el.classList.add("burning");const r=el.getBoundingClientRect();for(let k=0;k<14;k++){const e=document.createElement("span");e.className="ember";e.style.left=(r.left+Math.random()*r.width)+"px";e.style.top=(r.top+r.height*(.4+Math.random()*.6))+"px";e.style.setProperty("--dx",(Math.random()*60-30)+"px");e.style.setProperty("--t",(700+Math.random()*600)+"ms");e.style.animationDelay=(Math.random()*500)+"ms";document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}});
  setTimeout(then,1250)}
+function addTask(){if(!curBoard){toast("Sign in and open a board first.");return}
+ const opts=CATS.filter(c=>!["skills"].includes(c.k)).map(c=>`<option value="${c.k}">${esc(c.n)}</option>`).join("");
+ const F=(id,lab,el)=>`<label style="display:block;margin:10px 0 4px;font-weight:700;font-size:13px">${lab}</label>${el}`;
+ const inp=(id,ph,t)=>`<input id="${id}" type="${t||"text"}" placeholder="${ph||""}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">`;
+ $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#C9A24A"></span><div><h3>Add a task</h3><div class="sp-sub">Saves to ${esc(curBoard)}'s board</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
+ ${F("at-task","Task *",inp("at-task","e.g. Replace smoke detector"))}
+ ${F("at-prop","Property",inp("at-prop","e.g. 14421 S 25th Ave"))}
+ ${F("at-cat","Category",`<select id="at-cat" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">${opts}</select>`)}
+ ${F("at-due","Due date",inp("at-due","","date"))}
+ ${F("at-next","Next step",inp("at-next","What happens next"))}
+ <div class="sp-row" style="margin-top:14px"><button class="btn gold" onclick="saveNewTask()">Add task</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
+ $("mbg").classList.add("open");setTimeout(()=>{const t=$("at-task");if(t)t.focus()},50)}
+function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v("at-task");if(!task){$("at-task").style.borderColor="#D64545";return}
+ const prop=v("at-prop"),next=v("at-next"),due=v("at-due"),cat=v("at-cat")||"other";
+ const id=Math.max(0,...items.map(x=>+x.id||0))+1,who=(me.split(" ")[0]||"PM");
+ const c={id,cat,st:"move",prop,task,next,sub:"",due:due||"",tl:[[stamp(),"Added on the board by "+who,"Board"]],notes:[],key:(prop?prop+" - ":"")+task,claude:task+(prop?" at "+prop:"")+"."+(next?" Next step: "+next+".":""),addedBy:me||""};
+ items.push(c);closeSrc();norm();render();saveCard(id,"Added","Added on the board by "+who);toast("Added: "+esc(prop?prop+" - "+task:task))}
 function done(id){const i0=items.find(x=>x.id===id);if(isAF(i0)){window.open(i0.link,"_blank","noopener");toast("Close it in AppFolio. The board updates within 15 minutes.");return}burnRows([id],()=>done0(id))}
 function done0(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();saveCard(id,"Marked done","State "+i.prev+" to done")}
 const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
@@ -980,7 +997,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-94";
+const BOARD_VERSION="2026.12.19-95";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
