@@ -1042,7 +1042,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-115";
+const BOARD_VERSION="2026.12.19-116";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1160,7 +1160,7 @@ body.nobolt #askbot,body.nobolt #abhide{display:none}body.nobolt #abshow{display
  b.addEventListener("pointermove",e=>{if(!d)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;b.style.cursor="grabbing";b.style.transition="none";place(d.r-dx,d.bt-dy)});
  b.addEventListener("pointerup",e=>{if(!d)return;b.style.cursor="";d=null;if(!moved){b.style.transition="";return}
   const rc=b.getBoundingClientRect(),r0=innerWidth-rc.right,b0=innerHeight-rc.bottom,high=b0>innerHeight*0.35;
-  const dist=Math.hypot(r0-22,b0-22),T=high?Math.min(7000,2600+b0*6):Math.min(4000,1500+dist*2.2);
+  const dist=Math.hypot(r0-22,b0-22),T=high?Math.min(5600,2080+b0*4.8):Math.min(4000,1500+dist*2.2);
   b.classList.add("flying");if(high)b.classList.add("chuting");const sv=b.querySelector("svg");b.style.transition="none";if(x)x.style.opacity="0";
   let sipped=false;const t0=performance.now(),ease=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;cancelAnimationFrame(window._bfr);
   const step=now=>{const q=Math.min(1,(now-t0)/T);let r,bt,rot;
