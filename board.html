@@ -728,7 +728,7 @@ function render(){
     const g=l.filter(i=>i.cat===c.k);if(!g.length)return;
     const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
     h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}${c.k==="pros"?"":" ("+g.length+")"}</span>${c.k==="wo"&&FEEDOK?`<span class="feedat ${FEEDAT&&Date.now()-new Date(FEEDAT)>36e5?"stale":""}">From AppFolio, updated ${esc(ago(FEEDAT))}</span>`:""}${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
-    if(!isC)h+=g.map(row).join("");
+    if(!isC){if(c.k==="pros"){PROS_SUB.forEach((s,si)=>{const sg=g.filter(i=>(i.stage||"1- Initial Call")===s[0]);if(!sg.length)return;const sk="pros"+si,sc=closed.has(sk),so=sg.filter(i=>i.st==="over").length;h+=`<div class="grp sub ${so?"hot":""} ${sc?"closed":""}" onclick="toggleGrp('${sk}')">${ic("i-down","i chev")}<span>${s[1]}</span>${so?`<span class="ob">${so} Overdue</span>`:""}</div>`;if(!sc)h+=sg.map(row).join("")})}else h+=g.map(row).join("")}
   });
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
   /* right column */
@@ -1002,11 +1002,12 @@ function addTask(){if(!curBoard){toast("Sign in and open a board first.");return
  <div class="sp-row" style="margin-top:14px"><button class="btn gold" onclick="saveNewTask()">Add task</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
  $("mbg").classList.add("open");setTimeout(()=>{const t=$("at-task");if(t)t.focus()},50)}
 const PROS_ID0=800000000,PROS_LIST="Onboarding%20List",PROS_OPEN=["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem","4 - David","5 - Matt","6 - Brian"];
+const PROS_SUB=[["1- Initial Call","Unassigned (initial call)"],["2 - Inspection Scheduled","Inspection Scheduled"],["4 - David","With David"],["5 - Matt","With Matt"],["6 - Brian","With Brian"],["3 - Long Term Problem","Long Term"]];
 const PROS_NEXT={"1- Initial Call":"Call back and schedule the walkthrough","2 - Inspection Scheduled":"Do the walkthrough, then send the inspection email and PMA","3 - Long Term Problem":"Check back in later","4 - David":"With David","5 - Matt":"With Matt Nelson","6 - Brian":"With Brian"};
 function prosCard(x){const f=x.fields||{},fu=f.One_x0020_Time_x0020_Reminder,today=new Date().toISOString().slice(0,10),d=fu?String(fu).slice(0,10):"";
  const notes=String(f.Notes||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").split(/\n+/).map(s=>s.trim()).filter(Boolean);
  const insp=f.Inspection_x0020_Date||"";const lastNote=notes.map(s=>{const m=s.match(/^\[([^\]]+)\]/);const dd=m?new Date(m[1].replace(/\s+[A-Z][a-z]+\s[A-Z][a-z]+$/,"")):null;return dd&&!isNaN(dd)?dd.toISOString():""}).filter(Boolean).sort().pop()||"";
- return {id:PROS_ID0+(+x.id),src:"prospects",prosId:x.id,cat:"pros",fu:fu||"",insp,added:x.createdDateTime||"",lastAct:[x.createdDateTime,lastNote].filter(Boolean).sort().pop()||"",st:"move",prop:f.PropertyAddress||"",owner:f.Title||"",task:(f.Title||"Prospect")+" (prospective owner)",
+ return {id:PROS_ID0+(+x.id),src:"prospects",prosId:x.id,cat:"pros",stage:f.Stage||"1- Initial Call",fu:fu||"",insp,added:x.createdDateTime||"",lastAct:[x.createdDateTime,lastNote].filter(Boolean).sort().pop()||"",st:"move",prop:f.PropertyAddress||"",owner:f.Title||"",task:(f.Title||"Prospect")+" (prospective owner)",
   next:PROS_NEXT[f.Stage]||"Follow up",sub:[f.Phone_x0020_Number,f.Email,f.PropertyManager,f.Lead_x0020_Source?"Found us: "+f.Lead_x0020_Source:""].filter(Boolean).join(" | "),due:d,
   tl:[[String(x.createdDateTime||"").slice(0,10),"Added to the prospect list","Prospect list"]].concat(notes.slice(-12).map(s=>{const m=s.match(/^\[([^\]]+)\]\s*(.*)$/);return [m?m[1]:String(x.lastModifiedDateTime||"").slice(0,10),m?m[2]:s,"Prospect note"]})),
   notes:[],link:"https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Lists/Onboarding%20List/DispForm.aspx?ID="+x.id,
@@ -1265,7 +1266,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-168";
+const BOARD_VERSION="2026.12.19-169";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1323,6 +1324,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
 </script>
 <style>
+.grp.sub{padding:6px 14px 6px 40px;font-size:14px;background:#F1F4F9}
 .undo-btn{margin-left:10px;background:#fff;color:#032341;border:0;border-radius:6px;padding:4px 12px;font-weight:800;cursor:pointer}
 #knockBadge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#D93B2B;color:#fff;font:800 17px/30px Montserrat,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(217,59,43,.5);animation:kbPulse 1.2s ease-in-out infinite;z-index:2}
 @keyframes kbPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.15)}}
