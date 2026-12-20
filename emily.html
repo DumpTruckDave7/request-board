@@ -1329,8 +1329,8 @@ function feedCard(w){const S=String(w.status||"").toLowerCase(),tl=[];const D=x=
 async function loadFeed(){try{const r=await fetch(fpath(FEED)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});
  if(!r.ok){FEEDOK=false;return []}const j=await r.json();FEEDOK=Array.isArray(j.results);FEEDAT=j.fetched_at||"";
  await feedGroupPM(j.results||[]);return (j.results||[]).filter(w=>feedOnBoard(w,curBoard)).map(feedCard)}catch(e){FEEDOK=false;return []}}
-let PROP_GRP=null,GRP_PM={};
-async function feedGroupPM(rows){try{if(!PROP_GRP){const r=await fetch(fpath("Claude Tools/AppFolio Feed/property_directory.json")+"/content",{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});PROP_GRP={};if(r.ok)((await r.json()).results||[]).forEach(p=>PROP_GRP[p.property_id]=p.property_group_id)}
+let PROP_GRP=null,GRP_PM={},ADDR_GRP={};const addrKey=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,3).join(" ");
+async function feedGroupPM(rows){try{if(!PROP_GRP){const r=await fetch(fpath("Claude Tools/AppFolio Feed/property_directory.json")+"/content",{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});PROP_GRP={};if(r.ok)((await r.json()).results||[]).forEach(p=>{PROP_GRP[p.property_id]=p.property_group_id;ADDR_GRP[addrKey(p.property_street||p.property_name)]=p.property_group_id})}
  const tally={};rows.forEach(w=>{const g=PROP_GRP[w.property_id];if(g==null)return;String(w.assigned_user||"").split(",").map(s=>s.trim()).filter(n=>n&&!/asher|hidden/i.test(n)).forEach(n=>{tally[g]=tally[g]||{};tally[g][n]=(tally[g][n]||0)+1})});
  GRP_PM={};Object.keys(tally).forEach(g=>{const e=Object.entries(tally[g]).sort((a,b)=>b[1]-a[1]);if(e.length)GRP_PM[g]=e[0][0]})}catch(e){}}
 const WODET_CACHE={};
@@ -1448,7 +1448,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-204";
+const BOARD_VERSION="2026.12.19-205";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1470,7 +1470,7 @@ How to check (slow and correct beats fast):
 function claudeTask(i){if(i.claude&&String(i.claude).trim()&&i.claude!=="undefined")return i.claude;if(i.skill)return "Run the "+i.skill+" skill.";const nx=String(i.next||"").replace(/^Next:\s*/i,"").trim();return [i.task,i.prop?"at "+i.prop+".":"",nx?"Next step: "+nx+".":""].filter(Boolean).join(" ").replace(/\.\./g,".")}
 function filesLine(i){const u=unreadFiles(i),n=pendingNotes(i);return (n.length?" Notes I left on this card: "+n.map(x=>"\u201c"+x.text+"\u201d").join("; ")+".":"")+(u.length?" Read the files I attached to this card in SharePoint: "+u.map(f=>f.path).join("; ")+", then mark them read on the card.":"")}
 function copyOne(id){const i0=items.find(x=>x.id===id);copyText(claudeTask(i0)+filesLine(i0)+CHECK_ALL(1),"Copied. Paste into Claude:")}
-function nukePlan(){const l=items.filter(i=>i.st==="over"&&i.cat!=="test");if(!l.length){toast("Nothing is overdue. Nice.");return}
+function nukePlan(){const other=i=>{const g=ADDR_GRP[addrKey(i.prop)];const pm=g!=null&&GRP_PM[g];return pm&&!samePerson(pm,curBoard==="Matt Nelson"?"Matthew Nelson":curBoard)};const l=items.filter(i=>i.st==="over"&&i.cat!=="test"&&!other(i)).filter((i,n,a)=>a.findIndex(x=>x.id===i.id)===n);if(!l.length){toast("Nothing is overdue. Nice.");return}
  const head="Nuclear option: here are all "+l.length+" overdue items on my Paragon PM Task Board. Do NOT give me a big plan or a list. We go one item at a time. First, quietly check each item against Paragon's own records (AppFolio work orders and notes, AppFolio texts, ClerkChat, Outlook including Sent Items, Teams and SharePoint) and drop anything already handled. Then rank what is left from easiest kill to hardest, with quick texts and simple replies first. Show me ONLY the first item: one line on what it is, one line on why this solves it, and the exact ready-to-send text or email (who it goes to and from which line). Then stop and wait. When I say done or skip, show me the next one the same way. Keep each one short. Draft only: never send, pay, move money or delete anything yourself.\n\n";
  copyText(head+l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n"),"Nuclear option: "+l.length+" overdue items copied. Paste into Claude:");nukeFx()}
 function nukeFx(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const W=innerWidth,H=innerHeight;
