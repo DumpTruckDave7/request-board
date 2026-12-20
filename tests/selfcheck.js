@@ -101,6 +101,9 @@ const CARDS = [
         c2.st = "done"; c2.doneOn = "2026-12-21T10:00:00Z"; c2.tl = [["2026-12-21", "Closed by the sync", "Daily sync"]];
         norm(); render(); await wait(200);
         ok("Claude-closed card waits on Bolt", knockedList().some(x => x.id === c2.id) && !!document.getElementById("knockBadge"), JSON.stringify({k:knockedList().map(x=>x.id),st:c2.st,kn:c2.knocked,b:!!document.getElementById("knockBadge"),cl:clClosed(c2)}));
+        boltClick(); await wait(300);
+        ok("Bolt shows what Claude did first", !!document.querySelector("#koSum .ks-r"));
+        document.getElementById("koSum").remove();
         knockShow(); await wait(900);
         ok("Knockout scoreboard shows", !!document.getElementById("koHud"));
         await wait(7000);
