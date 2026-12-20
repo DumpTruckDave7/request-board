@@ -1175,7 +1175,7 @@ async function lfClear(id,k){const i=items.find(x=>x.id===id);if(!i)return;try{a
  Object.assign(i,prosCard({id:i.prosId,createdDateTime:i.added,lastModifiedDateTime:new Date().toISOString(),fields:i.f}));norm();render();openDr(id);toast("Meeting removed.")}
 
 async function withProspects(lc){try{let url=CFG.G+"/lists/"+PROS_LIST+"/items?$expand=fields&$top=200",all=[];
- while(url){const r=await fetch(url,{headers:{Authorization:"Bearer "+await token()}});if(!r.ok)break;const j=await r.json();all=all.concat(j.value||[]);url=j["@odata.nextLink"]||""}
+ let tries=0;while(url){const r=await fetch(url,{headers:{Authorization:"Bearer "+await token()}});if(!r.ok){if(++tries<3){await new Promise(z=>setTimeout(z,1500));continue}break}const j=await r.json();all=all.concat(j.value||[]);url=j["@odata.nextLink"]||""}
  return lc.filter(c=>c.cat!=="pros").concat(all.filter(x=>PROS_OPEN.includes((x.fields||{}).Stage||"1- Initial Call")).map(prosCard))}catch(e){return lc}}
 async function prosNote(i,v){const H={Authorization:"Bearer "+await token(),"Content-Type":"application/json"};
  const cur=await (await fetch(CFG.G+"/lists/"+PROS_LIST+"/items/"+i.prosId+"?$expand=fields($select=Notes)",{headers:H})).json();
@@ -1443,7 +1443,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-218";
+const BOARD_VERSION="2026.12.20-219";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1734,7 +1734,7 @@ body.nobolt #askbot,body.nobolt #abhide{display:none}body.nobolt #abshow{display
   look();setInterval(look,5*60*1000)})();
 function hideBolt(h){document.body.classList.toggle("nobolt",h);try{h?localStorage.setItem("boltHidden","1"):localStorage.removeItem("boltHidden")}catch(e){}}
 try{if(localStorage.getItem("boltHidden")==="1")document.body.classList.add("nobolt")}catch(e){}
-function knockedList(){return (typeof items!=="undefined"?items:[]).filter(i=>i.knocked&&i.st!=="done"&&!isAF(i))}
+function knockedList(){return (typeof items!=="undefined"?items:[]).filter(i=>i.knocked&&i.st!=="done"&&(i.src==="prospects"||!isAF(i)))}
 let knocking=false;
 let SUMM=[];async function knockShow(){if(knocking)return;knocking=true;SUMM=[];const L=knockedList(),N=L.length;let hud=document.createElement("div");hud.id="koHud";hud.innerHTML=`<div class="ko-t">KNOCKOUT ROUND</div><div class="ko-n"><b id="koN">0</b><span>/ ${N}</span></div><div class="ko-bar"><i id="koBar"></i></div><div class="ko-log" id="koLog"></div>`;document.body.appendChild(hud);requestAnimationFrame(()=>hud.classList.add("on"));
  try{let k=0;for(const it of L){it.fx=KEEP_FX[Math.floor(Math.random()*KEEP_FX.length)];const el=document.querySelector('.row.item[data-rid="'+it.id+'"]');if(el)el.scrollIntoView({block:"center",behavior:"smooth"});await new Promise(r=>setTimeout(r,450));const why=it.src==="prospects"?(it.propWhy||"")+" Moved to "+it.propStage+".":String(it.summary||(tlRow((it.tl||[]).slice(-1)[0]||[])[1])||"");SUMM.push({prop:(it.prop||it.owner||"").split(",")[0],who:it.owner||"",task:it.src==="prospects"?"Owner lead: "+(it.owner||""):it.task||"",why});
