@@ -498,6 +498,52 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 @media (max-width:1500px){.row.item.card{grid-template-columns:28px 84px minmax(170px,1.2fr) minmax(160px,1fr) minmax(210px,1.3fr) 172px}.card .c-task{display:none}.card .prop small.tsk{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;color:#4E5869;margin-top:3px}}
 @media (max-width:1100px){.row.item.card{grid-template-columns:28px 76px minmax(160px,1fr) minmax(200px,1.2fr) 140px}.card .people{display:none}}
 @media (max-width:900px){.row.item.card{grid-template-columns:1fr!important;margin:8px 6px}.card .sevb{min-height:0}.card .stb{flex-direction:row;padding:6px 10px}.card .acts{flex-direction:row!important;grid-row:auto!important;grid-column:auto!important}.card .people{display:flex}.act.wide{flex:1}}
+
+/* card panel redesign (David 12/20/2026 mockup) */
+.drawer{background:#F6F8FB;width:max(600px,46vw)}
+.dr-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;background:linear-gradient(120deg,#0C2545,#143A66);color:#fff;font-size:24px;font-weight:800}
+.dr-bar .x{width:40px;height:40px;border-radius:10px;border:none;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dr-bar .x svg.i{width:22px;height:22px}
+.drawer .dr-head{margin:14px 14px 0;background:#fff;border:1px solid #E3E9F1;border-radius:16px;box-shadow:0 6px 16px rgba(12,28,52,.06);padding:16px 18px 18px}
+.dr-title{display:flex;gap:14px;align-items:flex-start;margin-top:10px}
+.dhi{width:52px;height:52px;border-radius:12px;border:1px solid #E1E7EF;background:#F8FAFC;display:flex;align-items:center;justify-content:center;flex:none;color:#0C1C34}.dhi a{display:flex;color:inherit}.dhi svg.i{width:28px;height:28px}
+.drawer .dr-title h2{margin:2px 0 4px;font-size:24px;font-weight:800;line-height:1.2}
+.dr-sub{font-size:15px;color:#4E5869;line-height:1.4}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.dtile{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:#F6F8FB;border:1px solid #E6EBF2;min-width:0}
+.dti{color:#0C1C34;flex:none}.dti svg.i,.dti a svg.i{width:24px;height:24px}.dti a{display:flex;color:inherit}
+.dtile em{display:block;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#5A6577}
+.dtile b{display:block;font-size:15.5px;font-weight:800;color:#0C1C34;line-height:1.3;word-break:break-word}
+.dnx{display:flex;align-items:stretch;gap:12px;margin-top:14px;padding:8px;border-radius:14px;background:#FFF8EC;border:1px solid #F3E3BE}
+.dnl{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#0C2545;color:#fff;font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase;border-radius:10px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-right:24px;flex:none}
+.dnl svg.i{width:18px;height:18px;color:#E5B547}
+.dnt{flex:1;align-self:center;font-size:15.5px;font-weight:700;color:#0C1C34;line-height:1.4;padding-left:12px;border-left:1px solid #E6D8B4}
+.dnt small{display:block;font-size:13px;font-weight:500;color:#5A6577;margin-top:3px}
+.dnd{display:flex;gap:8px;align-items:center;padding:0 10px 0 12px;border-left:1px solid #E6D8B4;flex:none}.dnd svg.i{width:26px;height:26px;color:#B8862B}
+.dnd em{display:block;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#5A6577}.dnd b{font-size:15px;font-weight:800;max-width:150px;display:block}
+.dr-vs{margin-top:8px}
+.dr-acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.dr-acts .btn{flex:1;justify-content:center;border-radius:999px;min-height:46px;font-weight:800;white-space:nowrap}
+.btn.goldo{background:#fff;border:1.5px solid #D9B65E;color:#0C1C34}.btn.goldo svg.i{color:#B8862B}
+.btn.green{background:#1E8A4A;border-color:#1E8A4A;color:#fff}
+.drawer .dr-body{margin:14px 14px 0;background:#fff;border:1px solid #E3E9F1;border-radius:16px;padding:16px 16px 18px}
+.tlp{border:1px solid #E3E9F1;border-radius:14px;overflow:hidden;margin-top:6px}
+.tlh{display:flex;align-items:center;gap:10px;background:#0C2545;color:#fff;padding:12px 16px;font-size:17px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}.tlh svg.i{width:22px;height:22px}
+.tlp .tl{margin:14px 14px 14px 26px;border-left:2px solid #E9D9AE;gap:10px}
+.tlp .tl li{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:stretch}
+.tlp .tl li:before{left:-24px;top:18px;width:14px;height:14px;background:#B8862B}
+.tlp .tl .w{display:flex;flex-direction:column;gap:6px;padding:9px 10px;border-radius:10px;background:#F6F8FB;font-size:14px;color:#0C1C34}
+.tlp .tl .w span{display:flex;align-items:center;gap:6px}.tlp .tl .w svg.i{width:16px;height:16px}
+.tlp .tl .w em{margin:0;align-self:flex-start;background:#E8F1FD;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800}
+.tlp .tl .tx{padding:9px 12px;border-radius:10px;background:#FAFBFD;font-size:15px;line-height:1.45}
+.tlp .tl .tx a{color:#1F5FBF;font-weight:800}
+.drawer .dr-foot{margin-top:14px;background:#fff;justify-content:flex-end}.drawer .dr-foot .btn{flex:0 1 320px;border-radius:999px;min-height:46px}
+@media (max-width:700px){.drawer{width:100%}.dnx{flex-wrap:wrap}.dnt{border-left:none;padding-left:4px;flex-basis:100%}.dnd{border-left:none;padding-left:4px}.tlp .tl li{grid-template-columns:1fr}.dr-acts .btn{flex-basis:100%}}
+/* strip alignment: columns sized to the list's own width (container), so every card lines up and the gaps stay tight */
+#rows{container-type:inline-size}
+@container (min-width:1240px){.row.item.card{grid-template-columns:28px 92px 230px 220px 200px minmax(220px,1fr) 178px!important}.card .c-task{display:flex!important}.card .people{display:flex!important}.card .prop small.tsk{display:none!important}}
+@container (min-width:1000px) and (max-width:1239.98px){.row.item.card{grid-template-columns:28px 84px 220px 210px minmax(210px,1fr) 172px!important}.card .c-task{display:none!important}.card .people{display:flex!important}.card .prop small.tsk{display:-webkit-box!important}}
+@container (min-width:760px) and (max-width:999.98px){.row.item.card{grid-template-columns:28px 76px 210px minmax(200px,1fr) 150px!important}.card .c-task,.card .people{display:none!important}.card .prop small.tsk{display:-webkit-box!important}}
+@container (max-width:759.98px){.row.item.card{grid-template-columns:1fr!important}.card .c-task{display:none!important}.card .people{display:flex!important}.card .prop small.tsk{display:-webkit-box!important}}
 </style>
 </head>
 <body>
@@ -944,14 +990,20 @@ function openDr(id){hideTip();
   const i=items.find(x=>x.id===id);open=id;const cat=CATS.find(c=>c.k===i.cat);if(newMsg(i)){markSeen(i);setTimeout(render,0)}if(leadNew(i)&&me===curBoard){try{localStorage.setItem(leadSeenK(i),"1")}catch(e){}setTimeout(render,0)}
   const st={over:["Overdue","red"],today:["Action today","gold"],move:["To do","blue"],wait:["Waiting","green"],need:["Help the Clanker","purple"],close:["Close in AppFolio","teal"],done:["Completed","grey"]}[i.st];
   const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
-  $("dr").innerHTML=`<div class="dr-head"><button class="x" onclick="closeDr()">${ic("i-x")}</button>
-   <div class="dr-tags"><span class="tag gold">${cat.n}</span>${isAF(i)?`<span class="tag blue">From AppFolio</span>`:""}<span class="tag ${st[1]}">${st[0]}</span></div>
-   <h2>${esc(i.prop)}</h2><div style="font-size:15px;color:#4E5869">${esc(noPros(i.task))}</div>
-   <dl class="facts">${facts.map(f=>{afIdsFill(i);const h=f[0]==="Property"?((i.af||{}).prop&&AF+"/properties/"+i.af.prop):afOpen(i,f[0]);const w=t=>h?`<a href="${h}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`:t;return `<dt>${drIco(i,f[0],f[1])}${w(f[0])}</dt><dd>${w(esc(noLLC(f[1])))}</dd>`}).join("")}</dl>
-   <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${isAF(i)?`<span class="vst ok">From AppFolio, updated ${esc(ago(FEEDAT))}. Change it in AppFolio; the board follows within 15 minutes.</span>`:vstamp(i,1)}</div>${0&&(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button></div></div>
-   <div class="dr-body">${adviceHtml(i)}${lanesHtml(i)}${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}${isSk(i)?`<h4>Skill status</h4>${skHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${(i.tl||[]).map(x=>[tlRow(x),Array.isArray(x)?x[4]:(x&&x.link)]).map(([[d,t,s,f],lk])=>{t=String(t||"");const m=t.match(/^([^:]{2,40}):\s+([\s\S]*)$/);const who=m?m[1]:"",body=m?m[2]:t;const long=body.length>220&&!/summary by Claude/i.test(body);const shown=long?body.slice(0,200).replace(/\s+\S*$/,"")+"...":body;const ccP=/^cc:\d{10}$/.test(String(lk||""))?String(lk).slice(3):"";if(/^cc:/.test(String(lk||""))&&!ccP)lk="";const src=ccP?`<a href="https://app.clerk.chat" target="_blank" rel="noopener" title="Open this ClerkChat conversation" onclick="return ccOpen(event,'${ccP}')">${esc(s)} &#8599;</a>`:lk?`<a href="${esc(lk)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open the ${esc(s)}">${esc(s)} &#8599;</a>`:esc(s);return `<li class="${f?"fut":""}"><div class="w">${esc(d)}<em>${src}</em></div>${who?`<b>${esc(who)}:</b> `:""}${esc(shown)}${long&&lk&&!ccP?` <a href="${esc(lk)}" target="_blank" rel="noopener">Read it</a>`:""}</li>`}).join("")}</ol>
+  const ttl={wo:"Work Order",pros:"Owner Lead",onb:"New Owner",ren:"Renewal",ins:"Insurance",lease:"Lease",insp:"Inspection",del:"Delinquency",inv:"Invoicing",acct:"Accounting",comm:"Owner Message",tcomm:"Tenant Message"}[i.cat]||(cat&&cat.n)||"Task";
+  afIdsFill(i);const pH=(i.af||{}).prop&&AF+"/properties/"+i.af.prop;const dt=dueTxt(i);
+  const tile=f=>{const h=afOpen(i,f[0]);const w=t=>h?`<a href="${h}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`:t;const lab=f[0]==="Owner"&&i.cat==="pros"?"Owner lead":f[0];return `<div class="dtile"><span class="dti">${drIco(i,f[0],f[1])}</span><span><em>${w(esc(lab))}</em><b>${w(esc(noLLC(f[1])))}</b></span></div>`};
+  const doneB=i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">${ic("i-sync")}Reopen</button>`:i.cat==="pros"?`<button class="btn green" onclick="done(${i.id})">${ic("i-check")}Close lead</button>`:isAF(i)?`<a class="btn green" href="${esc(i.link)}" target="_blank" rel="noopener">${ic("i-check")}Close in AppFolio</a>`:`<button class="btn green" onclick="closeDr();done(${i.id})">${ic("i-check")}Mark as completed</button>`;
+  $("dr").innerHTML=`<div class="dr-bar"><span>${esc(ttl)} Details</span><button class="x" onclick="closeDr()" title="Close">${ic("i-x")}</button></div><div class="dr-head">
+   <div class="dr-tags"><span class="tag gold">${cat.n}</span>${i.src==="appfolio"?`<span class="tag blue">From AppFolio</span>`:""}<span class="tag ${st[1]}">${st[0]}</span></div>
+   <div class="dr-title"><span class="dhi">${pH?`<a href="${pH}" target="_blank" rel="noopener" title="Open property in AppFolio">${ic("i-house")}</a>`:ic("i-house")}</span><div><h2>${pH?`<a href="${pH}" target="_blank" rel="noopener" style="color:inherit">${esc(i.prop)}</a>`:esc(i.prop)}</h2><div class="dr-sub">${esc(noPros(i.task))}</div></div></div>
+   <div class="dtiles">${facts.filter(f=>f[0]!=="Property").map(tile).join("")}</div>
+   <div class="dnx"><span class="dnl">${ic("i-play")}<span>${i.st==="wait"?"Waiting":i.st==="done"?"Done":"Next step"}</span></span><span class="dnt">${esc(String(i.next||"").replace(/^(Next|Waiting[^:]*):\s*/,""))}${i.sub?`<small>${esc(i.sub)}</small>`:""}</span>${dt?`<span class="dnd">${ic("i-cal")}<span><em>Due</em><b style="color:${ST_TX[i.st]}">${esc(dt)}</b></span></span>`:""}</div>
+   <div class="dr-vs">${isAF(i)?`<span class="vst ok">From AppFolio, updated ${esc(ago(FEEDAT))}. Change it in AppFolio; the board follows within 15 minutes.</span>`:vstamp(i,1)}</div>
+   <div class="dr-acts">${i.st==="done"?"":`<button class="btn goldo" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button>`}<button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button>${doneB}</div></div>
+   <div class="dr-body">${adviceHtml(i)}${lanesHtml(i)}${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}${isSk(i)?`<h4>Skill status</h4>${skHtml(i)}`:""}<div class="tlp"><div class="tlh">${ic("i-layers")}<span>Timeline</span></div><ol class="tl">${(i.tl||[]).map(x=>[tlRow(x),Array.isArray(x)?x[4]:(x&&x.link)]).map(([[d,t,s,f],lk])=>{t=String(t||"");const m=t.match(/^([^:]{2,40}):\s+([\s\S]*)$/);const who=m?m[1]:"",body=m?m[2]:t;const long=body.length>220&&!/summary by Claude/i.test(body);const shown=long?body.slice(0,200).replace(/\s+\S*$/,"")+"...":body;const ccP=/^cc:\d{10}$/.test(String(lk||""))?String(lk).slice(3):"";if(/^cc:/.test(String(lk||""))&&!ccP)lk="";const src=ccP?`<a href="https://app.clerk.chat" target="_blank" rel="noopener" title="Open this ClerkChat conversation" onclick="return ccOpen(event,'${ccP}')">${esc(s)} &#8599;</a>`:lk?`<a href="${esc(lk)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open the ${esc(s)}">${esc(s)} &#8599;</a>`:esc(s);return `<li class="${f?"fut":""}"><div class="w"><span>${ic("i-cal")}${esc(d)}</span><em>${src}</em></div><div class="tx">${who?`<b>${esc(who)}:</b> `:""}${esc(shown)}${long&&lk&&!ccP?` <a href="${esc(lk)}" target="_blank" rel="noopener">Read it</a>`:""}</div></li>`}).join("")}</ol></div>
    ${pendingNotes(i).length?`<div class="sumbox" style="margin:14px 0 0;background:#EEF4FD;border-color:#BFD3F2"><h4>Notes waiting for Claude</h4>${pendingNotes(i).map(n=>esc(n.text)).join("<br>")}<div style="font-size:14px;color:#4E5869;margin-top:6px">Claude reads these on your next sync. If a note finishes the task, the card moves to Completed with a summary.</div></div>`:""}${(i.files||[]).length?`<div style="margin-top:14px"><h4 style="margin:0 0 6px">Files for Claude</h4>${i.files.map(f=>`<div style="font-size:14px;margin:3px 0"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a> <span style="color:${f.read?"#1E7A45":"#8A5F00"}">${f.read?"read by Claude":"waiting for Claude"}</span></div>`).join("")}</div>`:""}${i.src==="prospects"?leadForm(i):""}${isAF(i)&&i.src!=="appfolio"?"":`<div class="addn"><input id="noteIn" placeholder="Note for Claude (e.g. &quot;I discussed it with the tenant&quot;)"><button class="btn" style="padding:8px 14px" onclick="addNote(${i.id})">Add</button><label class="btn" style="padding:8px 12px;cursor:pointer" title="Attach a file for Claude to read">${ic("i-clip")}<input type="file" style="display:none" onchange="addFile(${i.id},this)"></label></div>`}</div>
-   <div class="dr-foot">${i.st==="done"?`<button class="btn" onclick="reopen(${i.id});closeDr()">Reopen</button>`:`<button class="btn gold" onclick="copyOne(${i.id})">${ic("i-wand")}Copy for Claude</button>${i.cat==="pros"?`<button class="btn navy" onclick="done(${i.id})">${ic("i-check")}Close lead</button>`:isAF(i)?`<a class="btn navy" href="${esc(i.link)}" target="_blank" rel="noopener">${ic("i-check")}Close in AppFolio</a>`:`<button class="btn navy" onclick="closeDr();done(${i.id})">${ic("i-check")}Done</button>`}`}</div>`;
+   <div class="dr-foot"><button class="btn navy" onclick="closeDr()">${ic("i-check")}Close</button></div>`;
   $("dr").classList.add("open");$("dbg").classList.add("open");render();
 }
 /* Claude's advice (David 12/20/2026): two plain sentences on what to do next and why, written by the sync. Flagged when a newer message came in. */
@@ -1602,7 +1654,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-263";
+const BOARD_VERSION="2026.12.20-264";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
