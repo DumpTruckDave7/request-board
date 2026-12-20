@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospects - Paragon Team Hub</title>
+<link rel="icon" href="img/house.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;color:#0C1C34;background:#F5F6F8}a{text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.12em;color:#C9A24A}h1{margin:4px 0;font-size:28px}.sub{color:#4E5869;font-size:14px}
+.big{background:#0C1C34;color:#fff;border:0;border-radius:10px;padding:12px 20px;font:700 15px Montserrat,sans-serif;cursor:pointer}
+.bar{display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.bar input#q{flex:1;min-width:240px;padding:10px 12px;border:1px solid #D5DCE6;border-radius:8px;font:14px Montserrat,sans-serif}.bar label{font-size:13px;color:#4E5869}
+section{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(12,28,52,.06);margin-bottom:14px;overflow:hidden}
+h2{margin:0;padding:10px 16px;font-size:15px;background:#E6ECF4}h2 span{color:#4E5869;font-weight:600}
+.row{display:grid;grid-template-columns:2.2fr 1fr .7fr 1.1fr .6fr;gap:10px;padding:10px 16px;border-top:1px solid #EEF1F6;cursor:pointer;align-items:center;font-size:13px}.row:hover{background:#F8FAFD}
+.nm b{display:block;font-size:14px}.nm small{color:#4E5869}.fu.late{color:#C8371E;font-weight:700}.md{color:#8A94A6;text-align:right}
+.msg{padding:20px;color:#4E5869}
+#shade{position:fixed;inset:0;background:rgba(12,28,52,.35);opacity:0;pointer-events:none;transition:.2s;z-index:40}#shade.on{opacity:1;pointer-events:auto}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:#fff;z-index:41;transform:translateX(100%);transition:.25s;overflow:auto;padding:20px 24px;box-shadow:-10px 0 30px rgba(0,0,0,.15)}#panel.on{transform:none}
+.ph-h{display:flex;justify-content:space-between;align-items:center}.ph-h h3{margin:0;font-size:20px}.x{border:0;background:none;font-size:28px;cursor:pointer;color:#4E5869}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0}.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#4E5869}
+.fl input,.fl select,.fl textarea{font:14px Montserrat,sans-serif;padding:9px 10px;border:1px solid #D5DCE6;border-radius:8px;color:#0C1C34}.fl textarea{resize:vertical}
+.notes{background:#F5F6F8;border-radius:10px;padding:10px 12px;margin:6px 0 12px;max-height:260px;overflow:auto}.nh{font-size:12px;font-weight:700;color:#4E5869;margin-top:6px}.notes pre{white-space:pre-wrap;font:13px/1.5 Montserrat,sans-serif;margin:4px 0}
+.act{display:flex;align-items:center;gap:12px;margin-top:12px}.hint{font-size:12px;color:#8A94A6}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0C1C34;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;z-index:50;font-size:14px}#toast.on{opacity:1}
+@media(max-width:720px){main{padding:16px!important}.row{grid-template-columns:1fr 1fr}.row .pm,.row .md{display:none}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header style="position: relative; overflow: hidden; background: #022341; color: #FFFFFF; min-height: 78px">
+<img src="img/skyline.jpg" alt="" aria-hidden="true" style="position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: 70%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%); mask-image: linear-gradient(to right, transparent 0%, #000 32%)"><a href="dev.html" title="Ideas in development" aria-label="Ideas in development" style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; z-index: 5"></a>
+<svg aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 300px; height: 78px"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"></path></svg>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 0 32px; min-height: 78px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<a href="board.html" style="display: flex; align-items: center; gap: 18px; color: #FFFFFF">
+<span style="position: relative; display: block; width: 76px; height: 57px">
+<img src="img/house.png" alt="" style="position: absolute; left: 11px; top: 0; width: 54px; height: auto">
+<svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none" style="position: absolute; left: 0; top: 0"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"></path></svg>
+</span>
+<span aria-hidden="true" style="width: 2px; height: 42px; background: #C9A24A"></span>
+<span style="font-size: 28px; letter-spacing: 0.005em"><span style="font-weight: 800">Paragon</span> <span style="font-weight: 500; color: #E4ECF6">Team Hub</span></span>
+</a>
+</div>
+</header>
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E1E7EF"><div style="max-width: 1200px; margin: 0 auto; padding: 0 32px; display: flex; gap: 4px; overflow-x: auto"><a href="board.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">My Board (beta)</a><a href="apps.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Apps</a><a href="quickinfo.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Quick Info</a><a href="prospects.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #0C1C34; border-bottom: 3px solid #C9A24A">Prospects</a><a href="./" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Accounting</a><a href="skills.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Claude Skills (beta)</a><a href="howto.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">How To (beta)</a><a href="inspections.html" style="flex: none; padding: 14px 14px; font-size: 14px; font-weight: 600; color: #4E5869; border-bottom: 3px solid transparent">Inspections</a></div></nav>
+<main style="max-width:1200px;margin:0 auto;padding:24px 32px 80px">
+  <div class="top">
+    <div><div class="kick">PROSPECTS</div><h1>Prospective Owners</h1><div class="sub">Every owner lead from the first call to a signed PMA. Taking a call? Hit New lead and type as you talk.</div></div>
+    <button class="big" onclick="openNew()">+ New lead</button>
+  </div>
+  <div class="bar"><input id="q" placeholder="Search name, address, phone, notes" oninput="render()"><label><input type="checkbox" id="showClosed" onchange="render()"> Show signed and lost</label></div>
+  <div id="msg" class="msg">Loading prospects...</div>
+  <div id="list"></div>
+</main>
+<div id="shade" onclick="closePanel()"></div>
+<aside id="panel" aria-label="Prospect"></aside>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+<script>
+const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",REDIRECT:location.origin+"/request-board/",
+ G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984/lists/Onboarding%20List"};
+const SCOPES=["Sites.ReadWrite.All"];
+const STAGES=["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem","4 - David","5 - Matt","6 - Brian","8 - Contract Signed","7 - They Don't Like Us"];
+const LABEL={"1- Initial Call":"Initial call","2 - Inspection Scheduled":"Inspection scheduled","3 - Long Term Problem":"Long-term / later","4 - David":"With David","5 - Matt":"With Matt","6 - Brian":"With Brian","8 - Contract Signed":"PMA signed","7 - They Don't Like Us":"Lost"};
+const CLOSED=["8 - Contract Signed","7 - They Don't Like Us"];
+const SOURCES=["Google","On Base Ad","Golf Course Ad","Referral","Unknown"];
+const PMS=["David Tyree","Matthew Nelson","Brian Fidler","Biquiana Rivas"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div)>/gi,"\n");return d.textContent.replace(/\n{3,}/g,"\n\n").trim()};
+let pca,account,me="",items=[],cur=null;
+async function token(){try{return (await pca.acquireTokenSilent({scopes:SCOPES,account})).accessToken}catch(e){return (await pca.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
+async function g(method,path,body){const r=await fetch(CFG.G+path,{method,headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error("SharePoint said "+r.status);return r.status===204?null:r.json()}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
+function stamp(){return new Date().toLocaleString("en-US",{month:"numeric",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
+function fmtDate(v){return v?new Date(v).toLocaleDateString("en-US",{month:"short",day:"numeric"}):""}
+async function load(){
+  let url="/items?$expand=fields&$top=200&$orderby=lastModifiedDateTime desc",all=[];
+  while(url){const j=await g("GET",url.startsWith("http")?url.replace(CFG.G,""):url);all=all.concat(j.value||[]);url=j["@odata.nextLink"]||""}
+  items=all.map(x=>({id:x.id,mod:x.lastModifiedDateTime,created:x.createdDateTime,by:(x.lastModifiedBy&&x.lastModifiedBy.user&&x.lastModifiedBy.user.displayName)||"",f:x.fields||{}}));
+  $("msg").style.display="none";render();
+  const want=new URLSearchParams(location.search).get("id");if(want){const it=items.find(i=>i.id===want);if(it)openItem(it.id)}
+}
+function render(){
+  const q=$("q").value.trim().toLowerCase(),showC=$("showClosed").checked;
+  const rows=items.filter(i=>(showC||!CLOSED.includes(i.f.Stage))&&(!q||[i.f.Title,i.f.PropertyAddress,i.f.Phone_x0020_Number,i.f.Email,plain(i.f.Notes)].join(" ").toLowerCase().includes(q)));
+  const groups=STAGES.map(s=>({s,r:rows.filter(i=>(i.f.Stage||"1- Initial Call")===s)})).filter(x=>x.r.length);
+  $("list").innerHTML=groups.map(G=>`<section><h2>${esc(LABEL[G.s]||G.s)} <span>${G.r.length}</span></h2>${G.r.map(i=>{const fu=i.f.One_x0020_Time_x0020_Reminder,late=fu&&new Date(fu)<new Date();return `<div class="row" onclick="openItem('${i.id}')"><div class="nm"><b>${esc(i.f.Title||"(no name)")}</b><small>${esc(i.f.PropertyAddress||"")}</small></div><div class="ph">${esc(i.f.Phone_x0020_Number||"")}</div><div class="pm">${esc((i.f.PropertyManager||"").split(" ")[0])}</div><div class="fu ${late?"late":""}">${fu?(late?"Follow up was ":"Follow up ")+fmtDate(fu):""}</div><div class="md">${fmtDate(i.mod)}</div></div>`}).join("")}</section>`).join("")||`<div class="msg">No prospects match.</div>`;
+}
+function field(lbl,id,val,type){return `<label class="fl">${lbl}<input id="${id}" type="${type||"text"}" value="${esc(val||"")}"></label>`}
+function pick(lbl,id,opts,val,labels){return `<label class="fl">${lbl}<select id="${id}"><option value=""></option>${opts.map(o=>`<option value="${esc(o)}"${o===val?" selected":""}>${esc(labels?labels[o]||o:o)}</option>`).join("")}</select></label>`}
+function openNew(){cur=null;$("panel").innerHTML=`<div class="ph-h"><h3>New owner lead</h3><button class="x" onclick="closePanel()">&times;</button></div>
+ <div class="grid">${field("Owner name","fTitle")}${field("Phone","fPhone","","tel")}${field("Email","fEmail","","email")}${field("Property address","fAddr")}${pick("How they found us","fSrc",SOURCES,"")}${pick("Property manager","fPm",PMS,PMS.includes(me)?me:"")}</div>
+ <label class="fl">Call notes<textarea id="fNotes" rows="9" placeholder="Type as you talk: occupied or vacant, when it's available, current manager, rent, what they want, anything else."></textarea></label>
+ <div class="act"><button class="big" onclick="saveNew()">Save lead</button><span class="hint">Saves to the prospect list. Claude picks it up at the next sync.</span></div>`;show();setTimeout(()=>$("fTitle").focus(),50)}
+async function saveNew(){const name=$("fTitle").value.trim();if(!name){toast("Add the owner's name first");return}
+ const notes=$("fNotes").value.trim();const fields={Title:name,Phone_x0020_Number:$("fPhone").value.trim(),Email:$("fEmail").value.trim(),PropertyAddress:$("fAddr").value.trim(),Stage:"1- Initial Call",RequiresFollowUp:true};
+ if($("fSrc").value)fields.Lead_x0020_Source=$("fSrc").value;if($("fPm").value)fields.PropertyManager=$("fPm").value;
+ if(notes)fields.Notes=`[${stamp()} ${me}] ${notes}`;
+ try{await g("POST","/items",{fields});toast("Lead saved");closePanel();await load()}catch(e){toast("Didn't save: "+e.message)}}
+function openItem(id){const i=items.find(x=>x.id===id);if(!i)return;cur=i;const f=i.f;
+ $("panel").innerHTML=`<div class="ph-h"><h3>${esc(f.Title||"(no name)")}</h3><button class="x" onclick="closePanel()">&times;</button></div>
+ <div class="grid">${field("Owner name","fTitle",f.Title)}${field("Phone","fPhone",f.Phone_x0020_Number,"tel")}${field("Email","fEmail",f.Email,"email")}${field("Property address","fAddr",f.PropertyAddress)}${field("Owner's own address","fHome",f.ClientPersonalAddress)}${pick("Stage","fStage",STAGES,f.Stage,LABEL)}${pick("How they found us","fSrc",SOURCES,f.Lead_x0020_Source)}${pick("Property manager","fPm",PMS,f.PropertyManager)}${field("Follow up on","fFu",f.One_x0020_Time_x0020_Reminder?f.One_x0020_Time_x0020_Reminder.slice(0,10):"","date")}${field("Inspection date","fInsp",f.Inspection_x0020_Date?f.Inspection_x0020_Date.slice(0,10):"","date")}</div>
+ <div class="notes"><div class="nh">Notes</div><pre>${esc(plain(f.Notes)||"No notes yet.")}</pre>${[f.FollowUpMeetingNotes,f.FollowUpMeetingNotes2,f.FollowUpMeetingNotes3].filter(Boolean).map((n,k)=>`<div class="nh">Follow-up meeting ${k+1}</div><pre>${esc(plain(n))}</pre>`).join("")}</div>
+ <label class="fl">Add a note<textarea id="fNotes" rows="6" placeholder="What did they say? Type it here and save."></textarea></label>
+ <div class="act"><button class="big" onclick="saveItem()">Save</button><span class="hint">Last changed ${fmtDate(i.mod)}${i.by?" by "+esc(i.by):""}</span></div>`;show()}
+async function saveItem(){const f=cur.f,n={};const set=(k,v)=>{if((f[k]||"")!==v)n[k]=v};
+ set("Title",$("fTitle").value.trim());set("Phone_x0020_Number",$("fPhone").value.trim());set("Email",$("fEmail").value.trim());set("PropertyAddress",$("fAddr").value.trim());set("ClientPersonalAddress",$("fHome").value.trim());
+ if($("fStage").value&&$("fStage").value!==f.Stage)n.Stage=$("fStage").value;if($("fSrc").value&&$("fSrc").value!==f.Lead_x0020_Source)n.Lead_x0020_Source=$("fSrc").value;if($("fPm").value&&$("fPm").value!==f.PropertyManager)n.PropertyManager=$("fPm").value;
+ const fu=$("fFu").value,ins=$("fInsp").value;if(fu!==(f.One_x0020_Time_x0020_Reminder||"").slice(0,10))n.One_x0020_Time_x0020_Reminder=fu?fu+"T15:00:00Z":null;if(ins!==(f.Inspection_x0020_Date||"").slice(0,10))n.Inspection_x0020_Date=ins?ins+"T15:00:00Z":null;
+ const add=$("fNotes").value.trim();if(add){const old=plain(f.Notes);n.Notes=(old?old+"\n\n":"")+`[${stamp()} ${me}] ${add}`}
+ if(!Object.keys(n).length){closePanel();return}
+ try{await g("PATCH",`/items/${cur.id}/fields`,n);toast("Saved");closePanel();await load()}catch(e){toast("Didn't save: "+e.message)}}
+function show(){$("panel").classList.add("on");$("shade").classList.add("on")}
+function closePanel(){$("panel").classList.remove("on");$("shade").classList.remove("on");cur=null}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel()});
+(async()=>{try{pca=new window.msal.PublicClientApplication({auth:{clientId:CFG.CLIENT_ID,authority:"https://login.microsoftonline.com/"+CFG.TENANT_ID,redirectUri:CFG.REDIRECT,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+ account=pca.getAllAccounts().find(a=>a.tenantId===CFG.TENANT_ID)||null;if(!account){$("msg").textContent="Sign in with your Paragon Microsoft account.";return}
+ me=account.name||"";await load()}catch(e){$("msg").textContent="Couldn't load prospects: "+e.message}})();
+</script>
+
+</body>
+</html>
