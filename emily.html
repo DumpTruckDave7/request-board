@@ -1217,7 +1217,7 @@ function lcClear(){try{localStorage.removeItem("lcDraft")}catch(e){}addLead()}
 function lcSchShow(){const s=$("lc-schs");if(!s)return;const d=$("lc-ind").value,t=$("lc-int").value;s.innerHTML=d&&t?"&#10003; Scheduled "+new Date(d+"T"+t).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". The invite goes out when you save.":"&#9711; Not scheduled";s.style.color=d&&t?"#1F8A4C":""}
 function lcSched(){if(!$("lc-ind").value){$("lc-ind").focus();$("lc-ind").showPicker&&$("lc-ind").showPicker();return}if(!$("lc-int").value){$("lc-int").focus();return}lcDraft()}
 async function saveLead(){const root=$("mdl"),v=lfRead(root);v.Title=v.Title||(v.Phone_x0020_Number?"Caller "+v.Phone_x0020_Number:"Unknown caller");
- const dt=(d,t)=>d?new Date(d+"T"+(t||"10:00")).toISOString():null;v.Stage=v.Stage||"1- Initial Call";const cn=(($("nl-notes")||{}).value||"").trim();if($("lc-fud")&&$("lc-fud").value){v[LF.m1]=dt($("lc-fud").value,$("lc-fut").value);if(cn)v[LF.n1]="Call notes: "+cn}if($("lc-ind")&&$("lc-ind").value){v[LF.m3]=dt($("lc-ind").value,$("lc-int").value);const inn=[$("lc-inn").value.trim(),cn?"Call notes: "+cn:""].filter(Boolean).join("\n\n");if(inn)v[LF.n3]=inn;if(v.Stage==="1- Initial Call")v.Stage="2 - Inspection Scheduled"}
+ const dt=(d,t)=>d?new Date(d+"T"+(t||"10:00")).toISOString():null;v.Stage=v.Stage||"1- Initial Call";const cn=(($("nl-notes")||{}).value||"").trim();if($("lc-fud")&&$("lc-fud").value){v[LF.m1]=dt($("lc-fud").value,$("lc-fut").value);}if($("lc-ind")&&$("lc-ind").value){v[LF.m3]=dt($("lc-ind").value,$("lc-int").value);const inn=$("lc-inn").value.trim();if(inn)v[LF.n3]=inn;if(v.Stage==="1- Initial Call")v.Stage="2 - Inspection Scheduled"}
  const b=$("nl-save");if(b){b.disabled=true;b.textContent="Saving..."}const notes=(($("nl-notes")||{}).value||"").trim();
  const fields={RequiresFollowUp:true};Object.keys(v).forEach(k=>{if(v[k]!==null)fields[k]=v[k]});if(!fields.Stage)fields.Stage=fields[LF.m3]?"2 - Inspection Scheduled":"1- Initial Call";
  if(notes)fields.Notes="["+stamp()+" "+(me||"")+"] "+notes;
@@ -1456,7 +1456,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-208";
+const BOARD_VERSION="2026.12.19-209";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
