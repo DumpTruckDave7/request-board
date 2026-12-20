@@ -1019,7 +1019,7 @@ function addLead(){if(!curBoard){toast("Sign in and open a board first.");return
  const F=(lab,el)=>`<label style="display:block;margin:10px 0 4px;font-weight:700;font-size:13px">${lab}</label>${el}`;
  const inp=(id,ph,t)=>`<input id="${id}" type="${t||"text"}" placeholder="${ph||""}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">`;
  const sel=(id,o)=>`<select id="${id}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit"><option value=""></option>${o.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`;
- $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#22A35A"></span><div><h3>New owner lead</h3><div class="sp-sub">Type as you talk. Saves to the prospect list. It shows under Prospective Owners on every team board.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
+ $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#22A35A"></span><div><h3>New owner lead</h3><div class="sp-sub">Type as you talk. Saves to the prospect list. It shows under Owner Leads on every team board.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
  ${F("Owner name *",inp("nl-name","e.g. Jane Smith"))}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${F("Phone",inp("nl-phone","(402) 555-1234","tel"))}${F("Email",inp("nl-email","","email"))}</div>
  ${F("Property address",inp("nl-addr","e.g. 14421 S 25th Ave, Bellevue"))}
@@ -1249,7 +1249,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-161";
+const BOARD_VERSION="2026.12.19-162";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
