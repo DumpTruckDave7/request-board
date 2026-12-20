@@ -127,6 +127,15 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { const c = { id: 994001, cat: "tcomm", st: "move", prop: "TEST Later", task: "t", next: "n", tl: [], notes: [], confirm: "Should I close it?" }; items.push(c);
+        c.snooze = { until: "2099-01-10", why: "Wait for the owner" }; norm();
+        ok("Remind me later hides the card until the date", c.st === "wait" && /Reminder set for 2099-01-10/.test(c.next) && !c.confirm);
+        c.snooze = { until: "2000-01-10", why: "Wait for the owner", q: "Should I close it?" }; norm();
+        ok("Reminder comes back with the reason", /You asked to be reminded today: Wait for the owner/.test(c.confirm || ""));
+        dropItem(c);
+        c.tl = [["Dec 18", "Dilip Venkatesh: " + "x".repeat(400), "Email", 0, "https://outlook.office.com/x"]]; items.push(c); openDr(c.id); await wait(100);
+        const tl = document.querySelector("#dr .tl"); ok("Timeline names who, trims long emails and links to the thread", tl && /Dilip Venkatesh:/.test(tl.textContent) && /Read it/.test(tl.textContent) && !!tl.querySelector('a[href="https://outlook.office.com/x"]'));
+        ok("No Open in AppFolio button on the card", !/Open in AppFolio/.test(document.getElementById("dr").textContent)); closeDr(); dropItem(c); }
       { const d = document.createElement("div"); d.innerHTML = adviceHtml({ advice: { text: "You put this work order in with Matt but haven't heard back since Thursday. Shoot him a quick text asking for his timeline.", at: "2026-12-20T15:00:00Z" } });
         ok("Card shows Claude's two-sentence advice", /CLAUDE'S ADVICE/.test(d.textContent) && /Shoot him/.test(d.textContent)); }
       { const pg = PROP_GRP; PROP_GRP = { 1: "3", 2: "5", 3: "4", 4: "3, 8" };
