@@ -4,7 +4,7 @@
 (function () {
   var TENANT = "80a414b6-a310-4538-9e25-811b1446a867";
   var CLIENT = "bb724747-4f36-4706-a193-69febfd3618d";
-  var REDIRECT = location.origin + "/request-board/";
+  var REDIRECT = location.origin+(location.hostname.endsWith("github.io")?"/request-board/":"/");
   var SCOPES = ["Sites.ReadWrite.All"];
   var MSAL_URL = "https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js";
 

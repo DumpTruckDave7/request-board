@@ -260,7 +260,7 @@ body{font-family:Montserrat,system-ui,sans-serif}
 const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
 SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
 FILE:"Claude Tools/Inspection Tracker/Paragon Inspection Tracker.xlsx",SHEET:"Status",
-HIDE_PMS:[],HIDE_PROPS:["14501 S 27th St"],REDIRECT:location.origin+"/request-board/"};
+HIDE_PMS:[],HIDE_PROPS:["14501 S 27th St"],REDIRECT:location.origin+(location.hostname.endsWith("github.io")?"/request-board/":"/")};
 const SCOPES=["Sites.ReadWrite.All"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

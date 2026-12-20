@@ -650,7 +650,7 @@ function onbHtml(i){const st=i.steps||{};const p=onbProg(i);
  <div class="onb-occ">Property is: <button class="chip ${i.occupancy==="vacant"?"on":""}" onclick="setOcc(${i.id},'vacant')">Vacant</button><button class="chip ${i.occupancy==="tenant"?"on":""}" onclick="setOcc(${i.id},'tenant')">Tenant in place</button></div>
  ${onbPhases(i).map(ph=>{const d=ph[1].filter(x=>st[x[0]]&&st[x[0]].done).length;return `<details class="onb-ph" ${d<ph[1].length?"open":""}><summary>${esc(ph[0])} <span>${d}/${ph[1].length}</span></summary>${ph[1].map(([sid,lab])=>{const s0=st[sid];return `<label class="onb-st ${s0&&s0.done?"ok":""}"><input type="checkbox" ${s0&&s0.done?"checked":""} onchange="toggleStep(${i.id},'${sid}',this.checked)"><span>${esc(lab)}${s0&&s0.done?`<small>${esc(new Date(s0.on).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}${s0.by?" · "+esc(String(s0.by).split(" ")[0]):""}${s0.how?" · "+esc(s0.how):""}</small>`:""}</span></label>`}).join("")}</details>`}).join("")}</div>`}
 const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-a310-4538-9e25-811b1446a867",
- REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
+ REDIRECT:location.origin+(location.hostname.endsWith("github.io")?"/request-board/":"/"),G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
  FOLDER:"Claude Tools/PM Task Board",SHARED:"Claude Tools/PM Task Board Shared/Shared Sources.json"};
 let shared={sources:[]};
 function visSources(){return allSources().filter(x=>!/company info|accounting board/i.test(x.name||""))}
@@ -752,7 +752,7 @@ function render(){
   $("syncSrc").textContent=S.filter(x=>x.ok===true).length+" of "+S.length+" sources";
   updBatch();
 }
-const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"https://dumptruckdave7.github.io/request-board/","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com"};
+const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"index.html","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com"};
 let srcPoll=null;
 function closeSrc(){$("mbg").classList.remove("open");$("mdl").classList.remove("nl-wide");clearInterval(srcPoll);srcPoll=null}
 function srcInfo(k,stage){const x=visSources()[k];if(!x)return;clearInterval(srcPoll);srcPoll=null;
@@ -1448,7 +1448,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-205";
+const BOARD_VERSION="2026.12.19-206";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}

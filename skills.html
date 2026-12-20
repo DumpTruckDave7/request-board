@@ -257,7 +257,7 @@ const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-
 SITE_ID:"propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
 FOLDER:"Claude Tools/Skills",FILE:"Claude Tools/Skills/Paragon Skills List.xlsx",SHEET:"Skills",
 ZIPBASE:"https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents/Claude%20Tools/Skills/",
-REDIRECT:location.origin+"/request-board/"};
+REDIRECT:location.origin+(location.hostname.endsWith("github.io")?"/request-board/":"/")};
 const SCOPES=["Sites.ReadWrite.All"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

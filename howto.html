@@ -149,7 +149,7 @@ class Component extends DCLogic {
 const hc = dcMount(Component);
 (async () => {
   try {
-    const app = new window.msal.PublicClientApplication({auth:{clientId:"bb724747-4f36-4706-a193-69febfd3618d",authority:"https://login.microsoftonline.com/80a414b6-a310-4538-9e25-811b1446a867",redirectUri:location.origin+"/request-board/",navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
+    const app = new window.msal.PublicClientApplication({auth:{clientId:"bb724747-4f36-4706-a193-69febfd3618d",authority:"https://login.microsoftonline.com/80a414b6-a310-4538-9e25-811b1446a867",redirectUri:location.origin+(location.hostname.endsWith("github.io")?"/request-board/":"/"),navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage",storeAuthStateInCookie:true}});
     const acct = app.getAllAccounts()[0]; if (!acct) return;
     const tk = (await app.acquireTokenSilent({scopes:["Sites.ReadWrite.All"],account:acct})).accessToken;
     const G = "https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984";
