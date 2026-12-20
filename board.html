@@ -1044,7 +1044,8 @@ function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v(
  const c={id,cat,st:"move",prop,task,next,sub:"",due:due||"",tl:[[stamp(),"Added on the board by "+who,"Board"]],notes:[],key:(prop?prop+" - ":"")+task,claude:task+(prop?" at "+prop:"")+"."+(next?" Next step: "+next+".":""),addedBy:me||""};
  items.push(c);closeSrc();norm();render();saveCard(id,"Added","Added on the board by "+who);toast("Added: "+esc(prop?prop+" - "+task:task))}
 function done(id){const i0=items.find(x=>x.id===id);if(isAF(i0)){window.open(i0.link,"_blank","noopener");toast("Close it in AppFolio. The board updates within 15 minutes.");return}burnRows([id],()=>done0(id))}
-function done0(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task));render();saveCard(id,"Marked done","State "+i.prev+" to done")}
+function done0(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task)+` <button class="undo-btn" onclick="undoDone(${JSON.stringify(id).replace(/"/g,"&quot;")})">Undo</button>`,15000);render();saveCard(id,"Marked done","State "+i.prev+" to done")}
+function undoDone(id){const i=items.find(x=>x.id===id);if(!i||i.st!=="done")return;i.st=i.prev||"move";delete i.doneOn;i.tl.push([stamp(),"Undo: moved back by "+(me.split(" ")[0]||"you"),"Board"]);$("toast").style.display="none";render();saveCard(id,"Undo done","State done to "+i.st);toast("Moved back: "+esc(i.prop)+" - "+esc(i.task))}
 const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
 function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
@@ -1252,7 +1253,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-165";
+const BOARD_VERSION="2026.12.19-166";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1293,7 +1294,7 @@ When you're done, give me: how many cards you created by category, any system yo
 function copyDeep(){copyText("Run my Paragon deep dive: 1 week back.","Copied. Paste into Claude (change 1 week to any number of days or weeks):")}
 function copySync(){copyText("Run my Paragon daily sync. Follow the approved rules in SharePoint Claude Tools/PM Task Board/Daily Sync Rules.md.")}
 let tt,tHover=false;function hideSoon(ms){clearTimeout(tt);tt=setTimeout(()=>{if(!tHover)$("toast").style.display="none"},ms)}
-function toast(h){const t=$("toast");t.innerHTML=h;t.style.display="block";hideSoon(4500)}
+function toast(h,ms){const t=$("toast");t.innerHTML=h;t.style.display="block";hideSoon(ms||4500)}
 document.addEventListener("mouseover",e=>{const on=e.target.closest&&(e.target.closest("#toast")||e.target.closest(".btn.brief"));if(on&&$("toast").style.display==="block"){tHover=true;clearTimeout(tt)}});
 document.addEventListener("mouseout",e=>{const from=e.target.closest&&(e.target.closest("#toast")||e.target.closest(".btn.brief"));const to=e.relatedTarget&&e.relatedTarget.closest&&(e.relatedTarget.closest("#toast")||e.relatedTarget.closest(".btn.brief"));if(from&&!to){tHover=false;hideSoon(1500)}});
 $("q").oninput=e=>{view.q=e.target.value;render()};
@@ -1310,6 +1311,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
 </script>
 <style>
+.undo-btn{margin-left:10px;background:#fff;color:#032341;border:0;border-radius:6px;padding:4px 12px;font-weight:800;cursor:pointer}
 #knockBadge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#D93B2B;color:#fff;font:800 17px/30px Montserrat,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(217,59,43,.5);animation:kbPulse 1.2s ease-in-out infinite;z-index:2}
 @keyframes kbPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.15)}}
 .jtc-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #EEF1F6}.jtc-row .t{flex:1;min-width:0}.jtc-btns{display:flex;gap:4px;flex:none}.jtc-btns button{border:0;border-radius:6px;padding:4px 9px;font-weight:700;font-size:12px;cursor:pointer}.jtc-btns .jy{background:#E3F4EB;color:#0E5A3A}.jtc-btns .jn{background:#FCE8E4;color:#8A1F11}
