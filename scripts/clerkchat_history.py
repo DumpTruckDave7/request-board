@@ -83,6 +83,9 @@ def main():
                 sys.exit(f"ClerkChat failed: HTTP {e.code}")
         data = j.get("data") or []
         total = j.get("total", total)
+        if os.environ.get("CC_PROBE"):
+            ds = sorted(when(m) for m in data)
+            print(f"page {page}: {len(data)} rows, total {total}, top keys {sorted(j.keys())}, row keys {sorted(data[0].keys()) if data else []}, dates {ds[:1]}..{ds[-1:]}")
         for m in data:
             store[key(m)] = m
         got += len(data)

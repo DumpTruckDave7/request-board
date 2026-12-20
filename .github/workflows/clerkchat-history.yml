@@ -9,6 +9,9 @@ on:
       days:
         description: days back to pull and merge
         default: "3"
+      probe:
+        description: print page shapes only
+        default: ""
 
 permissions:
   contents: read
@@ -36,3 +39,4 @@ jobs:
           APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
           CLERKCHAT_API_KEY: ${{ secrets.CLERKCHAT_API_KEY }}
           CC_DAYS: ${{ inputs.days || '3' }}
+          CC_PROBE: ${{ inputs.probe || '' }}
