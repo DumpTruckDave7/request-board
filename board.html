@@ -1127,11 +1127,11 @@ function addTask(){if(!curBoard){toast("Sign in and open a board first.");return
  const F=(id,lab,el)=>`<label style="display:block;margin:10px 0 4px;font-weight:700;font-size:13px">${lab}</label>${el}`;
  const inp=(id,ph,t)=>`<input id="${id}" type="${t||"text"}" placeholder="${ph||""}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">`;
  $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#C9A24A"></span><div><h3>Add a task</h3><div class="sp-sub">Saves to ${esc(curBoard)}'s board</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
- ${F("at-task","Task *",inp("at-task","e.g. Replace smoke detector"))}
+ ${F("at-task","Task *",`<textarea id="at-task" rows="3" placeholder="e.g. Replace smoke detector" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit;resize:vertical;min-height:74px"></textarea>`)}
  ${F("at-prop","Property",inp("at-prop","Start typing, pick a match or type your own").replace("<input ","<input list=\"at-props\" autocomplete=\"off\" "))}<datalist id="at-props">${[...new Set([...PROP_NAMES,...items.map(i=>(i.prop||"").trim()).filter(Boolean)])].sort().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
  ${F("at-cat","Category",`<select id="at-cat" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit"><option value="auto" selected>Choose for me</option>${opts}</select>`)}
  ${F("at-due","Due date",inp("at-due","","date"))}
- ${F("at-next","Next step",`<textarea id="at-next" rows="5" placeholder="What happens next (Enter for a new line)" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit;resize:vertical;min-height:110px"></textarea>`)}
+ ${F("at-next","Next step",`<textarea id="at-next" rows="3" placeholder="What happens next (Enter for a new line)" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit;resize:vertical;min-height:74px"></textarea>`)}
  <div class="sp-row" style="margin-top:14px"><button class="btn gold" onclick="saveNewTask()">Add task</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
  $("mbg").classList.add("open");setTimeout(()=>{const t=$("at-task");if(t)t.focus()},50)}
 const PROS_ID0=800000000,PROS_LIST="Onboarding%20List",PROS_OPEN=["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem","4 - David","5 - Matt","6 - Brian","9 - Biquiana","10 - Cody"];
@@ -1458,7 +1458,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-239";
+const BOARD_VERSION="2026.12.20-240";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
