@@ -89,6 +89,15 @@ const CARDS = [
       nukePlan(); await wait(600);
       ok("Nuclear Option copies a plan", /one item at a time/i.test(copied), copied.slice(0, 60));
 
+      // Claude-closed cards wait for David's click, then Bolt's knockout round closes them
+      { const c2 = { id: 990001, cat: (CATS.find(c => c.k !== "test" && c.k !== "pros") || CATS[0]).k, st: "move", prop: "TEST 9 Knock Rd", task: "Knockout test", next: "", sub: "", tl: [], notes: [] }; items.push(c2); try { closed.clear(); } catch (e) {}
+        c2.st = "done"; c2.doneOn = "2026-12-21T10:00:00Z"; c2.tl = [["2026-12-21", "Closed by the sync", "Daily sync"]];
+        norm(); render(); await wait(200);
+        ok("Claude-closed card waits on Bolt", knockedList().some(x => x.id === c2.id) && !!document.getElementById("knockBadge"), JSON.stringify({k:knockedList().map(x=>x.id),st:c2.st,kn:c2.knocked,b:!!document.getElementById("knockBadge"),cl:clClosed(c2)}));
+        knockShow(); await wait(900);
+        ok("Knockout scoreboard shows", !!document.getElementById("koHud"));
+        await wait(7000);
+        ok("Knockout round closes the card", c2.st === "done" && !knockedList().length); }
       // empty sections show a Bolt's Day Off scene
       const emptyCat = (typeof CATS !== "undefined" ? CATS : []).find(c => c.k !== "test" && !items.some(i => i.cat === c.k));
       if (emptyCat) { toggleEmpty(emptyCat.k); await wait(300); ok("Empty section shows a scene", !!document.querySelector(".dayoff.scene img")); }
