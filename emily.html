@@ -653,7 +653,7 @@ const CFG={CLIENT_ID:"bb724747-4f36-4706-a193-69febfd3618d",TENANT_ID:"80a414b6-
  REDIRECT:location.origin+"/request-board/",G:"https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984",
  FOLDER:"Claude Tools/PM Task Board",SHARED:"Claude Tools/PM Task Board Shared/Shared Sources.json"};
 let shared={sources:[]};
-function visSources(){return allSources().filter(x=>!/company info/i.test(x.name||""))}
+function visSources(){return allSources().filter(x=>!/company info|accounting board/i.test(x.name||""))}
 /* Column is read automatically every 15 minutes by a GitHub Action (read-only key) into column.json; its fetched_at is the sync time. */
 const COLFEED="Claude Tools/AppFolio Feed/column.json";let COLAT="",COLN=null,COLMOD="";
 async function loadColumnStatus(){try{const H={Authorization:"Bearer "+await token()};const m=await fetch(fpath(COLFEED)+"?$select=lastModifiedDateTime&t="+Date.now(),{headers:H,cache:"no-store"});if(!m.ok)return;const mod=(await m.json()).lastModifiedDateTime||"";if(mod&&mod===COLMOD)return;
@@ -1190,8 +1190,18 @@ function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v(
  const c={id,cat,st:"move",prop,task,next,sub:"",due:due||"",tl:[[stamp(),"Added on the board by "+who,"Board"]],notes:[],key:(prop?prop+" - ":"")+task,claude:task+(prop?" at "+prop:"")+"."+(next?" Next step: "+next+".":""),addedBy:me||""};
  items.push(c);closeSrc();norm();render();saveCard(id,"Added","Added on the board by "+who);toast("Added: "+esc(prop?prop+" - "+task:task))}
 function done(id){const i0=items.find(x=>x.id===id);if(isAF(i0)){window.open(i0.link,"_blank","noopener");toast("Close it in AppFolio. The board updates within 15 minutes.");return}burnRows([id],()=>done0(id))}
-function done0(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);toast("Moved to Completed: "+esc(i.prop)+" - "+esc(i.task)+` <button class="undo-btn" onclick="undoDone(${JSON.stringify(id).replace(/"/g,"&quot;")})">Undo</button>`,15000);render();saveCard(id,"Marked done","State "+i.prev+" to done")}
-function undoDone(id){const i=items.find(x=>x.id===id);if(!i||i.st!=="done")return;i.st=i.prev||"move";delete i.doneOn;i.tl.push([stamp(),"Undo: moved back by "+(me.split(" ")[0]||"you"),"Board"]);$("toast").style.display="none";render();saveCard(id,"Undo done","State done to "+i.st);toast("Moved back: "+esc(i.prop)+" - "+esc(i.task))}
+function done0(id){const i=items.find(x=>x.id===id);i.prev=i.st;i.st="done";i.doneOn=new Date().toISOString();i.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you"),"Board"]);if(!i.summary)i.summary="Closed "+stamp()+". Claude will write the full summary at the next sync.";sel.delete(id);undoPop(id,i);render();saveCard(id,"Marked done","State "+i.prev+" to done")}
+let undoT=null;
+function undoPop(id,i){let p=document.getElementById("undoPop");if(!p){p=document.createElement("div");p.id="undoPop";document.body.appendChild(p)}clearTimeout(undoT);
+ const S=15,R=26,C=2*Math.PI*R;
+ p.innerHTML=`<div class="up-in"><div class="up-check"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#22A35A"/><path d="M12 22.5 L19 29.5 L32 15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="up-tick"/></svg></div>
+ <div class="up-txt"><b>Moved to Completed</b><span>${esc(i.prop||"")}${i.task?" · "+esc(i.task):""}</span></div>
+ <button class="up-btn" onclick="undoDone(${JSON.stringify(id).replace(/"/g,"&quot;")})"><svg class="up-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0" style="animation:upRing ${S}s linear forwards;--c:${C}"/></svg><svg class="up-ico" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" fill="none" stroke="#032341" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="#032341" stroke-width="2.6" stroke-linecap="round"/></svg><span>UNDO</span><em class="up-sec">${S}</em></button>
+ <button class="up-x" onclick="closeUndo()" aria-label="Dismiss">&times;</button></div>`;
+ p.className="show";let s=S;const sec=p.querySelector(".up-sec");const tick=()=>{s--;if(sec)sec.textContent=s;if(s<=0){closeUndo();return}undoT=setTimeout(tick,1000)};undoT=setTimeout(tick,1000);
+ p.onmouseenter=()=>{p.classList.add("hold");clearTimeout(undoT)};p.onmouseleave=()=>{p.classList.remove("hold");undoT=setTimeout(tick,1000)}}
+function closeUndo(){clearTimeout(undoT);const p=document.getElementById("undoPop");if(p){p.className="hide";setTimeout(()=>{if(p.className==="hide")p.className=""},400)}}
+function undoDone(id){const i=items.find(x=>x.id===id);if(!i||i.st!=="done")return;i.st=i.prev||"move";delete i.doneOn;i.tl.push([stamp(),"Undo: moved back by "+(me.split(" ")[0]||"you"),"Board"]);const p=document.getElementById("undoPop");if(p){p.classList.add("rewind");clearTimeout(undoT);setTimeout(closeUndo,900)}render();saveCard(id,"Undo done","State done to "+i.st);setTimeout(()=>{const r=document.querySelector('.row.item[data-rid="'+id+'"]');if(r){r.classList.add("up-back");r.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>r.classList.remove("up-back"),1800)}},120)}
 const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
 function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
@@ -1399,7 +1409,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-183";
+const BOARD_VERSION="2026.12.19-184";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1526,6 +1536,23 @@ start();
 @media (prefers-reduced-motion:reduce){.dayoff svg *{animation:none!important}}
 
 .newmsg{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2F7CE0;margin-right:7px;vertical-align:1px;box-shadow:0 0 0 3px rgba(47,124,224,.2);animation:nmPulse 1.6s ease-in-out infinite}@keyframes nmPulse{50%{box-shadow:0 0 0 6px rgba(47,124,224,.08)}}
+#undoPop{position:fixed;left:50%;bottom:28px;transform:translate(-50%,160%);z-index:120;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s;opacity:0;pointer-events:none}
+#undoPop.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}#undoPop.hide{transform:translate(-50%,160%);opacity:0}
+.up-in{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#032341,#0B3A66);color:#fff;border-radius:20px;padding:14px 14px 14px 18px;box-shadow:0 18px 40px rgba(3,35,65,.45),0 0 0 3px rgba(242,193,78,.55);min-width:440px;max-width:92vw}
+.up-check svg{width:46px;height:46px;display:block;animation:upPop .5s cubic-bezier(.2,1.6,.4,1)}.up-tick{stroke-dasharray:40;stroke-dashoffset:40;animation:upTick .45s .2s ease-out forwards}
+.up-txt{flex:1;min-width:0}.up-txt b{display:block;font-size:16px}.up-txt span{display:block;font-size:13px;color:#C9D6E8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-btn{position:relative;display:flex;align-items:center;gap:8px;background:#F2C14E;color:#032341;border:0;border-radius:16px;padding:10px 18px 10px 12px;font:900 18px Montserrat,system-ui,sans-serif;letter-spacing:1px;cursor:pointer;animation:upPulse 1.4s ease-in-out infinite;box-shadow:0 6px 16px rgba(242,193,78,.45)}
+.up-btn:hover{transform:scale(1.06);animation-play-state:paused}.up-btn .up-ring{position:absolute;right:-8px;top:-8px;width:34px;height:34px;transform:rotate(-90deg)}.up-btn .up-ring circle:first-child{stroke:rgba(3,35,65,.15)}.up-btn .up-ring circle:last-child{stroke:#D16847}
+.up-ico{width:24px;height:24px;transition:transform .3s}.up-btn:hover .up-ico{transform:rotate(-40deg)}
+.up-sec{position:absolute;right:-8px;top:-8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font:800 12px Montserrat,system-ui,sans-serif;font-style:normal;color:#032341}
+.up-x{background:transparent;border:0;color:#9FB2CC;font-size:24px;cursor:pointer;padding:0 6px}
+#undoPop.hold .up-ring circle{animation-play-state:paused!important}
+#undoPop.rewind .up-in{animation:upRewind .8s ease-in forwards}
+@keyframes upRing{to{stroke-dashoffset:var(--c)}}@keyframes upPop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}@keyframes upTick{to{stroke-dashoffset:0}}
+@keyframes upPulse{0%,100%{box-shadow:0 6px 16px rgba(242,193,78,.45)}50%{box-shadow:0 6px 26px rgba(242,193,78,.9),0 0 0 6px rgba(242,193,78,.25)}}
+@keyframes upRewind{0%{transform:none}40%{transform:rotate(-8deg) scale(1.05)}100%{transform:rotate(-360deg) scale(.2);opacity:0}}
+.row.item.up-back{animation:upBack 1.6s ease-out}@keyframes upBack{0%{box-shadow:inset 0 0 0 3px #F2C14E;background:#FFF6D8;transform:translateX(-30px)}30%{transform:none}100%{box-shadow:inset 0 0 0 0 transparent;background:inherit}}
+@media (prefers-reduced-motion:reduce){#undoPop *{animation:none!important}}
 .grp.sub{padding:6px 14px 6px 40px;font-size:14px;background:#F1F4F9}
 .undo-btn{margin-left:10px;background:#fff;color:#032341;border:0;border-radius:6px;padding:4px 12px;font-weight:800;cursor:pointer}
 #knockBadge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#D93B2B;color:#fff;font:800 17px/30px Montserrat,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(217,59,43,.5);animation:kbPulse 1.2s ease-in-out infinite;z-index:2}
