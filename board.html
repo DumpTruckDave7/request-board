@@ -692,7 +692,7 @@ function norm(){const now=Date.now();items.forEach(i=>{if(clClosed(i)){i.knocked
  const sent=i.noReplySince?new Date(i.noReplySince).getTime():NaN;i.noReplyHrs=isNaN(sent)?null:Math.floor((now-sent)/36e5);
  if(i.checkIn&&!i.due&&["move","over","today"].includes(i.st))i.st=i.checkIn<=TODAY?"today":"move";
  if(i.warnOn&&["move","wait"].includes(i.st)&&dueDay(i.warnOn)<=TODAY&&!(i.due&&dueDay(i.due)<TODAY))i.st="today";
- i.waitLate=i.st==="wait"&&((i.noReplyHrs!==null&&i.noReplyHrs>=48)||(!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)))})}
+ i.waitLate=i.st==="wait"&&((i.noReplyHrs!==null&&i.noReplyHrs>=48)||(!!i.due&&(dueTimed(i.due)?new Date(i.due).getTime()<now:dueDay(i.due)<TODAY)));if(i.st==="wait"&&i.noReplyHrs!==null&&i.noReplyHrs>=48){i.st=i.noReplyHrs>=72?"over":"today";i.noReplyFlag=true}})}
 const SEV={red:["#E03A2F","#E03A2F"],orange:["#F0A020","#F0A020"],blue:["#2F7CE0","#2F7CE0"]};
 const stIcon=st=>`<span class="sti" style="background:${ST_COLOR[st]}"><svg class="i"><use href="#${ST_ICON[st]}"/></svg></span>`;
 const sevIcon=s=>`<svg viewBox="0 0 24 24"><path d="M12 2.5 1.5 21h21z" fill="${SEV[s][1]}"/><path d="M12 9.5v5M12 17.6h.01" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>`;
@@ -717,7 +717,7 @@ function hello(L){const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good
  let m=[];if(!mine)m.push("You're looking at "+esc(owner.split(" ")[0])+"'s board.");
  const now=[];if(o)now.push("<b>"+pl(o,"thing is","things are")+" past due</b>");if(t)now.push("<b>"+t+" need"+(t===1?"s":"")+" you today</b>");
  if(now.length)m.push((mine?"":"For them, ")+now.join(" and ")+".");else m.push(mine?"Nothing is past due or due today. Nice work.":"Nothing is past due or due today.");
- if(c)m.push("Claude needs your input on "+c+".");const nr=L.filter(x=>x.st==="wait"&&x.noReplyHrs!==null&&x.noReplyHrs>=48).length;if(nr)m.push("<b>"+pl(nr,"person hasn't","people haven't")+" replied in 48+ hours.</b>");if(w)m.push(pl(w,"item is","items are")+" waiting on someone else, so nothing to do there yet.");
+ if(c)m.push("Claude needs your input on "+c+".");const nr=L.filter(x=>x.noReplyFlag).length;if(nr)m.push("<b>"+pl(nr,"person hasn't","people haven't")+" replied in 48+ hours.</b>");if(w)m.push(pl(w,"item is","items are")+" waiting on someone else, so nothing to do there yet.");
  $("boardMeta").innerHTML=m.join(" ")}
 function render(){
   const L=live();
@@ -830,7 +830,7 @@ function nextTxt(i){if(isOnb(i)){const p=onbProg(i);return `<b style="color:${ST
 function dueTxt(i){if(i.checkIn&&!i.due&&i.st!=="done"){const c=new Date(i.checkIn+"T12:00:00").toLocaleDateString("en-US",{day:"numeric",month:"short"});return (i.checkIn<=TODAY?"Get status update today":"Get status update "+c)}
  if(!i.due||i.st==="done")return i.st==="done"&&i.doneOn?"Completed "+new Date(i.doneOn).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";const d=new Date(dueDay(i.due)+"T12:00:00"),t=new Date(TODAY+"T12:00:00"),n=Math.round((t-d)/864e5),md=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
  if(isNaN(d))return "Due date unreadable: "+String(i.due);
- if(i.st==="wait"&&i.noReplyHrs!==null){const sd=new Date(i.noReplySince).toLocaleDateString("en-US",{month:"short",day:"numeric"});return i.noReplyHrs>=48?"LATE: no reply in "+i.noReplyHrs+" hrs (sent "+sd+")":"Sent "+sd+", no reply yet; late at 48 hrs"}
+ if((i.st==="wait"||i.noReplyFlag)&&i.noReplyHrs!==null){const sd=new Date(i.noReplySince).toLocaleDateString("en-US",{month:"short",day:"numeric"});return i.noReplyHrs>=72?"LATE: no reply in "+i.noReplyHrs+" hrs (sent "+sd+")":i.noReplyHrs>=48?"No reply in "+i.noReplyHrs+" hrs (sent "+sd+"), follow up; red at 72":"Sent "+sd+", no reply yet; yellow at 48 hrs"}
  if(i.st==="wait")return i.waitLate?"Waited past "+md+": follow up":"Waiting until "+md;
  if(dueTimed(i.due)){const at=new Date(i.due),hrs=Math.round((Date.now()-at)/36e5),tm=at.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});if(hrs>0)return "Due "+md+" "+tm+" ("+hrs+" hour"+(hrs>1?"s":"")+" late)";return "Due "+(n===0?"today":n===-1?"tomorrow":md)+" at "+tm}if(n>0)return "Due "+md+" ("+n+" day"+(n>1?"s":"")+" ago)";if(n===0)return "Due today";return "Due "+md}
 
@@ -1154,9 +1154,9 @@ function prosState(i){const day=s=>{const d=new Date(s);return isNaN(d)?"":d.get
  const dd=(a,b)=>Math.round((new Date(a+"T12:00")-new Date(b+"T12:00"))/864e5);
  const f=i.f||{},D=[[i.fuDay,"Follow up "],[f[LF.m1],"Follow up "],[f[LF.m3]||i.insp,"Inspection "],[i.fu,"You said you'd follow up "]].filter(x=>x[0]&&day(x[0]));const fut=D.filter(x=>day(x[0])>=TODAY).sort((a,b)=>new Date(a[0])-new Date(b[0])),past=D.filter(x=>day(x[0])<TODAY).sort((a,b)=>new Date(b[0])-new Date(a[0]));const pick=fut[0]||past[0];let bm=pick?pick[0]:"",what=pick?pick[1]+"on ":"";
  i.due=bm?day(bm):"";i.waitLate=false;
- if(bm){const n=dd(day(bm),TODAY);i.next=what+prosWhen(bm);i.st=n<=0?"over":n<=3?"today":"wait";if(n<0)i.next+=" ("+(-n)+" day"+(n===-1?"":"s")+" ago)";return}
+ if(bm){const n=dd(day(bm),TODAY);i.next=what+prosWhen(bm);i.st=n<=0?"over":n<=3?"today":"wait";if(n<0)i.next="Decide: follow up or drop it. "+i.next+" ("+(-n)+" day"+(n===-1?"":"s")+" ago)";return}
  const idle=i.lastAct?Math.floor((Date.now()-new Date(i.lastAct))/864e5):99;
- const rb=new Date(new Date(i.lastAct||Date.now()).getTime()+5*864e5);i.due=day(rb);if(idle>=5){i.st="over";i.next="No follow-up date and nothing in "+idle+" days. Reach back out."}else{i.st=idle>=4?"today":"move";i.next="No follow-up date: reach back out by "+prosWhen(rb.toISOString())}}
+ const rb=new Date(new Date(i.lastAct||Date.now()).getTime()+5*864e5);i.due=day(rb);if(idle>=5){i.st="over";i.next="Decide: follow up or drop it. Nothing in "+idle+" days and no follow-up day set."}else{i.st=idle>=4?"today":"move";i.next="No follow-up date: reach back out by "+prosWhen(rb.toISOString())}}
 const PROS_PM={"4 - David":"David Tyree","5 - Matt":"Matt Nelson","6 - Brian":"Brian Fidler","9 - Biquiana":"Biquiana Rivas","10 - Cody":"Cody Bennett"};
 const leadSeenK=i=>"leadSeen:"+i.prosId+":"+String(i.handKey||"").length+String(i.handKey||"").slice(-20);
 function leadNew(i){if(i.src!=="prospects"||!i.handBy||PROS_PM[i.stage]!==curBoard||i.handBy===curBoard)return false;try{return !localStorage.getItem(leadSeenK(i))}catch(e){return true}}
@@ -1462,7 +1462,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-249";
+const BOARD_VERSION="2026.12.20-251";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
