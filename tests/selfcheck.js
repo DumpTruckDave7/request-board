@@ -91,6 +91,52 @@ const CARDS = [
         items.push(pc); norm(); render(); await wait(200);
         ok("Lead proposal counts on Bolt", knockedList().some(x => x.id === pc.id));
         items.splice(items.indexOf(pc), 1); render(); }
+      // ---- Owner Pipeline clocks and fixes (12/20/2026) ----
+      { const H = h => new Date(Date.now() - h * 36e5).toISOString();
+        const mk = (n, lines) => { const c = prosCard({ id: 5000 + n, createdDateTime: H(200), fields: { Title: "Pipe " + n, Stage: "4 - David", PropertyManager: "David Tyree", Notes: lines.join("\n") } }); prosState(c); return c; };
+        const L = (step, h) => "[Dec 20 Claude] STEP: " + step + " @" + H(h) + " | test";
+        let c = mk(1, [L("Inspection done", 2)]); ok("Lead: inspection done, under 24h is To Do", c.st === "move" && /send the inspection email/.test(c.next), c.st + " " + c.next);
+        c = mk(2, [L("Inspection done", 30)]); ok("Lead: inspection email yellow at 24h", c.st === "today", c.st);
+        c = mk(3, [L("Inspection done", 50)]); ok("Lead: inspection email red at 48h", c.st === "over", c.st);
+        c = mk(4, [L("Inspection done", 60), L("Inspection email sent", 10)]); ok("Lead: email sent waits on owner", c.st === "wait", c.st);
+        c = mk(5, [L("Inspection done", 99), L("Inspection email sent", 50)]); ok("Lead: no owner reply yellow at 48h", c.st === "today", c.st);
+        c = mk(6, [L("Inspection done", 99), L("Inspection email sent", 80)]); ok("Lead: no owner reply red at 72h", c.st === "over", c.st);
+        c = mk(7, [L("Inspection email sent", 80), L("Owner replied", 5)]); ok("Lead: owner replied, PMA due, To Do", c.st === "move" && /Send the PMA/.test(c.next), c.st);
+        c = mk(8, [L("Owner replied", 30)]); ok("Lead: PMA not sent yellow at 24h", c.st === "today", c.st);
+        c = mk(9, [L("Owner replied", 50)]); ok("Lead: PMA not sent red at 48h", c.st === "over", c.st);
+        c = mk(10, [L("Owner replied", 60), L("PMA sent", 20)]); ok("Lead: PMA sent waits under 48h", c.st === "wait", c.st);
+        c = mk(11, [L("Owner replied", 99), L("PMA sent", 50)]); ok("Lead: unsigned PMA red after 48h", c.st === "over" && /not signed/.test(c.next), c.st);
+        c = mk(12, [L("PMA sent", 200)]); ok("Lead: unsigned PMA stays red every day", c.st === "over", c.st);
+        c = mk(13, ["[Dec 20 Claude] Follow up day: 2099-01-01"]); ok("Lead without steps keeps follow-up rules", c.st === "wait", c.st);
+        // automatic flip to New Owners
+        const before = items.length; c = mk(14, [L("PMA sent", 30), L("PMA signed", 1)]); c.id = 1600005014; items.push(c);
+        let patched = null; const lfP = window.lfPatch; window.lfPatch = async (i, ch) => { patched = ch; Object.assign(i.f, ch) };
+        const sc = window.saveCard; window.saveCard = async () => true;
+        await pipeFlip(); window.lfPatch = lfP; window.saveCard = sc;
+        const nc = items.find(x => x.key === "lead-5014");
+        ok("Signed PMA makes a New Owners card", !!nc && nc.cat === "onb" && nc.steps && nc.steps.a4 && /AppFolio owner created/.test(onbProg(nc).next.label), nc ? onbProg(nc).next.label : "none");
+        ok("Signed PMA sets the lead to Contract Signed and leaves the pipeline", patched && patched.Stage === "8 - Contract Signed" && !items.includes(c));
+        await pipeFlip(); ok("Flip never makes a second card", items.filter(x => x.key === "lead-5014").length === 1);
+        const other = mk(15, [L("PMA signed", 1)]); other.pm = "Brian Fidler"; other.stage = "6 - Brian"; items.push(other); await pipeFlip();
+        ok("Flip only lands on the lead's PM board", !items.some(x => x.key === "lead-5015")); items.splice(items.indexOf(other), 1);
+        items.splice(items.indexOf(nc), 1);
+      }
+      // ---- code review fixes ----
+      { const f = leadForm({ id: 1600000777, f: { PropertyManager: "Matthew Nelson", Lead_x0020_Source: "Google", Stage: "1- Initial Call" } });
+        const d = document.createElement("div"); d.innerHTML = f;
+        const pmSel = d.querySelector('select[data-lf="PropertyManager"]');
+        ok("Lead dropdowns keep full names", pmSel && pmSel.value === "Matthew Nelson" && [...pmSel.options].some(o => o.value === "David Tyree"), pmSel ? pmSel.value : "");
+        ok("Lead form shows onboarding steps", /Onboarding steps/.test(f));
+        ok("Lead ids don't share the renewal range", PROS_ID0 >= 1e9);
+        const st = cardFields({ id: 1, task: "x", msgs: [{ text: "private" }], tl: [["Dec 1", "hi", "Email"], ["Dec 1", "kept", "Board"]], sub: "Base · Last message Dec 1 (Email)" });
+        const j = JSON.parse(st.CardJson);
+        ok("Private messages never saved into a card", !j.msgs && j.tl.length === 1 && j.sub === "Base", st.CardJson);
+        ok("Other category exists", CATS.some(c => c.k === "other"));
+        const w = { id: 990077, cat: "wo", st: "wait", checkIn: "2000-01-01", prop: "TEST", task: "t", tl: [], notes: [] }; items.push(w); norm();
+        ok("Expired check-in on a waiting card comes due", w.st === "over", w.st); items.splice(items.indexOf(w), 1);
+        const kept = await withFeed([{ id: 5, cat: "wo", task: "Manual repair task", tl: [] }]);
+        ok("Manual work order task survives the feed", !FEEDOK || kept.some(x => x.id === 5));
+      }
       // nuclear option copies a one-at-a-time plan
       items.find(x => x.id === 1).st = "over";
       nukePlan(); await wait(600);
