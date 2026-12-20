@@ -16,7 +16,7 @@ sys.exit(bad)
 PY
 node tests/selfcheck.js board.html
 node tests/selfcheck.js emily.html
-git add board.html emily.html version.json tests scripts .github img dayoff.html
+git add board.html emily.html version.json .gitignore tests scripts .github img dayoff.html
 git -c user.name="DumpTruckDave7" -c user.email="348004619+DumpTruckDave7@users.noreply.github.com" commit -qm "$1"
 git push -q || { git pull --rebase -q && git push -q; } || { echo "PUSH FAILED: nothing went live"; exit 1; }
 git fetch -q && [ "$(git rev-parse HEAD)" = "$(git rev-parse @{u})" ] && echo "Live on GitHub: $(git rev-parse --short HEAD)" || { echo "PUSH FAILED: GitHub does not have this version"; exit 1; }

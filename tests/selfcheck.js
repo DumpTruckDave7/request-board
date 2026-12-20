@@ -127,6 +127,22 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { const H = h => new Date(Date.now() - h * 36e5).toISOString();
+        const sp = prosCard({ id: 6001, createdDateTime: H(300), fields: { Title: "Only signed", Stage: "4 - David", Notes: "[Dec 20 Claude] STEP: PMA signed @" + H(1) + " | test" } }); sp.id = 1600006001; items.push(sp);
+        const sc = window.saveCard, lp = window.lfPatch; window.saveCard = async () => true; window.lfPatch = async (i, ch) => Object.assign(i.f, ch);
+        await pipeFlip(); window.saveCard = sc; window.lfPatch = lp;
+        const oc = items.find(x => x.key === "lead-6001");
+        ok("Signed PMA never fakes earlier steps", oc && !oc.steps.l4 && !oc.steps.l5 && !oc.steps.a1 && oc.steps.a4, oc ? Object.keys(oc.steps).join(",") : "none");
+        ok("New owner card id is fixed per lead", oc && oc.id === 700006001); dropItem(oc);
+        const rp = prosCard({ id: 6002, fields: { Title: "Repeat", Notes: "[Dec 20 A] STEP: Inspection done @" + H(50) + " | a\n[Dec 20 B] STEP: Inspection done @" + H(1) + " | b\n[Dec 20 C] STEP: PMA sent @not-a-date | c" } });
+        ok("Repeated step keeps the first time; bad times ignored", rp.pipe.insp && Date.now() - Date.parse(rp.pipe.insp) > 49 * 36e5 && !rp.pipe.pma);
+        const w = { id: 990078, cat: "wo", st: "wait", checkIn: "2000-01-01", prop: "T", task: "t", tl: [], notes: [] }; items.push(w); norm(); norm();
+        ok("Expired check-in stays red on every refresh", w.st === "over", w.st); dropItem(w);
+        const base = { id: 8, steps: { a: 1 }, tl: [], notes: [] }; const mine = { ...base, steps: { a: 1, b: 2 } }; const theirs = { ...base, steps: { a: 1, c: 3 } };
+        mergeCard3(mine, theirs, base); ok("Two people ticking different steps keeps both", mine.steps.b === 2 && mine.steps.c === 3, JSON.stringify(mine.steps));
+        const ok3 = { id: 9, cat: "wo", wo: "77-1", key: "WO 77-1", task: "Manual", tl: [] }; const kept = await withFeed([ok3]);
+        ok("Numbered manual work order stays when the feed lacks it", !FEEDOK || kept.includes(ok3));
+      }
       }
         items.splice(items.indexOf(nc), 1);
       }
