@@ -504,7 +504,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
         <div class="teamb" id="pmname" style="display:none"><button class="btn team" type="button"><svg class="i"><use href="#i-eye"/></svg><span id="boardTitle">Team boards</span><svg class="i"><use href="#i-down"/></svg></button>
           <div class="pm-menu" id="pmmenu"><small>View a team member's board</small></div>
         </div>
-        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button><button class="btn nuke" onclick="nukePlan()" title="Every overdue card in one Claude plan">&#9762; Nuclear Option</button><button class="btn" onclick="bigJobs()" title="Long background jobs to run when you have usage to spare">&#128230; Big Jobs</button>
+        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button><button class="btn nuke" onclick="nukePlan()" title="Every overdue card in one Claude plan">&#9762; Nuclear Option</button><button class="btn" onclick="bigJobs()" title="Long background jobs to run when you have usage to spare">&#128230; Big Jobs</button><button class="btn" onclick="permsPanel()" title="Every sign-in and permission the board needs, in one place">&#128273; Permissions</button>
         <button class="btn gold" onclick="addTask()"><svg class="i"><use href="#i-plus"/></svg>Add Task</button><button class="btn gold" onclick="addLead()"><svg class="i"><use href="#i-plus"/></svg>New lead</button>
       </div>
     </div>
@@ -1454,7 +1454,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-233";
+const BOARD_VERSION="2026.12.20-234";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1768,6 +1768,18 @@ async function koNuke(){if(knocking)return;knocking=true;SUMM=[];const L=knocked
   else{it.prev=it.st;it.st="done";it.doneOn=new Date().toISOString();it.tl.push([stamp(),"Marked done by "+(me.split(" ")[0]||"you")+" (Nuke it all)","Board"]);saveCard(it.id,"Marked done","Nuke it all")}}
  await new Promise(r=>setTimeout(r,3600));knocking=false;render();koSumPop()}
 
+
+const PERMS=[
+ {g:"Everyone",t:"Microsoft 365 (this hub)",d:"Your Paragon sign-in. Opens your board, Outlook, Teams and SharePoint.",u:"https://hub.propertieswithparagon.com/board.html"},
+ {g:"Everyone",t:"SharePoint files on this computer",d:"Open the Documents library and click Sync, so files show in File Explorer.",u:"https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Shared%20Documents"},
+ {g:"Everyone",t:"AppFolio",d:"Sign in once in the Claude app's browser pane on your computer, so texts and work order notes can be read.",u:"https://propertieswithparagon.appfolio.com"},
+ {g:"Everyone",t:"Mitti",d:"Sign in once in the Claude app's browser pane, so finished inspections file themselves.",u:"https://app.mitti.com/inspections"},
+ {g:"Everyone",t:"ClerkChat",d:"Your text inbox. Texts are read in the cloud; sign in here to reply.",u:"https://app.clerk.chat"},
+ {g:"Admin (David or Eric)",t:"Teams chats in the cloud",d:"One-time: add Microsoft Graph application permission Chat.Read.All to the feed app, then Grant admin consent.",u:"https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/CallAnAPI/appId/40bcb6db-340d-48fd-a012-439f4a8bd558"},
+ {g:"Admin (David or Eric)",t:"Hub sign-in app",d:"Where the hub's sign-in addresses live (hub.propertieswithparagon.com).",u:"https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/Authentication/appId/bb724747-4f36-4706-a193-69febfd3618d"},
+ {g:"Admin (David or Eric)",t:"Column",d:"Bank dashboard, for owner trust account questions.",u:"https://dashboard.column.com"}];
+function permsPanel(){let m=document.getElementById("koSum");if(!m){m=document.createElement("div");m.id="koSum";document.body.appendChild(m)}let g="";
+ m.innerHTML=`<div class="ks-in"><div class="ks-h"><b>&#128273; Permissions and sign-ins</b><span>Click each one once. Anything red on Sync Status usually means one of these needs you.</span><button onclick="document.getElementById('koSum').remove()" aria-label="Close">&times;</button></div><div class="ks-list">${PERMS.map(p=>{const h=p.g!==g?`<div style="font-weight:800;color:#8A94A6;font-size:12px;letter-spacing:1px;margin:12px 0 2px">${esc(p.g.toUpperCase())}</div>`:"";g=p.g;return h+`<div class="ks-r"><div style="flex:1"><b>${esc(p.t)}</b><p style="margin:2px 0 0;font-size:14px">${esc(p.d)}</p></div><a href="${p.u}" target="_blank" rel="noopener" style="align-self:center;background:#032341;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;white-space:nowrap">Open &rarr;</a></div>`}).join("")}</div></div>`;m.onclick=e=>{if(e.target===m)m.remove()}}
 const BIG_JOBS=[
  {t:"Deep contacts pass (about 6,000 emails)",d:"Finds phone numbers in email signatures and adds them to everyone's contacts. Runs 30 days at a time, so it can be spread over several sessions.",p:"Run the deep contacts pass for Paragon, 30 days at a time. Read SharePoint 'Claude Tools/Contact Sync/deep_pass_state.json' (create it if missing) to see which 30-day chunk is next, starting from today and going back. For that chunk, read every email in David's mailbox, Sent Items and the info@ and billing@ mailboxes, pull phone numbers from signatures and bodies, match them to owners, tenants, vendors and prospects, and add new ones to the Paragon Contacts Master with the contacts-sync skill rules (never delete a contact). Save progress to deep_pass_state.json after the chunk, then tell me what was added and which chunk is next. Stop after one chunk."},
  {t:"Board deep dive (one week at a time)",d:"Re-reads every email, text, Teams chat and AppFolio record for a week of days and corrects every card.",p:"Run my Paragon deep dive: 1 week back."},

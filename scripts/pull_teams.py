@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""David's Teams chat messages for the last 14 days, from Microsoft Graph (app-only, Chat.Read.All),
-to SharePoint "Claude Tools/AppFolio Feed/Private/Teams/teams_cloud.json" (same folder the old
-basement Teams reader used, so the daily sync reads it the same way), plus teams_status.json.
+"""Every staff member's Teams chat messages for the last 14 days, from Microsoft Graph (app-only, Chat.Read.All),
+one file per person in SharePoint "Claude Tools/AppFolio Feed/Private/Teams/" (teams_cloud.json for David,
+the folder the old basement reader used, and teams_cloud_<first.last>.json for everyone else), plus teams_status.json.
 
 Read-only. Prints only counts, never message text or names.
 """
@@ -17,7 +17,12 @@ import urllib.request
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import pull_work_orders as wo
 
-USER = "David.Tyree@propertieswithparagon.com"
+import os
+STAFF = [x.strip() for x in os.environ.get("TEAMS_USERS", ",".join([
+    "David.Tyree@propertieswithparagon.com", "Eric.Bonick@propertieswithparagon.com",
+    "Matthew.Nelson@propertieswithparagon.com", "Brian.Fidler@propertieswithparagon.com",
+    "Biquiana.Rivas@propertieswithparagon.com", "Matthew.Asher@propertieswithparagon.com",
+])).split(",") if x.strip()]
 DAYS = 14
 
 
@@ -42,11 +47,7 @@ def text(body):
     return html.unescape(s).strip()
 
 
-def main():
-    token = wo.graph_token()
-    now = datetime.datetime.now(datetime.timezone.utc)
-    since = now - datetime.timedelta(days=DAYS)
-    since_s = since.strftime("%Y-%m-%dT%H:%M:%SZ")
+def pull_user(USER, token, now, since_s):
     status, msgs, chats_seen = "ok", [], 0
     url = (f"https://graph.microsoft.com/v1.0/users/{urllib.parse.quote(USER)}/chats"
            f"?$expand=members&$top=50")
@@ -94,14 +95,29 @@ def main():
         if status != "ok":
             break
     msgs.sort(key=lambda x: x["at"], reverse=True)
-    ok = status == "ok"
-    print(f"Teams chats: {status}, {chats_seen} active chats, {len(msgs)} messages")
-    if ok:
-        doc = {"fetched_at": now.isoformat(timespec="seconds"), "since": since_s, "source": "cloud",
-               "messages": msgs}
-        wo.upload(json.dumps(doc).encode(), "Private/Teams/teams_cloud.json")
-    wo.upload(json.dumps({"fetched_at": now.isoformat(timespec="seconds"), "ok": ok, "status": status,
-                          "chats": chats_seen, "messages": len(msgs)}).encode(), "teams_status.json")
+    return status, chats_seen, msgs
+
+
+def main():
+    token = wo.graph_token()
+    now = datetime.datetime.now(datetime.timezone.utc)
+    since_s = (now - datetime.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    people, any_ok = {}, False
+    for u in STAFF:
+        status, chats, msgs = pull_user(u, token, now, since_s)
+        who = u.split("@")[0].lower()
+        people[who] = {"ok": status == "ok", "status": status, "chats": chats, "messages": len(msgs)}
+        print(f"Teams chats {who}: {status}, {chats} chats, {len(msgs)} messages")
+        if status == "ok":
+            any_ok = True
+            name = "teams_cloud.json" if who == "david.tyree" else f"teams_cloud_{who}.json"
+            wo.upload(json.dumps({"fetched_at": now.isoformat(timespec="seconds"), "since": since_s, "user": u,
+                                  "source": "cloud", "messages": msgs}).encode(), "Private/Teams/" + name)
+    tot = sum(p["messages"] for p in people.values())
+    wo.upload(json.dumps({"fetched_at": now.isoformat(timespec="seconds"), "ok": any_ok and all(p["ok"] for p in people.values()),
+                          "status": "ok" if any_ok else next(iter(people.values()))["status"],
+                          "chats": sum(p["chats"] for p in people.values()), "messages": tot, "people": people}).encode(),
+              "teams_status.json")
 
 
 if __name__ == "__main__":
