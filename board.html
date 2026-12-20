@@ -504,7 +504,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
         <div class="teamb" id="pmname" style="display:none"><button class="btn team" type="button"><svg class="i"><use href="#i-eye"/></svg><span id="boardTitle">Team boards</span><svg class="i"><use href="#i-down"/></svg></button>
           <div class="pm-menu" id="pmmenu"><small>View a team member's board</small></div>
         </div>
-        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
+        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button><button class="btn nuke" onclick="nukePlan()" title="Every overdue card in one Claude plan">&#9762; Nuclear Option</button>
         <button class="btn gold" onclick="addTask()"><svg class="i"><use href="#i-plus"/></svg>Add Task</button><button class="btn gold" onclick="addLead()"><svg class="i"><use href="#i-plus"/></svg>New lead</button>
       </div>
     </div>
@@ -1441,7 +1441,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-191";
+const BOARD_VERSION="2026.12.19-192";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1463,6 +1463,9 @@ How to check (slow and correct beats fast):
 function claudeTask(i){if(i.claude&&String(i.claude).trim()&&i.claude!=="undefined")return i.claude;if(i.skill)return "Run the "+i.skill+" skill.";const nx=String(i.next||"").replace(/^Next:\s*/i,"").trim();return [i.task,i.prop?"at "+i.prop+".":"",nx?"Next step: "+nx+".":""].filter(Boolean).join(" ").replace(/\.\./g,".")}
 function filesLine(i){const u=unreadFiles(i),n=pendingNotes(i);return (n.length?" Notes I left on this card: "+n.map(x=>"\u201c"+x.text+"\u201d").join("; ")+".":"")+(u.length?" Read the files I attached to this card in SharePoint: "+u.map(f=>f.path).join("; ")+", then mark them read on the card.":"")}
 function copyOne(id){const i0=items.find(x=>x.id===id);copyText(claudeTask(i0)+filesLine(i0)+CHECK_ALL(1),"Copied. Paste into Claude:")}
+function nukePlan(){const l=items.filter(i=>i.st==="over"&&i.cat!=="test");if(!l.length){toast("Nothing is overdue. Nice.");return}
+ const head="Nuclear option: here are all "+l.length+" overdue items on my Paragon PM Task Board. Before you plan, check each one against Paragon's own records (AppFolio work orders and notes, AppFolio texts, ClerkChat, Outlook including Sent Items, Teams and SharePoint), since some may already be handled. Then give me one full plan: put them in the order I should tackle them (money, safety and owner-facing items first), and for each item give the current status in one line, then numbered steps for exactly what to do and how, who does each step, and any message I need to send as a ready draft. Draft only: do not send, pay, move money or delete anything without my OK. End with a short list of what I can knock out in the next hour.\n\n";
+ copyText(head+l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n"),"Nuclear option: "+l.length+" overdue items copied. Paste into Claude:")}
 function copyAll(k){const l=filtered().filter(i=>i.cat===k&&i.st!=="done");copyText(l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 function copySelected(){const l=items.filter(i=>sel.has(i.id));copyText(l.map((i,n)=>(n+1)+". "+claudeTask(i)).join("\n")+CHECK_ALL(l.length),"Copied "+l.length+" tasks. Paste into Claude:")}
 
@@ -1517,6 +1520,7 @@ start();
 .nl-hint{font-size:13px;color:#6B7A90;margin-left:auto}
 @media (max-width:900px){.nl-grid{grid-template-columns:1fr}}
 .dayoff.scene{display:block;padding:0;background:#fff}.dayoff.scene img{width:100%;height:auto;aspect-ratio:3/1;display:block;object-fit:cover}.dayoff.scene .cap{padding:8px 18px 12px 44px}
+.btn.nuke{background:linear-gradient(135deg,#D64545,#9E1F1F);color:#fff;border-color:#9E1F1F;box-shadow:0 6px 16px rgba(214,69,69,.35)}.btn.nuke:hover{filter:brightness(1.08)}
 .lf-sub{border:1px solid #E2E8F0;border-radius:10px;padding:6px 12px;margin:8px 0;background:#FAFBFD}.lf-sub>summary{cursor:pointer;font-weight:800;color:#032341;padding:4px 0}
 .dayoff{display:flex;align-items:center;gap:18px;padding:10px 18px 14px 44px;background:#FBFCFE;border-bottom:1px solid #E6ECF4}
 .dayoff.world{display:block;padding:0;background:#fff}.dayoff.world svg{width:100%;height:auto;aspect-ratio:1200/420;border-radius:0;display:block}
