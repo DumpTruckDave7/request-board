@@ -726,7 +726,7 @@ function render(){
     h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}${c.k==="pros"?"":" ("+g.length+")"}</span>${c.k==="wo"&&FEEDOK?`<span class="feedat ${FEEDAT&&Date.now()-new Date(FEEDAT)>36e5?"stale":""}">From AppFolio, updated ${esc(ago(FEEDAT))}</span>`:""}${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
     if(!isC){if(c.k==="pros"){const mineS=Object.keys(PROS_PM).find(k=>PROS_PM[k]===curBoard);const SUBS=mineS?[[mineS,"Mine"]].concat(PROS_SUB.filter(s=>s[0]!==mineS)):PROS_SUB;SUBS.forEach((s,si)=>{const sg=g.filter(i=>(i.stage||"1- Initial Call")===s[0]);if(!sg.length)return;const sk="pros"+s[0],sc=closed.has(sk),so=sg.filter(i=>i.st==="over").length;h+=`<div class="grp sub ${so?"hot":""} ${sc?"closed":""}" onclick="toggleGrp('${sk}')">${ic("i-down","i chev")}<span>${s[1]}</span>${so?`<span class="ob">${so} Overdue</span>`:""}</div>`;if(!sc)h+=sg.map(row).join("")})}else h+=g.map(row).join("")}
   });
-  if(curBoard==="David Tyree"&&!view.cat&&!view.q&&view.st!=="done"){h+=`<div class="grp ${DOT_OPEN?"":"closed"}" onclick="DOT_OPEN=!DOT_OPEN;render()">${ic("i-down","i chev")}${ic("i-bolt")}<span>Bolt's Day Off: test scenes</span></div>`;
+  if(false&&curBoard==="David Tyree"&&!view.cat&&!view.q&&view.st!=="done"){h+=`<div class="grp ${DOT_OPEN?"":"closed"}" onclick="DOT_OPEN=!DOT_OPEN;render()">${ic("i-down","i chev")}${ic("i-bolt")}<span>Bolt's Day Off: test scenes</span></div>`;
    if(DOT_OPEN)SC20.forEach((s,n)=>{const k="dt"+n,eo=DOX.has(k);h+=`<div class="grp empty-grp ${eo?"":"closed"}" style="padding-left:44px" onclick="toggleEmpty('${k}')">${ic("i-down","i chev")}<span>Test ${n+1}: ${esc(s[1])}</span></div>`+(eo?dayOff(k):"")})}
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
   /* right column */
@@ -1457,7 +1457,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-210";
+const BOARD_VERSION="2026.12.19-211";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
