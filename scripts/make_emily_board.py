@@ -11,10 +11,10 @@ pairs = [
     ("<title>My Board (beta) - Paragon Team Hub</title>", "<title>Accounting Board - Paragon Team Hub</title>"),
     ("let first=me;", "let first=\"Emily Glasser\";"),
 ]
-# Emily's sections replace the PM sections (keep every other line of board.html the same)
+# Emily's board shows the same sections as David's, plus her accounting sections
 i = t.index("const CATS=[")
-j = t.index("];", i) + 2
-t = t[:i] + """const CATS=[
+j = t.index("];", i)
+t = t[:j] + """,
  {k:"req",n:"Requests from PMs",chip:"New Requests",ic:"i-useradd"},
  {k:"draw",n:"Owner Draws and Distributions",chip:"Owner Draws",ic:"i-coins"},
  {k:"bill",n:"Vendor Bills and Payments",chip:"Vendor Bills",ic:"i-doc"},
@@ -22,9 +22,7 @@ t = t[:i] + """const CATS=[
  {k:"tchg",n:"Tenant Charges and Credits",chip:"Tenant Charges",ic:"i-house"},
  {k:"sdep",n:"Security Deposits",chip:"Security Deposits",ic:"i-renew"},
  {k:"month",n:"Month-End and Reconciliation",chip:"Month-End",ic:"i-calc"},
- {k:"waitpm",n:"Waiting on a PM",chip:"Waiting on a PM",ic:"i-chat"},
- {k:"acct",n:"Other Accounting",chip:"Other",ic:"i-calc"}
-];""" + t[j:]
+ {k:"waitpm",n:"Waiting on a PM",chip:"Waiting on a PM",ic:"i-chat"}""" + t[j:]
 for a, b in pairs:
     assert t.count(a) == 1, a
     t = t.replace(a, b)

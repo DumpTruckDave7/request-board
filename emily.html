@@ -608,6 +608,19 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 
 <script>
 const CATS=[
+ {k:"test",n:"Fake Test Cards",chip:"Test",ic:"i-alert"},
+ {k:"wo",n:"Work Orders",chip:"Work Orders",ic:"i-woic"},
+ {k:"inv",n:"Invoicing & Close-outs",chip:"Invoicing",ic:"i-doc"},
+ {k:"del",n:"Delinquency",chip:"Delinquency",ic:"i-alert"},
+ {k:"ins",n:"Owner Insurance",chip:"Insurance",ic:"i-doc"},
+ {k:"lease",n:"Leasing & Prospects",chip:"Leasing",ic:"i-house"},
+ {k:"ren",n:"Renewals & Move-ins/outs",chip:"Renewals",ic:"i-renew"},
+ {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
+ {k:"onb",n:"New Owners",chip:"New Owners",ic:"i-useradd"},
+ {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
+ {k:"tcomm",n:"Tenant Communications",chip:"Tenant Comms",ic:"i-chat"},
+ {k:"acct",n:"Accounting Issues",chip:"Accounting",ic:"i-calc"},
+ {k:"pros",n:"Owner Leads",chip:"Owner Leads",ic:"i-useradd"},
  {k:"req",n:"Requests from PMs",chip:"New Requests",ic:"i-useradd"},
  {k:"draw",n:"Owner Draws and Distributions",chip:"Owner Draws",ic:"i-coins"},
  {k:"bill",n:"Vendor Bills and Payments",chip:"Vendor Bills",ic:"i-doc"},
@@ -615,9 +628,7 @@ const CATS=[
  {k:"tchg",n:"Tenant Charges and Credits",chip:"Tenant Charges",ic:"i-house"},
  {k:"sdep",n:"Security Deposits",chip:"Security Deposits",ic:"i-renew"},
  {k:"month",n:"Month-End and Reconciliation",chip:"Month-End",ic:"i-calc"},
- {k:"waitpm",n:"Waiting on a PM",chip:"Waiting on a PM",ic:"i-chat"},
- {k:"acct",n:"Other Accounting",chip:"Other",ic:"i-calc"}
-];
+ {k:"waitpm",n:"Waiting on a PM",chip:"Waiting on a PM",ic:"i-chat"}];
 const ONB=[
  ["1. Lead and walkthrough",[["l1","On Prospective New Clients (stage and PM set)"],["l2","Initial call notes: occupied or vacant, available date, current manager and notice given, rental type, pricing explained"],["l3","Initial inspection scheduled with the owner"],["l4","Walkthrough done with the owner"],["l5","Initial inspection report emailed to the owner"],["l6","Inspection PDF filed in 0003 - No PMA Initial Inspections"]]],
  ["2. Agreement",[["o3","AppFolio owner created (Online Payables on CheckSend)"],["a1","PMA sent (AppFolio owner form, W-9 included)"],["a2","Owner Onboarding form sent"],["a4","PMA signed and countersigned"],["a5","Owner Onboarding form completed"],["a6","Prospective New Clients stage set to Contract Signed, PM assigned"]]],
@@ -1457,7 +1468,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-211";
+const BOARD_VERSION="2026.12.19-212";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
