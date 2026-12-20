@@ -1004,11 +1004,27 @@ function addTask(){if(!curBoard){toast("Sign in and open a board first.");return
  ${F("at-next","Next step",inp("at-next","What happens next"))}
  <div class="sp-row" style="margin-top:14px"><button class="btn gold" onclick="saveNewTask()">Add task</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
  $("mbg").classList.add("open");setTimeout(()=>{const t=$("at-task");if(t)t.focus()},50)}
+const PROS_ID0=800000000,PROS_LIST="Onboarding%20List",PROS_OPEN=["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem","4 - David","5 - Matt","6 - Brian"];
+const PROS_NEXT={"1- Initial Call":"Call back and schedule the walkthrough","2 - Inspection Scheduled":"Do the walkthrough, then send the inspection email and PMA","3 - Long Term Problem":"Check back in later","4 - David":"With David","5 - Matt":"With Matt Nelson","6 - Brian":"With Brian"};
+function prosCard(x){const f=x.fields||{},fu=f.One_x0020_Time_x0020_Reminder,today=new Date().toISOString().slice(0,10),d=fu?String(fu).slice(0,10):"";
+ const notes=String(f.Notes||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ return {id:PROS_ID0+(+x.id),src:"prospects",prosId:x.id,cat:"pros",st:d&&d<today?"over":d===today?"today":"move",prop:f.PropertyAddress||"",owner:f.Title||"",task:(f.Title||"Prospect")+" (prospective owner)",
+  next:PROS_NEXT[f.Stage]||"Follow up",sub:[f.Phone_x0020_Number,f.Email,f.PropertyManager,f.Lead_x0020_Source?"Found us: "+f.Lead_x0020_Source:""].filter(Boolean).join(" | "),due:d,
+  tl:[[String(x.createdDateTime||"").slice(0,10),"Added to the prospect list","Prospect list"]].concat(notes.slice(-12).map(s=>{const m=s.match(/^\[([^\]]+)\]\s*(.*)$/);return [m?m[1]:String(x.lastModifiedDateTime||"").slice(0,10),m?m[2]:s,"Prospect note"]})),
+  notes:[],link:"https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Lists/Onboarding%20List/DispForm.aspx?ID="+x.id,
+  claude:"Prospective owner "+(f.Title||"")+(f.PropertyAddress?" ("+f.PropertyAddress+")":"")+", stage "+(f.Stage||"")+". Read the prospect list notes and set the next step."}}
+async function withProspects(lc){try{let url=CFG.G+"/lists/"+PROS_LIST+"/items?$expand=fields&$top=200",all=[];
+ while(url){const r=await fetch(url,{headers:{Authorization:"Bearer "+await token()}});if(!r.ok)break;const j=await r.json();all=all.concat(j.value||[]);url=j["@odata.nextLink"]||""}
+ return lc.filter(c=>c.cat!=="pros").concat(all.filter(x=>PROS_OPEN.includes((x.fields||{}).Stage||"1- Initial Call")).map(prosCard))}catch(e){return lc}}
+async function prosNote(i,v){const H={Authorization:"Bearer "+await token(),"Content-Type":"application/json"};
+ const cur=await (await fetch(CFG.G+"/lists/"+PROS_LIST+"/items/"+i.prosId+"?$expand=fields($select=Notes)",{headers:H})).json();
+ const old=String((cur.fields||{}).Notes||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").trim();
+ const r=await fetch(CFG.G+"/lists/"+PROS_LIST+"/items/"+i.prosId+"/fields",{method:"PATCH",headers:H,body:JSON.stringify({Notes:(old?old+"\n":"")+"["+stamp()+" "+me+"] "+v})});if(!r.ok)throw new Error(r.status)}
 function addLead(){if(!curBoard){toast("Sign in and open a board first.");return}
  const F=(lab,el)=>`<label style="display:block;margin:10px 0 4px;font-weight:700;font-size:13px">${lab}</label>${el}`;
  const inp=(id,ph,t)=>`<input id="${id}" type="${t||"text"}" placeholder="${ph||""}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">`;
  const sel=(id,o)=>`<select id="${id}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit"><option value=""></option>${o.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`;
- $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#22A35A"></span><div><h3>New owner lead</h3><div class="sp-sub">Type as you talk. Saves to the prospect list and puts a card in Prospective Owners on ${esc(curBoard)}'s board.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
+ $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#22A35A"></span><div><h3>New owner lead</h3><div class="sp-sub">Type as you talk. Saves to the prospect list. It shows under Prospective Owners on every team board.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
  ${F("Owner name *",inp("nl-name","e.g. Jane Smith"))}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${F("Phone",inp("nl-phone","(402) 555-1234","tel"))}${F("Email",inp("nl-email","","email"))}</div>
  ${F("Property address",inp("nl-addr","e.g. 14421 S 25th Ave, Bellevue"))}
@@ -1023,12 +1039,7 @@ async function saveLead(){const v=id=>($(id)&&$(id).value||"").trim();const name
  if(v("nl-src"))fields.Lead_x0020_Source=v("nl-src");const pm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;if(PMS.includes(pm))fields.PropertyManager=pm;
  if(notes)fields.Notes="["+stamp()+" "+who+"] "+notes;
  let lid="";try{const r=await fetch(CFG.G+"/lists/Onboarding%20List/items",{method:"POST",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify({fields})});if(!r.ok)throw new Error("prospect list "+r.status);lid=(await r.json()).id}catch(e){toast("Didn't save: "+e.message);if(b){b.disabled=false;b.textContent="Save lead"}return}
- const id=Math.max(0,...items.filter(x=>+x.id<FEED_ID0).map(x=>+x.id||0))+1,first=(me.split(" ")[0]||"PM");
- const c={id,cat:"pros",st:"move",prop:addr,owner:name,task:"New owner lead: "+name,next:"Call back and schedule the walkthrough",sub:[fields.Phone_x0020_Number,fields.Email,fields.Lead_x0020_Source?("Found us: "+fields.Lead_x0020_Source):""].filter(Boolean).join(" | "),due:"",
-  tl:[[stamp(),"Lead taken by "+first+" (saved to the prospect list)","Board"]],notes:notes?[{at:new Date().toISOString(),by:who,text:notes,checked:false}]:[],prospectId:lid,
-  steps:{l1:{done:true,on:new Date().toISOString().slice(0,10),by:who,src:"Board",how:"Added with New lead"}},key:(addr?addr+" - ":"")+"New owner lead "+name,
-  claude:"New owner lead "+name+(addr?" for "+addr:"")+". Read the call notes, check the prospect list row, and set the next onboarding step.",addedBy:who};
- items.push(c);closeSrc();norm();render();saveCard(id,"Added","New owner lead from the board");toast("Lead saved: "+esc(name))}
+ const nowI=new Date().toISOString();items.push(prosCard({id:lid,createdDateTime:nowI,lastModifiedDateTime:nowI,fields}));closeSrc();norm();render();toast("Lead saved: "+esc(name))}
 function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v("at-task");if(!task){$("at-task").style.borderColor="#D64545";return}
  const prop=v("at-prop"),next=v("at-next"),due=v("at-due"),cat=v("at-cat")||"other";
  const id=Math.max(0,...items.filter(x=>+x.id<FEED_ID0).map(x=>+x.id||0))+1,who=(me.split(" ")[0]||"PM");
@@ -1040,7 +1051,7 @@ const isInHouse=v=>/asher|in-house|paragon \(in-house\)/i.test(v||"");
 function factIcon(k,v){return {Property:"i-home",Owner:"i-house",Tenant:"i-user","WO #":"i-doc",Amount:"i-coins"}[k]||(k==="Vendor"?(isInHouse(v)?"i-tech":"i-tools"):"i-doc")}
 function briefMe(id){const i=items.find(x=>x.id===id);const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO",i.wo],["Amount",i.amt]].filter(f=>f[1]).map(f=>f[0]+": "+f[1]).join(", ");
  copyText(`Brief me on this before I act: ${i.task} at ${i.prop} (${facts}). Current status: ${i.next}${i.sub?" ("+i.sub+")":""}. Then tell me what happened, where it stands right now, who we're waiting on, and the options for my next step. `+CHECK_ALL(1),"Copied. Paste into Claude for a briefing:")}
-function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);saveCard(id,"Note added",v);toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
+function addNote(id){const v=($("noteIn").value||"").trim();if(!v)return;const i=items.find(x=>x.id===id);if(i&&i.src==="prospects"){prosNote(i,v).then(()=>{i.tl.push([stamp(),v+" ("+(me.split(" ")[0]||"PM")+")","Prospect note"]);toast("Note saved to the prospect list. Everyone sees it.");openDr(id)}).catch(e=>toast("Didn't save: "+e.message));return}const who=me.split(" ")[0]||"PM";i.tl.push([stamp(),v+" ("+who+")","PM note"]);i.notes=(i.notes||[]).concat([{at:new Date().toISOString(),by:me,text:v,checked:false}]);saveCard(id,"Note added",v);toast("Note saved. Claude reads it on your next sync and moves the card to Completed if it finishes the task.");openDr(id)}
 const pendingNotes=i=>(i.notes||[]).filter(n=>!n.checked);
 /* ---- sync coverage: how many open cards the last sync actually re-checked ---- */
 function syncStart(){if(data.syncStart)return new Date(data.syncStart);const up=data.updated?new Date(data.updated):null;if(!up)return null;const t=(data.sources||[]).map(x=>new Date(x.last)).filter(d=>!isNaN(d)&&up-d<6*36e5&&d<=up);return t.length?new Date(Math.min(...t)):new Date(up-36e5)}
@@ -1097,7 +1108,7 @@ const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
    The file is AppFolio's Reports API output, unchanged. When it loads, it is the only source of work order cards;
    older Claude-made work order cards are hidden. Nothing here writes to AppFolio or saves these cards to SharePoint. */
 const FEED="Claude Tools/AppFolio Feed/work_orders.json",FEED_ID0=900000000;let FEEDOK=false,FEEDAT="";
-const isAF=i=>!!i&&i.src==="appfolio";
+const isAF=i=>!!i&&(i.src==="appfolio"||i.src==="prospects");
 const samePerson=(a,b)=>{a=String(a).toLowerCase().trim().split(/\s+/);b=String(b).toLowerCase().trim().split(/\s+/);return a.length>1&&b.length>1&&a[a.length-1]===b[b.length-1]&&a[0][0]===b[0][0]};
 function feedOnBoard(w,pm){const pms=[...new Set(Object.values(PEOPLE))];const names=String(w.assigned_user||"").split(",").map(x=>x.trim()).filter(Boolean);
  const mine=names.map(n=>pms.find(p=>samePerson(p,n))).filter(Boolean);return mine.length?mine.includes(pm):ADMINS.includes(pm)}
@@ -1213,7 +1224,7 @@ async function loadBoard(name){
   if(r.status===404){data={pm:name,items:[],sources:[],deadlines:[]}}else if(!r.ok)throw new Error("Couldn't read the board ("+r.status+")");else data=await r.json();
   curBoard=data.pm||name;let lc=[],loadErr="";try{lc=await loadCards(curBoard)}catch(e){loadErr=e.message}
   /* Cards come only from the SharePoint list. The old board file's items are never shown or merged back in (they were overwriting newer cards). */
-  fromList=!loadErr;items=fromList?await withMessages(await renewalCards(await withReports(await withWoDet(await withDelq(await withFeed(lc)))))):[];showLoadErr(loadErr);DEADLINES=data.deadlines||[];norm();await loadShared();
+  fromList=!loadErr;items=fromList?await withProspects(await withMessages(await renewalCards(await withReports(await withWoDet(await withDelq(await withFeed(lc))))))):[];showLoadErr(loadErr);DEADLINES=data.deadlines||[];norm();await loadShared();
   if($("boardTitle"))$("boardTitle").textContent=(data.pm||name)===me?"Team boards":"Viewing "+(data.pm||name).split(" ")[0];document.querySelectorAll("#pmmenu button").forEach(b=>b.classList.toggle("cur",b.dataset.n===(data.pm||name)));
   $("sb-mine-t").textContent="My Board ("+(name.split(" ")[0])+")";
   $("pfilter").innerHTML='<option value="">Filter: All Properties</option>'+[...new Set(items.map(i=>i.prop))].sort().map(p=>`<option>${esc(p)}</option>`).join("");
@@ -1243,7 +1254,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-160";
+const BOARD_VERSION="2026.12.19-161";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
