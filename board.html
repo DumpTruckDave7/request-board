@@ -325,7 +325,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 /* drawer */
 .drawer-bg{position:fixed;inset:0;background:rgba(12,28,52,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 .drawer-bg.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:528px;max-width:100%;background:#fff;box-shadow:-10px 0 30px rgba(12,28,52,.18);transform:translateX(100%);transition:transform .22s ease;z-index:41;display:flex;flex-direction:column}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:max(528px,45vw);max-width:100%;background:#fff;box-shadow:-10px 0 30px rgba(12,28,52,.18);transform:translateX(100%);transition:transform .22s ease;z-index:41;display:flex;flex-direction:column}
 .drawer.open{transform:none}
 .dr-head{padding:20px 22px 16px;border-bottom:1px solid #E6EBF2}
 .dr-head .x{float:right;border:none;background:none;cursor:pointer;color:#4E5869}
@@ -1462,7 +1462,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-246";
+const BOARD_VERSION="2026.12.20-247";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
