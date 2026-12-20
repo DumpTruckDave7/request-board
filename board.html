@@ -1192,30 +1192,37 @@ async function prosNote(i,v){const H={Authorization:"Bearer "+await token(),"Con
  const r=await fetch(CFG.G+"/lists/"+PROS_LIST+"/items/"+i.prosId+"/fields",{method:"PATCH",headers:H,body:JSON.stringify({Notes:(old?old+"\n":"")+"["+stamp()+" "+me+"] "+v})});if(!r.ok)throw new Error(r.status);if(i.f)i.f.Notes=(old?old+"\n":"")+"["+stamp()+" "+me+"] "+v}
 function addLead(){if(!curBoard){toast("Sign in and open a board first.");return}
  const pm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;
- const I=(k,ph,ty,ic)=>`<div class="nl-f"><span class="nl-ic">${ic}</span><input data-lf="${k}" type="${ty||"text"}" placeholder="${ph}"></div>`;
- const chips=(k,opts,val)=>`<input type="hidden" data-lf="${k}" value="${esc(val||"")}"><div class="nl-chips" data-for="${k}">${opts.map(o=>`<button type="button" class="nl-chip${o===val?" on":""}" onclick="nlChip(this,'${k}','${esc(o).replace(/'/g,"\\'")}')">${esc(o)}</button>`).join("")}</div>`;
- const when=(k,lab)=>`<div class="nl-when"><div class="nl-lab">${lab}</div><div class="nl-chips">${[["Tomorrow",1],["In 3 days",3],["Next week",7],["2 weeks",14]].map(x=>`<button type="button" class="nl-chip" onclick="nlWhen(this,'${k}',${x[1]})">${x[0]}</button>`).join("")}</div><input data-lf="${k}" type="datetime-local" class="nl-dt"></div>`;
+ const F=(k,lab,ty,ph)=>`<label class="lc-l">${lab}</label><input class="lc-i" data-lf="${k}" type="${ty||"text"}" placeholder="${ph||""}">`;
+ const S=(k,lab,opts,val,cls)=>`<label class="lc-l">${lab}</label><select class="lc-i ${cls||""}" data-lf="${k}"><option value="">${k==="PropertyManager"?"Select property manager":"Select source"}</option>${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===val?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
+ const two=(x,y)=>`<div class="lc-2"><div>${x}</div><div>${y}</div></div>`;
+ const stages=[["1- Initial Call","Initial Call"],["2 - Inspection Scheduled","Inspection Scheduled"],["3 - Long Term Problem","Long Term"]];
  $("mdl").classList.add("nl-wide");
- $("mdl").innerHTML=`<div class="nl-top"><div class="nl-badge">&#127968;</div><div><h3>New owner lead</h3><div class="sp-sub">Type while you're on the phone. Everything's on one screen.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
- <div class="nl-grid">
-  <div class="nl-card c1"><div class="nl-h">&#128100; Who's calling</div>${I("Title","Owner name *","text","&#9998;")}${I("Phone_x0020_Number","Phone","tel","&#9742;")}${I("Email","Email","email","&#9993;")}${I("ClientPersonalAddress","Where the owner lives","text","&#127969;")}
-   <div class="nl-lab">How they found us</div>${chips("Lead_x0020_Source",["Google","Referral","On Base Ad","Golf Course Ad","Unknown"],"")}</div>
-  <div class="nl-card c2"><div class="nl-h">&#127969; The property</div>${I("PropertyAddress","Property address","text","&#128205;")}
-   <div class="nl-lab">Who's taking it</div>${chips("PropertyManager",PROS_PMS,PROS_PMS.includes(pm)?pm:"")}
-   <div class="nl-lab">Where it stands</div>${chips("Stage",["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem"],"1- Initial Call")}</div>
-  <div class="nl-card c3"><div class="nl-h">&#128197; What's next</div>${when(LF.m1,"Follow up")}<input data-lf="${LF.n1}" class="nl-small" placeholder="What to talk about on the follow-up">${when(LF.m3,"Inspection")}<input data-lf="${LF.n3}" class="nl-small" placeholder="Inspection notes (lockbox, who meets us)"></div>
-  <div class="nl-card c4"><div class="nl-h">&#128221; Call notes</div><textarea id="nl-notes" placeholder="Occupied or vacant, when it's available, current manager, rent, what they want..."></textarea></div>
- </div>
- <div class="nl-foot"><button class="nl-save" id="nl-save" onclick="saveLead()">&#10024; Save lead</button><button class="btn" onclick="closeSrc()">Cancel</button><span class="nl-hint">Only the name is required. Follow-up turns yellow 3 days out and red on the day.</span></div>`;
- $("mbg").classList.add("open");setTimeout(()=>{const x=document.querySelector('#mdl [data-lf="Title"]');if(x)x.focus()},60)}
-function nlChip(b,k,v){const box=b.parentNode,h=box.previousElementSibling;const on=b.classList.contains("on");box.querySelectorAll(".nl-chip").forEach(x=>x.classList.remove("on"));if(!on){b.classList.add("on");h.value=v}else h.value="";}
-function nlWhen(b,k,d){const box=b.closest(".nl-when"),inp=box.querySelector('input[type="datetime-local"]');box.querySelectorAll(".nl-chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");const t=new Date();t.setDate(t.getDate()+d);if(t.getDay()===6)t.setDate(t.getDate()+2);if(t.getDay()===0)t.setDate(t.getDate()+1);t.setHours(10,0,0,0);const p=n=>String(n).padStart(2,"0");inp.value=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}T10:00`}
-async function saveLead(){const root=$("mdl"),v=lfRead(root);if(!v.Title){const x=root.querySelector('[data-lf="Title"]');if(x)x.style.borderColor="#D64545";return}
+ $("mdl").innerHTML=`<div class="lc">
+ <div class="lc-top"><div class="lc-av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2F5D8A" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><h3>New owner lead</h3><div class="lc-sub">Type as you talk. Capture the call while speaking to the owner.</div></div><span class="lc-badge" id="lc-badge"><i></i>Blank form</span><button class="sp-x" onclick="closeSrc()">&times;</button></div>
+ <div class="lc-body">
+  <div class="lc-card lc-notes"><div class="lc-h">&#128221; Live call notes</div><textarea id="nl-notes" placeholder="Type live notes as the owner talks..."></textarea>
+   ${two(`<label class="lc-l">Follow-up date</label><input class="lc-i" id="lc-fud" type="date">`,`<label class="lc-l">Follow-up time</label><input class="lc-i" id="lc-fut" type="time">`)}</div>
+  <div class="lc-right">
+   <div class="lc-card"><div class="lc-h">&#127968; Owner &amp; property</div>${F("Title","Owner name *")}${two(F("Phone_x0020_Number","Phone number","tel"),F("Email","Email","email"))}${F("PropertyAddress","Property address *")}${F("ClientPersonalAddress","Owner's own address")}${two(S("Lead_x0020_Source","Lead source",["Google","Referral","On Base Ad","Golf Course Ad","Unknown"].map(x=>[x,x]),""),S("Stage","Stage",stages,"1- Initial Call"))}</div>
+   <div class="lc-card"><div class="lc-h">&#128100; Property manager</div>${S("PropertyManager","Property manager",PROS_PMS.map(x=>[x,x]),PROS_PMS.includes(pm)?pm:"","lc-gold")}</div>
+   <div class="lc-card lc-insp"><div class="lc-h lc-ih">&#128197; Initial inspection</div>${two(`<label class="lc-l">Inspection date</label><input class="lc-i" id="lc-ind" type="date">`,`<label class="lc-l">Start time</label><input class="lc-i" id="lc-int" type="time">`)}${two(`<label class="lc-l">Duration</label><select class="lc-i" id="lc-dur"><option>60 minutes</option><option selected>90 minutes</option><option>2 hours</option></select>`,`<label class="lc-l">Property access</label><select class="lc-i" id="lc-acc"><option value="">Select access</option><option>Lockbox</option><option>Owner meets us</option><option>Tenant lets us in</option><option>Key at office</option><option>Other (see notes)</option></select>`)}<label class="lc-l">Inspection notes</label><textarea class="lc-i" id="lc-inn" rows="2" placeholder="Access, keys, occupancy, meeting details..."></textarea>
+    <div class="lc-sch"><span id="lc-schs">&#9711; Not scheduled</span><button type="button" class="lc-sbtn" onclick="lcSched()">&#128197; Schedule inspection</button></div></div>
+  </div></div>
+ <div class="lc-foot"><span id="lc-draft">Draft saved locally as you type</span><button class="lc-clear" onclick="lcClear()">Clear form</button><button class="lc-save" id="nl-save" onclick="saveLead()">&#128190; Save owner lead</button></div></div>`;
+ $("mbg").classList.add("open");lcRestore();$("mdl").querySelectorAll("input,select,textarea").forEach(x=>x.addEventListener("input",lcDraft));setTimeout(()=>{const x=document.querySelector('#mdl [data-lf="Title"]');if(x)x.focus()},60)}
+const LC_IDS=["nl-notes","lc-fud","lc-fut","lc-ind","lc-int","lc-dur","lc-acc","lc-inn"];
+function lcDraft(){const o={};$("mdl").querySelectorAll("[data-lf]").forEach(x=>o["f:"+x.dataset.lf]=x.value);LC_IDS.forEach(k=>{if($(k))o[k]=$(k).value});try{localStorage.setItem("lcDraft",JSON.stringify(o))}catch(e){}const b=$("lc-badge");if(b){const any=Object.values(o).some(v=>v&&!/^(1- Initial Call|90 minutes)$/.test(v)&&!PROS_PMS.includes(v));b.className=any?"lc-badge on":"lc-badge";b.lastChild.textContent=any?"Draft":"Blank form"}lcSchShow()}
+function lcRestore(){let o;try{o=JSON.parse(localStorage.getItem("lcDraft")||"null")}catch(e){}if(!o)return;$("mdl").querySelectorAll("[data-lf]").forEach(x=>{if(o["f:"+x.dataset.lf])x.value=o["f:"+x.dataset.lf]});LC_IDS.forEach(k=>{if($(k)&&o[k])$(k).value=o[k]});lcDraft()}
+function lcClear(){try{localStorage.removeItem("lcDraft")}catch(e){}addLead()}
+function lcSchShow(){const s=$("lc-schs");if(!s)return;const d=$("lc-ind").value,t=$("lc-int").value;s.innerHTML=d&&t?"&#10003; Scheduled "+new Date(d+"T"+t).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". The invite goes out when you save.":"&#9711; Not scheduled";s.style.color=d&&t?"#1F8A4C":""}
+function lcSched(){if(!$("lc-ind").value){$("lc-ind").focus();$("lc-ind").showPicker&&$("lc-ind").showPicker();return}if(!$("lc-int").value){$("lc-int").focus();return}const st=document.querySelector('#mdl [data-lf="Stage"]');if(st&&st.value==="1- Initial Call")st.value="2 - Inspection Scheduled";lcDraft()}
+async function saveLead(){const root=$("mdl"),v=lfRead(root);let bad=false;["Title","PropertyAddress"].forEach(k=>{if(!v[k]){const x=root.querySelector('[data-lf="'+k+'"]');if(x)x.style.borderColor="#D64545";bad=true}});if(bad)return;
+ const dt=(d,t)=>d?new Date(d+"T"+(t||"10:00")).toISOString():null;if($("lc-fud")&&$("lc-fud").value)v[LF.m1]=dt($("lc-fud").value,$("lc-fut").value);if($("lc-ind")&&$("lc-ind").value){v[LF.m3]=dt($("lc-ind").value,$("lc-int").value);const inn=[$("lc-dur").value?"Duration: "+$("lc-dur").value:"",$("lc-acc").value?"Access: "+$("lc-acc").value:"",$("lc-inn").value.trim()].filter(Boolean).join(". ");if(inn)v[LF.n3]=inn;if(v.Stage==="1- Initial Call")v.Stage="2 - Inspection Scheduled"}
  const b=$("nl-save");if(b){b.disabled=true;b.textContent="Saving..."}const notes=(($("nl-notes")||{}).value||"").trim();
  const fields={RequiresFollowUp:true};Object.keys(v).forEach(k=>{if(v[k]!==null)fields[k]=v[k]});if(!fields.Stage)fields.Stage=fields[LF.m3]?"2 - Inspection Scheduled":"1- Initial Call";
  if(notes)fields.Notes="["+stamp()+" "+(me||"")+"] "+notes;
  let lid="";try{const r=await fetch(CFG.G+"/lists/Onboarding%20List/items",{method:"POST",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify({fields})});if(!r.ok)throw new Error("prospect list "+r.status);lid=(await r.json()).id}catch(e){toast("Didn't save: "+e.message);if(b){b.disabled=false;b.textContent="Save lead"}return}
- const nowI=new Date().toISOString();items.push(prosCard({id:lid,createdDateTime:nowI,lastModifiedDateTime:nowI,fields}));closeSrc();norm();render();toast("Lead saved: "+esc(fields.Title))}
+ const nowI=new Date().toISOString();items.push(prosCard({id:lid,createdDateTime:nowI,lastModifiedDateTime:nowI,fields}));try{localStorage.removeItem("lcDraft")}catch(e){}closeSrc();norm();render();toast("Lead saved: "+esc(fields.Title))}
 function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v("at-task");if(!task){$("at-task").style.borderColor="#D64545";return}
  const prop=v("at-prop"),next=v("at-next"),due=v("at-due"),cat=v("at-cat")||"other";
  const id=Math.max(0,...items.filter(x=>+x.id<FEED_ID0).map(x=>+x.id||0))+1,who=(me.split(" ")[0]||"PM");
@@ -1441,7 +1448,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-197";
+const BOARD_VERSION="2026.12.19-198";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1521,6 +1528,21 @@ start();
 @media (max-width:900px){.nl-grid{grid-template-columns:1fr}}
 .dayoff.scene{display:block;padding:0;background:#fff}.dayoff.scene img{width:100%;height:auto;aspect-ratio:3/1;display:block;object-fit:cover}.dayoff.scene .cap{padding:8px 18px 12px 44px}
 .btn.nuke{background:linear-gradient(135deg,#D64545,#9E1F1F);color:#fff;border-color:#9E1F1F;box-shadow:0 6px 16px rgba(214,69,69,.35)}.btn.nuke:hover{filter:brightness(1.08)}
+.lc{margin:-6px -8px}.lc-top{display:flex;align-items:center;gap:12px;padding:4px 4px 14px;border-bottom:1px solid #E3E9F1}.lc-top h3{margin:0;font-size:24px;color:#0B2545}.lc-sub{font-size:13.5px;color:#5A6B82}
+.lc-av{width:42px;height:42px;border-radius:12px;border:1.5px solid #D5DEEA;display:flex;align-items:center;justify-content:center;background:#F4F7FB}
+.lc-badge{margin-left:auto;font-size:12px;color:#3D5A80;display:flex;align-items:center;gap:6px}.lc-badge i{width:8px;height:8px;border-radius:50%;background:#1F8A4C}.lc-badge.on i{background:#E5A92F}
+.lc-body{display:grid;grid-template-columns:1fr 1.05fr;gap:14px;padding:14px 4px;max-height:calc(100vh - 230px);overflow:auto}
+.lc-card{border:1px solid #DDE5EF;border-radius:12px;padding:12px 14px;background:#F8FAFD;margin-bottom:12px}.lc-right .lc-card:last-child{margin-bottom:0}
+.lc-notes{display:flex;flex-direction:column;margin:0}.lc-notes textarea{flex:1;min-height:300px;border:1px solid #D5DEEA;border-radius:8px;padding:10px 12px;font:inherit;resize:vertical;background:#fff;margin-bottom:10px}
+.lc-h{font-weight:700;color:#0B2545;font-size:15px;margin-bottom:6px}.lc-ih{color:#9A6B12}
+.lc-l{display:block;font-size:12px;font-weight:700;color:#3D4B5F;margin:8px 0 4px}
+.lc-i{width:100%;box-sizing:border-box;border:1px solid #D5DEEA;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}.lc-i:focus,.lc-notes textarea:focus{outline:none;border-color:#2F5DA8;box-shadow:0 0 0 3px rgba(47,93,168,.14)}
+.lc-gold{background:#FFFBEA;border-color:#EBD58E}.lc-insp{background:#FFFAF0;border-color:#F0DDB2}
+.lc-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.lc-sch{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12.5px;color:#7A6A45}.lc-sbtn{border:1.5px solid #E5C26A;background:#FFF3D1;color:#8A5A12;border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.lc-foot{display:flex;align-items:center;gap:14px;padding:12px 4px 2px;border-top:1px solid #E3E9F1;font-size:12.5px;color:#6B7A90}.lc-foot span{margin-right:auto}
+.lc-clear{border:0;background:none;font-family:inherit;font-weight:700;color:#3D5A80;cursor:pointer}.lc-save{border:0;border-radius:8px;background:#0B2545;color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:10px 18px;cursor:pointer}.lc-save:hover{background:#143A66}
+@media (max-width:900px){.lc-body{grid-template-columns:1fr}}
 .lf-sub{border:1px solid #E2E8F0;border-radius:10px;padding:6px 12px;margin:8px 0;background:#FAFBFD}.lf-sub>summary{cursor:pointer;font-weight:800;color:#032341;padding:4px 0}
 .dayoff{display:flex;align-items:center;gap:18px;padding:10px 18px 14px 44px;background:#FBFCFE;border-bottom:1px solid #E6ECF4}
 .dayoff.world{display:block;padding:0;background:#fff}.dayoff.world svg{width:100%;height:auto;aspect-ratio:1200/420;border-radius:0;display:block}
