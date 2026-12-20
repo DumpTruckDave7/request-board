@@ -1127,9 +1127,9 @@ const PROS_SUB=[["1- Initial Call","Unassigned (initial call)"],["2 - Inspection
 const PROS_NEXT={"1- Initial Call":"Call back and schedule the walkthrough","2 - Inspection Scheduled":"Do the walkthrough, then send the inspection email and PMA","3 - Long Term Problem":"Check back in later","4 - David":"With David","5 - Matt":"With Matt Nelson","6 - Brian":"With Brian","9 - Biquiana":"With Biquiana","10 - Cody":"With Cody"};
 function prosCard(x){const f=x.fields||{},fu=f.One_x0020_Time_x0020_Reminder,today=new Date().toISOString().slice(0,10),d=fu?String(fu).slice(0,10):"";
  const notes=String(f.Notes||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").split(/\n+/).map(s=>s.trim()).filter(Boolean);
- const insp=f.Inspection_x0020_Date||"";const hn=notes.filter(s=>/\]\s*Handed to /.test(s)).pop()||"";const hm=hn.match(/^\[[A-Z][a-z]{2} \d{1,2} ([^\]]+)\]/);const lastNote=notes.map(s=>{const m=s.match(/^\[([^\]]+)\]/);const mm=m&&m[1].match(/^([A-Z][a-z]{2}) (\d{1,2})(?:,? (\d{4}))?/);let dd=mm?new Date(mm[1]+" "+mm[2]+", "+(mm[3]||new Date().getFullYear())):null;if(dd&&!mm[3]&&dd>new Date())dd.setFullYear(dd.getFullYear()-1);return dd&&!isNaN(dd)?dd.toISOString():""}).filter(Boolean).sort().pop()||"";
+ const insp=f.Inspection_x0020_Date||"";const tk=(notes.map(s=>s.match(/Call taken by ([^:.\]]+)/)).find(Boolean)||[])[1]||"";const hn=notes.filter(s=>/\]\s*Handed to /.test(s)).pop()||"";const hm=hn.match(/^\[[A-Z][a-z]{2} \d{1,2} ([^\]]+)\]/);const lastNote=notes.map(s=>{const m=s.match(/^\[([^\]]+)\]/);const mm=m&&m[1].match(/^([A-Z][a-z]{2}) (\d{1,2})(?:,? (\d{4}))?/);let dd=mm?new Date(mm[1]+" "+mm[2]+", "+(mm[3]||new Date().getFullYear())):null;if(dd&&!mm[3]&&dd>new Date())dd.setFullYear(dd.getFullYear()-1);return dd&&!isNaN(dd)?dd.toISOString():""}).filter(Boolean).sort().pop()||"";
  return {id:PROS_ID0+(+x.id),src:"prospects",prosId:x.id,cat:"pros",f:{...f},stage:f.Stage||"1- Initial Call",pm:f.PropertyManager||"",handBy:hm?hm[1].trim():"",handKey:hn,fu:fu||"",insp,added:x.createdDateTime||"",lastAct:[x.createdDateTime,lastNote].filter(Boolean).sort().pop()||"",st:"move",prop:f.PropertyAddress||"",owner:f.Title||"",task:(f.Title||"Prospect")+" (prospective owner)",
-  next:PROS_NEXT[f.Stage]||"Follow up",sub:[f.Phone_x0020_Number,f.Email,f.PropertyManager,f.Lead_x0020_Source?"Found us: "+f.Lead_x0020_Source:""].filter(Boolean).join(" | "),due:d,
+  next:PROS_NEXT[f.Stage]||"Follow up",takenBy:tk,sub:[tk?"Call taken by "+tk:"",f.Phone_x0020_Number,f.Email,f.PropertyManager,f.Lead_x0020_Source?"Found us: "+f.Lead_x0020_Source:""].filter(Boolean).join(" | "),due:d,
   tl:[[String(x.createdDateTime||"").slice(0,10),"Added to the prospect list","Prospect list"]].concat(notes.slice(-12).map(s=>{const m=s.match(/^\[([^\]]+)\]\s*(.*)$/);return [m?m[1]:String(x.lastModifiedDateTime||"").slice(0,10),m?m[2]:s,"Prospect note"]})),
   notes:[],link:"https://propertieswithparagon.sharepoint.com/sites/ParagonManagement2/Lists/Onboarding%20List/DispForm.aspx?ID="+x.id,
   claude:"Prospective owner "+(f.Title||"")+(f.PropertyAddress?" ("+f.PropertyAddress+")":"")+", stage "+(f.Stage||"")+". Read the prospect list notes and set the next step."}}
@@ -1140,7 +1140,7 @@ function prosState(i){const day=s=>{const d=new Date(s);return isNaN(d)?"":d.get
  i.due=bm?day(bm):"";i.waitLate=false;
  if(bm){const n=dd(day(bm),TODAY);i.next=what+prosWhen(bm);i.st=n<=0?"over":n<=3?"today":"wait";if(n<0)i.next+=" ("+(-n)+" day"+(n===-1?"":"s")+" ago)";return}
  const idle=i.lastAct?Math.floor((Date.now()-new Date(i.lastAct))/864e5):99;
- if(idle>=7){i.st="over";i.next="No follow-up date and nothing in "+idle+" days. Set when you'll follow up."}else{i.st="move";i.next="New lead: set a follow-up date"}}
+ const rb=new Date(new Date(i.lastAct||Date.now()).getTime()+5*864e5);i.due=day(rb);if(idle>=5){i.st="over";i.next="No follow-up date and nothing in "+idle+" days. Reach back out."}else{i.st=idle>=4?"today":"move";i.next="No follow-up date: reach back out by "+prosWhen(rb.toISOString())}}
 const PROS_PM={"4 - David":"David Tyree","5 - Matt":"Matt Nelson","6 - Brian":"Brian Fidler","9 - Biquiana":"Biquiana Rivas","10 - Cody":"Cody Bennett"};
 const leadSeenK=i=>"leadSeen:"+i.prosId+":"+String(i.handKey||"").length+String(i.handKey||"").slice(-20);
 function leadNew(i){if(i.src!=="prospects"||!i.handBy||PROS_PM[i.stage]!==curBoard||i.handBy===curBoard)return false;try{return !localStorage.getItem(leadSeenK(i))}catch(e){return true}}
@@ -1170,7 +1170,7 @@ async function lfSave(id){const i=items.find(x=>x.id===id),root=document.querySe
  if(ch[LF.m3]&&(v.Stage||"1- Initial Call")==="1- Initial Call")ch.Stage="2 - Inspection Scheduled";
  const pmOld=i.f.PropertyManager;
  try{await lfPatch(i,ch);const parts=[];if(ch[LF.m1])parts.push("Follow up set for "+prosWhen(ch[LF.m1]));if(ch[LF.m3])parts.push("Inspection set for "+prosWhen(ch[LF.m3]));
-  if("PropertyManager" in ch&&ch.PropertyManager&&ch.PropertyManager!==pmOld)parts.push("Handed to "+ch.PropertyManager);if(ch.Stage)parts.push("Stage: "+ch.Stage);
+  if("PropertyManager" in ch&&ch.PropertyManager&&ch.PropertyManager!==pmOld)parts.push("Handed to "+ch.PropertyManager);if(ch.Stage)parts.push("Stage: "+ch.Stage);const LBL={Title:"name",Phone_x0020_Number:"phone",Email:"email",PropertyAddress:"property address",Lead_x0020_Source:"lead source"};const oth=Object.keys(ch).filter(k=>LBL[k]).map(k=>LBL[k]+(ch[k]?" to "+ch[k]:" cleared"));if(oth.length)parts.push("Updated "+oth.join(", "));
   if(parts.length)await prosNote(i,parts.join(". "));}catch(e){toast("Didn't save: "+e.message);return}
  Object.assign(i,prosCard({id:i.prosId,createdDateTime:i.added,lastModifiedDateTime:new Date().toISOString(),fields:{...i.f,Notes:(i.f.Notes||"")}}));if(ch.PropertyManager&&ch.PropertyManager!==pmOld){i.handBy=me;i.handKey="["+stamp()+" "+me+"] Handed to "+ch.PropertyManager}
  norm();render();openDr(id);toast("Saved to the prospect list.")}
@@ -1215,7 +1215,7 @@ async function saveLead(){const root=$("mdl"),v=lfRead(root);v.Title=v.Title||(v
  const dt=(d,t)=>d?new Date(d+"T"+(t||"10:00")).toISOString():null;v.Stage=v.Stage||"1- Initial Call";const cn=(($("nl-notes")||{}).value||"").trim();if($("lc-fud")&&$("lc-fud").value){v[LF.m1]=dt($("lc-fud").value,$("lc-fut").value);}if($("lc-ind")&&$("lc-ind").value){v[LF.m3]=dt($("lc-ind").value,$("lc-int").value);const inn=$("lc-inn").value.trim();if(inn)v[LF.n3]=inn;if(v.Stage==="1- Initial Call")v.Stage="2 - Inspection Scheduled"}
  const b=$("nl-save");if(b){b.disabled=true;b.textContent="Saving..."}const notes=(($("nl-notes")||{}).value||"").trim();
  const fields={RequiresFollowUp:true};Object.keys(v).forEach(k=>{if(v[k]!==null)fields[k]=v[k]});if(!fields.Stage)fields.Stage=fields[LF.m3]?"2 - Inspection Scheduled":"1- Initial Call";
- if(notes)fields.Notes="["+stamp()+" "+(me||"")+"] "+notes;
+ fields.Notes="["+stamp()+" "+(me||"")+"] Call taken by "+(me||"unknown")+(notes?": "+notes:".");
  let lid="";try{const r=await fetch(CFG.G+"/lists/Onboarding%20List/items",{method:"POST",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify({fields})});if(!r.ok)throw new Error("prospect list "+r.status);lid=(await r.json()).id}catch(e){toast("Didn't save: "+e.message);if(b){b.disabled=false;b.textContent="Save lead"}return}
  const nowI=new Date().toISOString();items.push(prosCard({id:lid,createdDateTime:nowI,lastModifiedDateTime:nowI,fields}));try{localStorage.removeItem("lcDraft")}catch(e){}closeSrc();norm();render();toast("Lead saved: "+esc(fields.Title))}
 function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v("at-task");if(!task){$("at-task").style.borderColor="#D64545";return}
@@ -1445,7 +1445,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-213";
+const BOARD_VERSION="2026.12.20-214";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
