@@ -127,6 +127,16 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { const H = h => new Date(Date.now() - h * 36e5).toISOString();
+        const c = prosCard({ id: 6101, fields: { Title: "Undo", Notes: "[Dec 20 A] STEP: Owner replied @" + H(5) + " | x\n[Dec 20 A] STEP CLEARED: Owner replied | unticked" } });
+        ok("Unticking a step undoes it", !c.pipe.reply);
+        const c2 = prosCard({ id: 6102, fields: { Title: "Any order", Notes: "[Dec 20 A] STEP: PMA sent @" + H(5) + " | x" } });
+        ok("Steps can be ticked in any order", c2.pipe.pma && !c2.pipe.insp);
+        const d = document.createElement("div"); d.innerHTML = leadForm(c2);
+        ok("Lead notes are editable in place", !!d.querySelector('textarea[data-lf="Notes"]') && d.querySelector("#noteIn").tagName === "TEXTAREA");
+        ok("Onboarding steps are checkboxes", d.querySelectorAll('.pipe-st input[type="checkbox"]').length === 6);
+        ok("Gold buttons sit inside the top box", !!document.querySelector(".titlebar>.tb-gold"));
+      }
       { const mk = (id, extra) => Object.assign({ id, cat: "tcomm", st: "done", doneOn: "2026-12-21T10:00:00Z", prev: "move", prop: "TEST " + id, task: "t", next: "n", sub: "", tl: [["2026-12-21", "Closed by the sync", "Daily sync"]], notes: [] }, extra || {});
         const b = mk(991001, { think: { text: "Tenant said thanks, all good", receipt: "AppFolio text 12/20 9:14 AM", at: "2026-12-20T15:00:00Z" } }); items.push(b); norm();
         ok("Claude's belief close waits for a yes", !knockedList().includes(b) && /Claude believes this is done/.test(b.confirm || ""), b.confirm);
