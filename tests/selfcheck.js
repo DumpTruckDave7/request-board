@@ -81,7 +81,7 @@ const CARDS = [
       if (typeof CATS !== "undefined" && CATS.some(c => c.k === "pros")) {
         items.push({ id: 800000999, src: "prospects", prosId: 999, cat: "pros", f: { Title: "Test Lead", Phone_x0020_Number: "(402) 555-0100", Stage: "1- Initial Call" }, stage: "1- Initial Call", pm: "", st: "move", prop: "TEST 3 Lead Rd", owner: "Test Lead", task: "Test Lead (prospective owner)", next: "Set a follow-up date", sub: "", tl: [], notes: [] });
         try { closed.clear(); } catch (e) {} render(); await wait(200);
-        ok("Owner lead shows a phone copy button", !!document.querySelector('.row.item[data-rid="800000999"] .cpyph'));
+        ok("Owner lead has no phone copy button", !document.querySelector('.row.item[data-rid="800000999"] .cpyph'));
         items.splice(items.findIndex(x => x.id === 800000999), 1); render();
       }
       { const pc = prosCard({ id: 4242, createdDateTime: "2026-12-01T00:00:00Z", fields: { Title: "Prop Test", Stage: "1- Initial Call", Notes: "old note\n[Dec 20 Claude] PROPOSED: 7 - They Don't Like Us | House sold." } });
