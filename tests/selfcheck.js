@@ -84,6 +84,10 @@ const CARDS = [
         ok("Owner lead shows a phone copy button", !!document.querySelector('.row.item[data-rid="800000999"] .cpyph'));
         items.splice(items.findIndex(x => x.id === 800000999), 1); render();
       }
+      { const pc = prosCard({ id: 4242, createdDateTime: "2026-12-01T00:00:00Z", fields: { Title: "Prop Test", Stage: "1- Initial Call", Notes: "old note\n[Dec 20 Claude] PROPOSED: 7 - They Don't Like Us | House sold." } });
+        ok("Claude lead proposal waits on Bolt", pc.knocked && pc.propStage === "7 - They Don't Like Us" && pc.propWhy === "House sold.", JSON.stringify([pc.knocked, pc.propStage, pc.propWhy]));
+        const pd = prosCard({ id: 4243, fields: { Title: "Prop Test 2", Notes: "[Dec 20 Claude] PROPOSED: 7 - X | y\n[Dec 20 David Tyree] APPLIED: moved to 7 - X" } });
+        ok("Applied lead proposal stops waiting", !pd.knocked); }
       // nuclear option copies a one-at-a-time plan
       items.find(x => x.id === 1).st = "over";
       nukePlan(); await wait(600);
