@@ -73,9 +73,17 @@ const CARDS = [
       addLead(); await wait(400);
       const body = document.querySelector(".lc-body");
       ok("New lead form opens", !!body);
+      ok("Time pickers are a scrolling list", document.getElementById("lc-fut") && document.getElementById("lc-fut").tagName === "SELECT" && document.getElementById("lc-fut").options.length > 40);
       ok("New lead form fits with no scrolling", body && body.scrollHeight <= body.clientHeight + 2, body ? body.scrollHeight + " / " + body.clientHeight : "");
       closeSrc(); await wait(200);
 
+      // owner lead rows show a copy button for the phone number
+      if (typeof CATS !== "undefined" && CATS.some(c => c.k === "pros")) {
+        items.push({ id: 800000999, src: "prospects", prosId: 999, cat: "pros", f: { Title: "Test Lead", Phone_x0020_Number: "(402) 555-0100", Stage: "1- Initial Call" }, stage: "1- Initial Call", pm: "", st: "move", prop: "TEST 3 Lead Rd", owner: "Test Lead", task: "Test Lead (prospective owner)", next: "Set a follow-up date", sub: "", tl: [], notes: [] });
+        try { closed.clear(); } catch (e) {} render(); await wait(200);
+        ok("Owner lead shows a phone copy button", !!document.querySelector('.row.item[data-rid="800000999"] .cpyph'));
+        items.splice(items.findIndex(x => x.id === 800000999), 1); render();
+      }
       // nuclear option copies a one-at-a-time plan
       items.find(x => x.id === 1).st = "over";
       nukePlan(); await wait(600);

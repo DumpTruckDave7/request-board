@@ -804,8 +804,10 @@ function afL(i,k){const a=i.af||{};if(k==="Property")return alk(a.prop&&AF+"/pro
 function afOpen(i,k){const a=i.af||{};if(k==="Owner")return a.owner&&AF+"/owners/"+a.owner;if(k==="Tenant")return a.tenant&&AF+"/occupancies/"+a.occ+"/selected_tenant/"+a.tenant;if(k==="Vendor")return a.vendor&&AF+"/vendors/"+a.vendor;if(k==="WO #")return /work_orders/.test(i.link||"")?i.link:"";return ""}
 function lead(i,k,icon){const h=afOpen(i,k);return h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic(icon||(k==="Owner"?"i-house":k==="Tenant"?"i-user":k==="WO #"||k==="WO"?"i-doc":"i-tools"))}</a>`:ic(icon)}
 function noLLC(n){return String(n||"").replace(/,?\s*L\.?\s?L\.?\s?C\.?(?=\s*$|\s*[;)])/gi,"").trim()}
+function cpPhone(b,p){try{navigator.clipboard.writeText(p)}catch(e){}b.textContent="Copied";b.classList.add("ok");setTimeout(()=>{b.textContent="Copy";b.classList.remove("ok")},1400)}
 function factLine(i){const cell=(k,icon,txt,bold,cls)=>{const h=afOpen(i,k);const lead=h?`<a class="opn" href="${h}" target="_blank" rel="noopener" title="Open ${k==="WO #"?"work order":k.toLowerCase()} in AppFolio" onclick="event.stopPropagation()">${ic(icon)}</a>`:`<span class="opn off">${ic(icon)}</span>`;return `<span class="f ${cls||""}" title="${k}">${lead}<span class="fn">${bold?`<b>${esc(txt)}</b>`:esc(txt)}</span>${afL(i,k)||'<span class="chs"></span>'}</span>`};const E='<span class="f empty"></span>';
- const r1=[i.owner?cell("Owner","i-house",noLLC(i.owner),1):E,i.tenant?cell("Tenant","i-user",noLLC(i.tenant)):E];
+ const ph=i.cat==="pros"&&i.f&&i.f.Phone_x0020_Number?String(i.f.Phone_x0020_Number):"";const phc=ph?`<span class="f" title="Phone"><span class="opn off">${ic("i-chat")}</span><span class="fn">${esc(ph)}</span><button class="cpyph" title="Copy phone number" onclick="event.stopPropagation();cpPhone(this,'${esc(ph.replace(/[^0-9+]/g,""))}')">Copy</button></span>`:"";
+ const r1=[i.owner?cell("Owner","i-house",noLLC(i.owner),1):E,i.tenant?cell("Tenant","i-user",noLLC(i.tenant)):(phc||E)];
  const last=i.wo?cell("WO #","i-doc",i.wo):(i.cat==="del"&&i.amt?cell("Amount","i-coins",i.amt,1,"amt"):E);const r2=[i.vendor?cell("Vendor",isInHouse(i.vendor)?"i-tech":"i-tools",noLLC(i.vendor)):E,last];
  const rows=[r1,r2].filter(r=>r.some(x=>x!==E));return rows.length?rows.flat().join(""):`<span class="f" style="color:#8A94A6">&mdash;</span>`}
 function taskTxt(i){let t=String(i.task||"");const v=String(i.vendor||"").replace(/\s*\(.*?\)\s*/g,"").trim();if(v&&v.length>2){const r=new RegExp("\\s*[-:,]\\s*"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");t=t.replace(r,"")}return t}
@@ -1190,6 +1192,8 @@ async function prosNote(i,v){const H={Authorization:"Bearer "+await token(),"Con
  const cur=await (await fetch(CFG.G+"/lists/"+PROS_LIST+"/items/"+i.prosId+"?$expand=fields($select=Notes)",{headers:H})).json();
  const old=String((cur.fields||{}).Notes||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").trim();
  const r=await fetch(CFG.G+"/lists/"+PROS_LIST+"/items/"+i.prosId+"/fields",{method:"PATCH",headers:H,body:JSON.stringify({Notes:(old?old+"\n":"")+"["+stamp()+" "+me+"] "+v})});if(!r.ok)throw new Error(r.status);if(i.f)i.f.Notes=(old?old+"\n":"")+"["+stamp()+" "+me+"] "+v}
+const LC_TIMES=(()=>{const o=[];for(let m=7*60;m<=20*60;m+=15){const h=Math.floor(m/60),mm=m%60,v=String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0");o.push([v,((h+11)%12+1)+":"+String(mm).padStart(2,"0")+(h<12?" AM":" PM")])}return o})();
+const lcTime=(id,lab)=>`<label class="lc-l">${lab}</label><select class="lc-i lc-time" id="${id}"><option value="">Pick a time</option>${LC_TIMES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("")}</select>`;
 function addLead(){if(!curBoard){toast("Sign in and open a board first.");return}
  const pm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;
  const F=(k,lab,ty,ph)=>`<label class="lc-l">${lab}</label><input class="lc-i" data-lf="${k}" type="${ty||"text"}" placeholder="${ph||""}">`;
@@ -1201,10 +1205,10 @@ function addLead(){if(!curBoard){toast("Sign in and open a board first.");return
  <div class="lc-top"><div class="lc-av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2F5D8A" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><h3>New owner lead</h3><div class="lc-sub">Type as you talk. Capture the call while speaking to the owner.</div></div><span class="lc-badge" id="lc-badge"><i></i>Blank form</span><button class="sp-x" onclick="closeSrc()">&times;</button></div>
  <div class="lc-body">
   <div class="lc-card lc-notes"><div class="lc-h">&#128221; Live call notes</div><textarea id="nl-notes" placeholder="Type live notes as the owner talks..."></textarea>
-   ${two(`<label class="lc-l">Follow-up date</label><input class="lc-i" id="lc-fud" type="date">`,`<label class="lc-l">Follow-up time</label><input class="lc-i" id="lc-fut" type="time">`)}</div>
+   ${two(`<label class="lc-l">Follow-up date</label><input class="lc-i" id="lc-fud" type="date">`,lcTime("lc-fut","Follow-up time"))}</div>
   <div class="lc-right">
-   <div class="lc-card"><div class="lc-h">&#127968; Owner &amp; property</div>${F("Title","Owner name *")}${two(F("Phone_x0020_Number","Phone number","tel"),F("Email","Email","email"))}${F("PropertyAddress","Property address *")}${two(S("Lead_x0020_Source","Lead source",["Google","Referral","On Base Ad","Golf Course Ad","Unknown"].map(x=>[x,x]),""),S("PropertyManager","Property manager",PROS_PMS.map(x=>[x,x]),PROS_PMS.includes(pm)?pm:"","lc-gold"))}</div>
-   <div class="lc-card lc-insp"><div class="lc-h lc-ih">&#128197; Initial inspection</div>${two(`<label class="lc-l">Inspection date</label><input class="lc-i" id="lc-ind" type="date">`,`<label class="lc-l">Start time</label><input class="lc-i" id="lc-int" type="time">`)}<label class="lc-l">Inspection notes</label><textarea class="lc-i" id="lc-inn" rows="2" placeholder="Access, keys, occupancy, meeting details..."></textarea>
+   <div class="lc-card"><div class="lc-h">&#127968; Owner &amp; property</div>${F("Title","Owner name")}${two(F("Phone_x0020_Number","Phone number","tel"),F("Email","Email","email"))}${F("PropertyAddress","Property address")}${two(S("Lead_x0020_Source","Lead source",["Google","Referral","On Base Ad","Golf Course Ad","Unknown"].map(x=>[x,x]),""),S("PropertyManager","Property manager",PROS_PMS.map(x=>[x,x]),PROS_PMS.includes(pm)?pm:"","lc-gold"))}</div>
+   <div class="lc-card lc-insp"><div class="lc-h lc-ih">&#128197; Initial inspection</div>${two(`<label class="lc-l">Inspection date</label><input class="lc-i" id="lc-ind" type="date">`,lcTime("lc-int","Start time"))}<label class="lc-l">Inspection notes</label><textarea class="lc-i" id="lc-inn" rows="2" placeholder="Access, keys, occupancy, meeting details..."></textarea>
     <div class="lc-sch"><span id="lc-schs">&#9711; Not scheduled</span><button type="button" class="lc-sbtn" onclick="lcSched()">&#128197; Schedule inspection</button></div></div>
   </div></div>
  <div class="lc-foot"><span id="lc-draft">Draft saved locally as you type</span><button class="lc-clear" onclick="lcClear()">Clear form</button><button class="lc-save" id="nl-save" onclick="saveLead()">&#128190; Save owner lead</button></div></div>`;
@@ -1215,8 +1219,8 @@ function lcRestore(){let o;try{o=JSON.parse(localStorage.getItem("lcDraft")||"nu
 function lcClear(){try{localStorage.removeItem("lcDraft")}catch(e){}addLead()}
 function lcSchShow(){const s=$("lc-schs");if(!s)return;const d=$("lc-ind").value,t=$("lc-int").value;s.innerHTML=d&&t?"&#10003; Scheduled "+new Date(d+"T"+t).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". The invite goes out when you save.":"&#9711; Not scheduled";s.style.color=d&&t?"#1F8A4C":""}
 function lcSched(){if(!$("lc-ind").value){$("lc-ind").focus();$("lc-ind").showPicker&&$("lc-ind").showPicker();return}if(!$("lc-int").value){$("lc-int").focus();return}lcDraft()}
-async function saveLead(){const root=$("mdl"),v=lfRead(root);let bad=false;["Title","PropertyAddress"].forEach(k=>{if(!v[k]){const x=root.querySelector('[data-lf="'+k+'"]');if(x)x.style.borderColor="#D64545";bad=true}});if(bad)return;
- const dt=(d,t)=>d?new Date(d+"T"+(t||"10:00")).toISOString():null;v.Stage=v.Stage||"1- Initial Call";if($("lc-fud")&&$("lc-fud").value)v[LF.m1]=dt($("lc-fud").value,$("lc-fut").value);if($("lc-ind")&&$("lc-ind").value){v[LF.m3]=dt($("lc-ind").value,$("lc-int").value);const inn=$("lc-inn").value.trim();if(inn)v[LF.n3]=inn;if(v.Stage==="1- Initial Call")v.Stage="2 - Inspection Scheduled"}
+async function saveLead(){const root=$("mdl"),v=lfRead(root);v.Title=v.Title||(v.Phone_x0020_Number?"Caller "+v.Phone_x0020_Number:"Unknown caller");
+ const dt=(d,t)=>d?new Date(d+"T"+(t||"10:00")).toISOString():null;v.Stage=v.Stage||"1- Initial Call";const cn=(($("nl-notes")||{}).value||"").trim();if($("lc-fud")&&$("lc-fud").value){v[LF.m1]=dt($("lc-fud").value,$("lc-fut").value);if(cn)v[LF.n1]="Call notes: "+cn}if($("lc-ind")&&$("lc-ind").value){v[LF.m3]=dt($("lc-ind").value,$("lc-int").value);const inn=[$("lc-inn").value.trim(),cn?"Call notes: "+cn:""].filter(Boolean).join("\n\n");if(inn)v[LF.n3]=inn;if(v.Stage==="1- Initial Call")v.Stage="2 - Inspection Scheduled"}
  const b=$("nl-save");if(b){b.disabled=true;b.textContent="Saving..."}const notes=(($("nl-notes")||{}).value||"").trim();
  const fields={RequiresFollowUp:true};Object.keys(v).forEach(k=>{if(v[k]!==null)fields[k]=v[k]});if(!fields.Stage)fields.Stage=fields[LF.m3]?"2 - Inspection Scheduled":"1- Initial Call";
  if(notes)fields.Notes="["+stamp()+" "+(me||"")+"] "+notes;
@@ -1455,7 +1459,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-207";
+const BOARD_VERSION="2026.12.19-208";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1570,6 +1574,7 @@ start();
 .lc-foot{display:flex;align-items:center;gap:14px;padding:12px 4px 2px;border-top:1px solid #E3E9F1;font-size:12.5px;color:#6B7A90}.lc-foot span{margin-right:auto}
 .lc-clear{border:0;background:none;font-family:inherit;font-weight:700;color:#3D5A80;cursor:pointer}.lc-save{border:0;border-radius:8px;background:#0B2545;color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:10px 18px;cursor:pointer}.lc-save:hover{background:#143A66}
 @media (max-width:900px){.lc-body{grid-template-columns:1fr}}
+.cpyph{margin-left:6px;border:1px solid #CFD8E6;background:#fff;border-radius:6px;font:600 11px inherit;font-family:inherit;padding:1px 7px;cursor:pointer;color:#2F5D8A}.cpyph:hover{background:#EEF3FA}.cpyph.ok{background:#E6F6EC;color:#1F8A4C;border-color:#A8DDBA}
 .lf-sub{border:1px solid #E2E8F0;border-radius:10px;padding:6px 12px;margin:8px 0;background:#FAFBFD}.lf-sub>summary{cursor:pointer;font-weight:800;color:#032341;padding:4px 0}
 .dayoff{display:flex;align-items:center;gap:18px;padding:10px 18px 14px 44px;background:#FBFCFE;border-bottom:1px solid #E6ECF4}
 .dayoff.world{display:block;padding:0;background:#fff}.dayoff.world svg{width:100%;height:auto;aspect-ratio:1200/420;border-radius:0;display:block}
