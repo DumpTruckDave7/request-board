@@ -51,6 +51,8 @@ def req(method, url, body=None, raw=False):
     h = {"Authorization": "Bearer " + TOKEN}
     if body is not None and not raw:
         h["Content-Type"] = "application/json"
+    if not url.startswith("/") and not url.startswith(G + "/"):
+        raise ValueError("Invalid Graph page URL")
     r = urllib.request.Request(url if url.startswith("http") else G + url, data=data, method=method, headers=h)
     try:
         with urllib.request.urlopen(r, timeout=wo.TIMEOUT) as resp:
@@ -81,6 +83,8 @@ def sp_json(p):
 def sp_put(p, obj):
     s, _ = req("PUT", sp_path(p) + "/content", json.dumps(obj, indent=1).encode(), raw=True)
     print(f"save {p.split('/')[-1]}: {s}")
+    if s not in (200, 201):
+        raise RuntimeError("SharePoint write not confirmed")
 
 
 # ---------- building the list ----------
@@ -116,7 +120,9 @@ def fmt(d):
 
 
 def rows(obj):
-    return (obj or {}).get("results") or []
+    if not isinstance(obj, dict) or obj.get("complete") is False or not isinstance(obj.get("results"), list):
+        raise ValueError("Contact source missing or incomplete")
+    return obj["results"]
 
 
 def build():
@@ -153,7 +159,10 @@ def build():
         add(f"v{v.get('vendor_id')}", f"{co} - Vendor" + (f" - {trade}" if trade else ""), co, "Vendor",
             "Paragon Vendor", trade, phones(v.get("phone_numbers")), v.get("email") or "", "AppFolio vendors")
     n_pro = prospects(add)
-    carry = (sp_json(f"{FEED}/Contacts/carryover.json") or {}).get("contacts") or []
+    carry_doc = sp_json(f"{FEED}/Contacts/carryover.json")
+    if not isinstance(carry_doc, dict) or carry_doc.get("complete") is False or not isinstance(carry_doc.get("contacts"), list):
+        raise ValueError("Carryover contact source missing or incomplete")
+    carry = carry_doc["contacts"]
     cutoff = (datetime.date.today() - datetime.timedelta(days=TENANT_PROSPECT_DAYS)).isoformat()
     have_phone = {p[1] for w in want.values() for p in w["phones"]}
     n_car = 0
@@ -177,18 +186,23 @@ def prospects(add):
     s, lists = req("GET", f"/sites/{SITE}/lists?$select=id,displayName&$top=200")
     if s != 200:
         print(f"prospect list: lists {s} {lists.get('_err','')}")
-        return 0
+        raise ValueError("Unable to list prospect sources")
+    if not isinstance(lists.get("value"), list) or lists.get("@odata.nextLink"):
+        raise ValueError("Prospect source discovery incomplete")
     lst = next((l for l in lists.get("value", []) if re.search(r"prospect|onboarding", l["displayName"], re.I)
                 and not re.search(r"tenant", l["displayName"], re.I)), None)
     if not lst:
         print("prospect list: not found among " + "; ".join(sorted(l["displayName"] for l in lists.get("value", []))))
-        return 0
+        raise ValueError("Prospect list not found")
     url, n, keys = f"/sites/{SITE}/lists/{lst['id']}/items?$expand=fields&$top=200", 0, set()
+    seen = set()
     while url:
+        if url in seen or len(seen) >= 500:
+            raise ValueError("Prospect pagination incomplete")
+        seen.add(url)
         s, page = req("GET", url)
-        if s != 200:
-            print(f"prospect list items: {s} {page.get('_err','')}")
-            break
+        if s != 200 or not isinstance(page.get("value"), list):
+            raise ValueError("Prospect items incomplete")
         for it in page.get("value", []):
             f = it.get("fields", {})
             keys.update(f.keys())
@@ -227,11 +241,14 @@ def existing(mb):
     url = (f"/users/{urllib.parse.quote(mb)}/contacts?" + urllib.parse.urlencode({
         "$select": "id,displayName,mobilePhone,homePhones,businessPhones,categories", "$top": "250",
         "$expand": f"singleValueExtendedProperties($filter=id eq '{KEY_PROP}' or id eq '{HASH_PROP}')"}, quote_via=urllib.parse.quote))
-    out = []
+    out, seen = [], set()
     while url:
+        if url in seen or len(seen) >= 500:
+            return 500, "Contact pagination incomplete"
+        seen.add(url)
         s, page = req("GET", url)
-        if s != 200:
-            return s, page.get("_err", "")
+        if s != 200 or not isinstance(page.get("value"), list):
+            return 500, "Contact read incomplete"
         out += page.get("value", [])
         url = page.get("@odata.nextLink")
     return 200, out
@@ -287,9 +304,14 @@ def main():
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     sp_put(f"{FEED}/Contacts/contact_list.json", {"built_at": now, "mode": MODE, "count": len(want),
                                         "contacts": [{"key": k, **v} for k, v in sorted(want.items(), key=lambda x: x[1]["display"])]})
-    ok = all("error" not in s for s in stats)
-    sp_put(f"{FEED}/Contacts/sync_status.json", {"at": now, "mode": MODE, "ok": ok, "count": len(want), "mailboxes": stats})
+    ok = bool(stats) and all("error" not in s and not s.get("failed") for s in stats)
+    sp_put(f"{FEED}/Contacts/sync_status.json", {"at": now, "mode": MODE, "ok": ok and MODE!="dry", "complete": ok and MODE!="dry", "count": len(want), "mailboxes": stats})
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (Exception, SystemExit):
+        if TOKEN:
+            sp_put(f"{FEED}/Contacts/sync_status.json", {"attempted_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "mode": MODE, "ok": False, "complete": False, "status": "Contact sync incomplete"})
+        raise SystemExit("Contact sync incomplete")

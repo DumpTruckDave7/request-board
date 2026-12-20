@@ -22,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from pull_work_orders import env, upload
+from pull_work_orders import env, checked_upload, write_status
 
 BASE = "https://api.column.com"
 FILE_NAME = "column.json"
@@ -52,21 +52,26 @@ def get(path, params, auth):
 
 def list_all(path, params, auth):
     """Follow has_more / starting_after until every page is read."""
-    rows, after, pages, status = [], None, 0, 0
+    rows, after, pages, status, seen = [], None, 0, 0, set()
     while True:
         p = dict(params, limit=PAGE)
         if after:
             p["starting_after"] = after
         status, page = get(path, p, auth)
         lists = [v for v in page.values() if isinstance(v, list)]
-        items = lists[0] if lists else []
+        if len(lists)!=1 or not isinstance(page.get("has_more"), bool):
+            raise ValueError("Malformed Column page")
+        items = lists[0]
         rows.extend(items)
         pages += 1
-        if not page.get("has_more") or not items:
+        if not page["has_more"]:
             return status, rows
+        if not items or not items[-1].get("id") or items[-1]["id"] in seen:
+            raise ValueError("Incomplete Column pagination")
         if pages >= MAX_PAGES:
             sys.exit(f"Column {path} returned over {MAX_PAGES} pages; stopped")
         after = items[-1]["id"]
+        seen.add(after)
 
 
 def main():
@@ -86,15 +91,21 @@ def main():
     doc = {
         "fetched_at": now.isoformat(),
         "source": "Column API, read-only key",
+        "complete": True,
         "since": since,
         "counts": counts,
         "bank_accounts": accounts,
         "transfers": transfers,
     }
     content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
-    up = upload(content, FILE_NAME)
+    up = checked_upload(doc, FILE_NAME)
+    write_status("column_status.json", True, fetched_at=doc["fetched_at"], status="ok", counts=counts)
     print(f"SharePoint {up}, saved {FILE_NAME} ({len(content)} bytes)")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (Exception, SystemExit):
+        write_status("column_status.json", False, status="incomplete fetch or upload")
+        raise SystemExit("Column feed incomplete")

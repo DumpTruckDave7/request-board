@@ -38,11 +38,17 @@ def main():
     calls, status = [], {}
     for kind in ("getPstnCalls", "getDirectRoutingCalls"):
         url = f"https://graph.microsoft.com/v1.0/communications/callRecords/{kind}(fromDateTime={frm},toDateTime={to})"
-        n = 0
+        n, seen = 0, set()
         while url:
-            s, page = get(url, token)
-            if s != 200:
-                status[kind] = f"{s} {page.get('_err', '')}"
+            if url in seen or len(seen) >= 500 or not url.startswith("https://graph.microsoft.com/"):
+                status[kind] = "pagination incomplete"; break
+            seen.add(url)
+            try:
+                s, page = get(url, token)
+            except Exception:
+                s, page = "read failed", {}
+            if s != 200 or not isinstance(page, dict) or not isinstance(page.get("value"), list):
+                status[kind] = f"{s} {(page or {}).get('_err', '')}"
                 break
             for c in page.get("value", []):
                 calls.append({"source": kind[3:], "start": c.get("startDateTime"), "end": c.get("endDateTime"),
@@ -58,11 +64,17 @@ def main():
     calls.sort(key=lambda c: c.get("start") or "", reverse=True)
     doc = {"fetched_at": now.isoformat(timespec="seconds"), "days": DAYS, "status": status,
            "row_count": len(calls), "calls": calls}
-    ok = any(v.startswith("ok") for v in status.values())
+    ok = len(status)==2 and all(v.startswith("ok") for v in status.values())
     if ok:
-        print(f"SharePoint {wo.upload(json.dumps(doc).encode(), 'Private/calls.json')}, {len(calls)} calls")
-    wo.upload(json.dumps({"fetched_at": doc["fetched_at"], "row_count": len(calls), "ok": ok, "status": status}).encode(),
-              "calls_status.json")
+        try:
+            doc["complete"] = True
+            wo.checked_upload(doc, "Private/calls.json")
+        except (Exception, SystemExit):
+            ok = False
+            status["upload"] = "failed"
+    wo.write_status("calls_status.json", ok, fetched_at=doc["fetched_at"], row_count=len(calls), status=status)
+    if not ok:
+        raise SystemExit("Call feed incomplete")
 
 
 if __name__ == "__main__":

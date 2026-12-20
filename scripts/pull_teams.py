@@ -51,11 +51,14 @@ def pull_user(USER, token, now, since_s):
     status, msgs, chats_seen = "ok", [], 0
     url = (f"https://graph.microsoft.com/v1.0/users/{urllib.parse.quote(USER)}/chats"
            f"?$expand=members&$top=50")
-    chats = []
+    chats, seen = [], set()
     while url:
+        if url in seen or len(seen) >= 500 or not url.startswith("https://graph.microsoft.com/"):
+            return "chat pagination incomplete", 0, []
+        seen.add(url)
         s, page = get(url, token)
-        if s != 200:
-            status = f"chats {s} {page.get('_err', '')}"
+        if s != 200 or not isinstance(page, dict) or not isinstance(page.get("value"), list):
+            status = f"chats {s} {(page or {}).get('_err', '')}"
             break
         chats += page.get("value", [])
         url = page.get("@odata.nextLink")
@@ -66,12 +69,15 @@ def pull_user(USER, token, now, since_s):
         chats_seen += 1
         members = [m.get("displayName") for m in c.get("members") or [] if m.get("displayName")]
         murl = f"https://graph.microsoft.com/v1.0/chats/{c['id']}/messages?$top=50"
-        pages = 0
-        while murl and pages < 6:
+        pages, seen_msgs = 0, set()
+        while murl:
+            if pages >= 500 or murl in seen_msgs or not murl.startswith("https://graph.microsoft.com/"):
+                status = "message pagination incomplete"; break
+            seen_msgs.add(murl)
             s, page = get(murl, token)
             pages += 1
-            if s != 200:
-                status = f"messages {s} {page.get('_err', '')}"
+            if s != 200 or not isinstance(page, dict) or not isinstance(page.get("value"), list):
+                status = f"messages {s} {(page or {}).get('_err', '')}"
                 break
             stop = False
             for m in page.get("value", []):
@@ -91,7 +97,7 @@ def pull_user(USER, token, now, since_s):
                              "attachments": [a.get("name") for a in m.get("attachments") or [] if a.get("name")],
                              "mentions_david": any("David" in ((x.get("mentioned") or {}).get("user") or {}).get("displayName", "")
                                                    for x in m.get("mentions") or [])})
-            murl = None if stop else page.get("@odata.nextLink")
+            murl = page.get("@odata.nextLink")
         if status != "ok":
             break
     msgs.sort(key=lambda x: x["at"], reverse=True)
@@ -104,20 +110,29 @@ def main():
     since_s = (now - datetime.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     people, any_ok = {}, False
     for u in STAFF:
-        status, chats, msgs = pull_user(u, token, now, since_s)
+        try:
+            status, chats, msgs = pull_user(u, token, now, since_s)
+        except (Exception, SystemExit):
+            status, chats, msgs = "read failed", 0, []
         who = u.split("@")[0].lower()
-        people[who] = {"ok": status == "ok", "status": status, "chats": chats, "messages": len(msgs)}
+        people[who] = {"ok": status == "ok", "complete": status == "ok", "status": status, "chats": chats, "messages": len(msgs)}
         print(f"Teams chats {who}: {status}, {chats} chats, {len(msgs)} messages")
         if status == "ok":
-            any_ok = True
             name = "teams_cloud.json" if who == "david.tyree" else f"teams_cloud_{who}.json"
-            wo.upload(json.dumps({"fetched_at": now.isoformat(timespec="seconds"), "since": since_s, "user": u,
-                                  "source": "cloud", "messages": msgs}).encode(), "Private/Teams/" + name)
+            try:
+                wo.checked_upload({"fetched_at": now.isoformat(timespec="seconds"), "since": since_s, "user": u,
+                                   "source": "cloud", "messages": msgs, "complete": True}, "Private/Teams/" + name)
+                any_ok = True
+                people[who]["fetched_at"] = now.isoformat(timespec="seconds")
+            except (Exception, SystemExit):
+                people[who].update(ok=False, complete=False, status="upload failed")
     tot = sum(p["messages"] for p in people.values())
-    wo.upload(json.dumps({"fetched_at": now.isoformat(timespec="seconds"), "ok": any_ok and all(p["ok"] for p in people.values()),
-                          "status": "ok" if any_ok else next(iter(people.values()))["status"],
-                          "chats": sum(p["chats"] for p in people.values()), "messages": tot, "people": people}).encode(),
-              "teams_status.json")
+    complete = bool(people) and all(p["ok"] for p in people.values())
+    wo.write_status("teams_status.json", complete, fetched_at=now.isoformat(timespec="seconds"),
+                    status="ok" if complete else "partial" if any_ok else "failed",
+                    chats=sum(p["chats"] for p in people.values()), messages=tot, people=people)
+    if not complete:
+        raise SystemExit("Teams fetch/upload incomplete")
 
 
 if __name__ == "__main__":

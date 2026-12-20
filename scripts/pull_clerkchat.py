@@ -21,7 +21,7 @@ OUT = os.environ.get("CC_OUT") or "clerkchat.json"
 def main():
     key = wo.env("CLERKCHAT_API_KEY")
     start = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DAYS)).isoformat(timespec="seconds").replace("+00:00", "Z")
-    rows, page, total = [], 1, None
+    rows, page, total, finished, seen = [], 1, None, False, set()
     while page <= 2000:
         url = "https://web-api.clerk.chat/public/messages?" + urllib.parse.urlencode({"start": start, "limit": 50, "page": page})
         req = urllib.request.Request(url, headers={"apiKey": key, "Accept": "application/json"})
@@ -38,20 +38,34 @@ def main():
                 sys.exit(f"ClerkChat failed: HTTP {e.code}")
         if OUT != "clerkchat.json":
             import time; time.sleep(1.2)
-        data = j.get("data") or []
+        if not isinstance(j, dict) or not isinstance(j.get("data"), list):
+            raise ValueError("Malformed ClerkChat page")
+        data = j["data"]
+        fingerprint = json.dumps(data, sort_keys=True)
+        if data and fingerprint in seen:
+            raise ValueError("Repeated ClerkChat page")
+        seen.add(fingerprint)
         total = j.get("total", total)
         rows.extend(data)
         if not data or (total is not None and len(rows) >= total):
+            finished = total is None or len(rows) >= total
             break
         page += 1
+    if not finished:
+        raise ValueError("ClerkChat result truncated")
     print(f"ClerkChat 200, {len(rows)} messages ({page} page(s), total {total})")
     doc = {"fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-           "source": "ClerkChat public API, last %d days" % DAYS, "row_count": len(rows), "results": rows}
+           "source": "ClerkChat public API, last %d days" % DAYS, "row_count": len(rows), "results": rows, "complete": True}
     content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
+    wo.checked_upload(doc, OUT)
     if OUT == "clerkchat.json":
-        wo.upload(json.dumps({'fetched_at': doc['fetched_at'], 'row_count': doc['row_count']}).encode(), 'clerkchat_status.json')
-    print(f"SharePoint {wo.upload(content, OUT)}, saved {OUT} ({len(content)} bytes)")
+        wo.write_status("clerkchat_status.json", True, fetched_at=doc["fetched_at"], row_count=len(rows), status="ok")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (Exception, SystemExit):
+        if OUT == "clerkchat.json":
+            wo.write_status("clerkchat_status.json", False, status="incomplete fetch or upload")
+        raise SystemExit("ClerkChat incomplete")

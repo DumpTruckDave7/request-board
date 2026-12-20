@@ -48,14 +48,17 @@ def when(m):
     return str(m.get("created") or m.get("createdAt") or m.get("created_at") or m.get("date") or m.get("sentAt") or "")
 
 
-def save(store, note):
+def save(store, note, complete=False):
     rows = sorted(store.values(), key=when)
     doc = {"fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-           "source": "ClerkChat public API, merged history", "note": note,
+           "source": "ClerkChat public API, merged history", "note": note, "complete": complete,
            "oldest": when(rows[0]) if rows else "", "newest": when(rows[-1]) if rows else "",
            "row_count": len(rows), "results": rows}
     content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
-    print(f"SharePoint {wo.upload(content, OUT)}, saved {OUT}: {len(rows)} messages ({len(content)} bytes) {note}")
+    filename = OUT if complete else "clerkchat_history_partial.json"
+    wo.checked_upload(doc, filename)
+    wo.write_status("clerkchat_history_status.json", complete, fetched_at=doc["fetched_at"], row_count=len(rows), status=note)
+    print(f"Saved {filename}: {len(rows)} messages")
 
 
 def main():
@@ -64,7 +67,7 @@ def main():
     before = len(store)
     print(f"History had {before} messages")
     start = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DAYS)).isoformat(timespec="seconds").replace("+00:00", "Z")
-    page, total, got = 1, None, 0
+    page, total, got, finished, seen = 1, None, 0, False, set()
     while page <= 5000:
         url = "https://web-api.clerk.chat/public/messages?" + urllib.parse.urlencode({"start": start, "limit": 50, "page": page})
         req = urllib.request.Request(url, headers={"apiKey": api, "Accept": "application/json"})
@@ -81,7 +84,13 @@ def main():
                     continue
                 save(store, f"stopped at page {page}: HTTP {e.code}")
                 sys.exit(f"ClerkChat failed: HTTP {e.code}")
-        data = j.get("data") or []
+        if not isinstance(j, dict) or not isinstance(j.get("data"), list):
+            raise ValueError("Malformed ClerkChat page")
+        data = j["data"]
+        fp = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        if data and fp in seen:
+            raise ValueError("Repeated ClerkChat page")
+        seen.add(fp)
         total = j.get("total", total)
         if os.environ.get("CC_PROBE"):
             ds = sorted(when(m) for m in data)
@@ -90,12 +99,16 @@ def main():
             store[key(m)] = m
         got += len(data)
         if not data or (total is not None and got >= total):
+            finished = total is None or got >= total
             break
         if page % 100 == 0:
             save(store, f"checkpoint at page {page} of about {((total or 0) + 49) // 50}")
         page += 1
         time.sleep(PAUSE)
-    save(store, f"pulled {got} from the last {DAYS} days, {len(store) - before} new")
+    if not finished:
+        save(store, "page cap reached; incomplete")
+        raise SystemExit("History pull truncated")
+    save(store, f"pulled {got} from the last {DAYS} days, {len(store) - before} new", complete=True)
 
 
 if __name__ == "__main__":

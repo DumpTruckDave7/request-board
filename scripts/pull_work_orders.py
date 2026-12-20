@@ -91,16 +91,24 @@ def appfolio_rows():
     status, raw = call(req, "AppFolio report")
     first_status = status
     page = json.loads(raw)
-    rows = list(page.get("results") or [])
+    if not isinstance(page.get("results"), list):
+        raise ValueError("missing report results")
+    rows = list(page["results"])
+    seen = set()
     pages = 1
     while page.get("next_page_url"):
         nxt = page["next_page_url"]
+        if nxt in seen or pages >= 200:
+            raise ValueError("pagination repeated or capped")
+        seen.add(nxt)
         if not nxt.startswith(f"https://{db}.appfolio.com/"):
             sys.exit("AppFolio next page pointed to another host; stopped")
         req = urllib.request.Request(nxt, headers=headers, method="GET")
         status, raw = call(req, f"AppFolio report page {pages + 1}")
         page = json.loads(raw)
-        rows.extend(page.get("results") or [])
+        if not isinstance(page.get("results"), list):
+            raise ValueError("missing report page results")
+        rows.extend(page["results"])
         pages += 1
         if pages > 200:
             sys.exit("AppFolio report returned over 200 pages; stopped")
@@ -148,7 +156,29 @@ def upload(content, file_name=FILE_NAME):
             headers={"Content-Length": str(len(part)),
                      "Content-Range": f"bytes {start}-{end}/{total}"})
         status, _ = call(req, "SharePoint upload chunk")
+    if status not in (200, 201):
+        raise RuntimeError("upload session did not finish")
     return status
+
+
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def checked_upload(doc, filename):
+    content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
+    status = upload(content, filename)
+    if status not in (200, 201):
+        raise RuntimeError("SharePoint upload not confirmed")
+    return status
+
+
+def write_status(filename, complete, **details):
+    # Never give a failed attempt a fresh data timestamp.
+    doc = {"attempted_at": utc_now(), "ok": bool(complete), "complete": bool(complete), **details}
+    if not complete:
+        doc.pop("fetched_at", None)
+    return checked_upload(doc, filename)
 
 
 def main():
@@ -160,11 +190,12 @@ def main():
         "source": "AppFolio Reports API v2, work_order report",
         "filters": FILTERS,
         "status": status,
+        "complete": True,
         "row_count": len(rows),
         "results": rows,
     }
     content = json.dumps(doc, ensure_ascii=False).encode("utf-8")
-    up = upload(content)
+    up = checked_upload(doc, FILE_NAME)
     print(f"SharePoint {up}, saved {FILE_NAME} ({len(content)} bytes)")
     ids = [{"sr": r.get("service_request_id"), "wo": r.get("work_order_id"),
             "number": r.get("work_order_number"), "status": r.get("status"),
@@ -172,8 +203,13 @@ def main():
             "fp": hashlib.sha1(json.dumps(r, sort_keys=True, default=str).encode()).hexdigest()[:12]}
            for r in rows]
     small = json.dumps({"fetched_at": doc["fetched_at"], "work_orders": ids}).encode()
-    print(f"SharePoint {upload(small, 'wo_ids.json')}, saved wo_ids.json ({len(ids)} ids)")
+    checked_upload(json.loads(small), "wo_ids.json")
+    write_status("work_orders_status.json", True, fetched_at=doc["fetched_at"], row_count=len(rows), pages=pages, status="ok")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (Exception, SystemExit):
+        write_status("work_orders_status.json", False, status="incomplete fetch or upload")
+        raise SystemExit("Work order feed failed; previous complete data retained where no commit occurred")

@@ -173,7 +173,9 @@ const CARDS = [
         const d = document.createElement("div"); d.innerHTML = lanesHtml({ facts: [{ t: "WO completed", src: "AppFolio", at: "2026-12-20T15:00:00Z" }], think: { text: "Done", receipt: "" } });
         ok("Card shows Facts and Claude thinks separately", /Facts/.test(d.textContent) && /Claude thinks/.test(d.textContent) && /No receipt/.test(d.textContent));
         const u = mk(993001, { st: "move", next: "Call the owner" }); items.push(u); logAct(u, "Closed", "belief", "text"); u.st = "done"; u.next = "Done";
-        const sc = window.saveCard; window.saveCard = async () => true; await claudeActions(); const n = window._CA.findIndex(x => x.c.id === 993001); await caUndo(n); window.saveCard = sc;
+        u.actions[0].after = { st: "done", next: "Done" }; rowId[u.id] = "r993001"; rowTag[u.id] = "e1"; const of = window.fetch; let patched = null;
+        window.fetch = async (url, o) => { if (/items\/r993001/.test(url)) { if (o && o.method === "PATCH") { patched = JSON.parse(o.body); return new Response(JSON.stringify({ "@odata.etag": "e2" }), { status: 200 }) } return new Response(JSON.stringify({ "@odata.etag": "e1", fields: { BoardPM: curBoard, CardId: u.id, CardJson: JSON.stringify(cardStore(u)) } }), { status: 200 }) } if (/items\?\$expand/.test(url)) return new Response(JSON.stringify({ value: [{ id: "r993001", "@odata.etag": "e1", fields: { BoardPM: curBoard, CardId: u.id, CardJson: JSON.stringify(cardStore(u)) } }] }), { status: 200 }); return of(url, o) };
+        await claudeActions(); const ref = (window._CA.find(x => x.c.id === 993001) || {}).ref; await caUndo(ref); window.fetch = of;
         ok("Claude Actions undo puts the card back", u.st === "move" && u.next === "Call the owner", u.st + " " + u.next); try { closeSrc() } catch (e) {}
         dropItem(b); dropItem(u); }
       { DOX.clear(); const ks = CATS.map(c => c.k); ks.forEach(k => toggleEmpty(k)); const picks = ks.map(k => DOPICK[k]);
