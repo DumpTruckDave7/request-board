@@ -450,6 +450,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 .row.item.burning.fx5::after{top:0;bottom:0;left:0;right:auto;height:auto;width:0;background:linear-gradient(to right,#2b0d00,#b32000 40%,#ff6a00 70%,#ffcf3a 90%,rgba(255,220,80,0));animation:sweep 1.1s ease-in forwards}
 .row.item.burning.fx5>*{animation:none;-webkit-mask:linear-gradient(to right,transparent 0,transparent var(--p,0%),#000 calc(var(--p,0%) + 8%));}
 @keyframes sweep{0%{width:0;opacity:1}85%{width:110%;opacity:1}100%{width:110%;opacity:0}}
+.tb-btns .btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -501,10 +502,10 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
         
       </div>
       <div class="tb-btns">
-        <div class="teamb" id="pmname" style="display:none"><button class="btn team" type="button"><svg class="i"><use href="#i-eye"/></svg><span id="boardTitle">Team boards</span><svg class="i"><use href="#i-down"/></svg></button>
+        <div class="teamb" id="pmname" style="display:none!important"><button class="btn team" type="button"><svg class="i"><use href="#i-eye"/></svg><span id="boardTitle">Team boards</span><svg class="i"><use href="#i-down"/></svg></button>
           <div class="pm-menu" id="pmmenu"><small>View a team member's board</small></div>
         </div>
-        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button><button class="btn nuke" onclick="nukePlan()" title="Every overdue card in one Claude plan">&#9762; Nuclear Option</button><button class="btn" onclick="bigJobs()" title="Long background jobs to run when you have usage to spare">&#128230; Big Jobs</button><button class="btn" onclick="permsPanel()" title="Every sign-in and permission the board needs, in one place">&#128273; Permissions</button>
+        <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button><button class="btn" onclick="bigJobs()" title="Long background jobs to run when you have usage to spare">&#128230; Big Jobs</button><button class="btn" onclick="permsPanel()" title="Every sign-in and permission the board needs, in one place">&#128273; Permissions</button>
         <button class="btn gold" onclick="addTask()"><svg class="i"><use href="#i-plus"/></svg>Add Task</button><button class="btn gold" onclick="addLead()"><svg class="i"><use href="#i-plus"/></svg>New lead</button>
       </div>
     </div>
@@ -1120,16 +1121,17 @@ function fxShatter(el,r){const L=fxLayer(r);L.style.overflow="visible";[...el.ch
 
 
 
+function autoCat(s){s=String(s||"").toLowerCase();const R=[["wo",/work order|\bwo-|repair|leak|fix|replace|plumb|hvac|furnace|roof|water heater|matt/],["inv",/invoice|bill|receipt|close.?out|reimburs/],["del",/late|delinquen|past due|owes|balance|eviction/],["ins",/insurance|policy|declaration/],["ren",/renew|move.?in|move.?out|lease end|deposit/],["lease",/listing|showing|prospect|applicant|application|vacan|rent ready/],["insp",/inspect|walkthrough|mitti/],["onb",/onboard|pma|new owner/],["tcomm",/tenant/],["comm",/owner|email|call|text/],["acct",/emily|accounting|draw|distribution/]];const k=(R.find(r=>r[1].test(s))||[])[0];return k&&CATS.some(c=>c.k===k)?k:"other"}
 function addTask(){if(!curBoard){toast("Sign in and open a board first.");return}
  const opts=CATS.filter(c=>!["skills"].includes(c.k)).map(c=>`<option value="${c.k}">${esc(c.n)}</option>`).join("");
  const F=(id,lab,el)=>`<label style="display:block;margin:10px 0 4px;font-weight:700;font-size:13px">${lab}</label>${el}`;
  const inp=(id,ph,t)=>`<input id="${id}" type="${t||"text"}" placeholder="${ph||""}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">`;
  $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#C9A24A"></span><div><h3>Add a task</h3><div class="sp-sub">Saves to ${esc(curBoard)}'s board</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
  ${F("at-task","Task *",inp("at-task","e.g. Replace smoke detector"))}
- ${F("at-prop","Property",inp("at-prop","e.g. 14421 S 25th Ave"))}
- ${F("at-cat","Category",`<select id="at-cat" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">${opts}</select>`)}
+ ${F("at-prop","Property",inp("at-prop","Start typing, pick a match or type your own").replace("<input ","<input list=\"at-props\" autocomplete=\"off\" "))}<datalist id="at-props">${[...new Set([...PROP_NAMES,...items.map(i=>(i.prop||"").trim()).filter(Boolean)])].sort().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
+ ${F("at-cat","Category",`<select id="at-cat" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit"><option value="auto" selected>Choose for me</option>${opts}</select>`)}
  ${F("at-due","Due date",inp("at-due","","date"))}
- ${F("at-next","Next step",inp("at-next","What happens next"))}
+ ${F("at-next","Next step",`<textarea id="at-next" rows="5" placeholder="What happens next (Enter for a new line)" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit;resize:vertical;min-height:110px"></textarea>`)}
  <div class="sp-row" style="margin-top:14px"><button class="btn gold" onclick="saveNewTask()">Add task</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
  $("mbg").classList.add("open");setTimeout(()=>{const t=$("at-task");if(t)t.focus()},50)}
 const PROS_ID0=800000000,PROS_LIST="Onboarding%20List",PROS_OPEN=["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem","4 - David","5 - Matt","6 - Brian","9 - Biquiana","10 - Cody"];
@@ -1229,7 +1231,7 @@ async function saveLead(){const root=$("mdl"),v=lfRead(root);v.Title=v.Title||(v
  let lid="";try{const r=await fetch(CFG.G+"/lists/Onboarding%20List/items",{method:"POST",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify({fields})});if(!r.ok)throw new Error("prospect list "+r.status);lid=(await r.json()).id}catch(e){toast("Didn't save: "+e.message);if(b){b.disabled=false;b.textContent="Save lead"}return}
  const nowI=new Date().toISOString();items.push(prosCard({id:lid,createdDateTime:nowI,lastModifiedDateTime:nowI,fields}));try{localStorage.removeItem("lcDraft")}catch(e){}closeSrc();norm();render();toast("Lead saved: "+esc(fields.Title))}
 function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v("at-task");if(!task){$("at-task").style.borderColor="#D64545";return}
- const prop=v("at-prop"),next=v("at-next"),due=v("at-due"),cat=v("at-cat")||"other";
+ const prop=v("at-prop"),next=v("at-next"),due=v("at-due"),cat=(c0=>c0&&c0!=="auto"?c0:autoCat(task+" "+next))(v("at-cat"));
  const id=Math.max(0,...items.filter(x=>+x.id<FEED_ID0).map(x=>+x.id||0))+1,who=(me.split(" ")[0]||"PM");
  const c={id,cat,st:"move",prop,task,next,sub:"",due:due||"",tl:[[stamp(),"Added on the board by "+who,"Board"]],notes:[],key:(prop?prop+" - ":"")+task,claude:task+(prop?" at "+prop:"")+"."+(next?" Next step: "+next+".":""),addedBy:me||""};
  items.push(c);closeSrc();norm();render();saveCard(id,"Added","Added on the board by "+who);toast("Added: "+esc(prop?prop+" - "+task:task))}
@@ -1343,8 +1345,8 @@ function feedCard(w){const S=String(w.status||"").toLowerCase(),tl=[];const D=x=
 async function loadFeed(){try{const r=await fetch(fpath(FEED)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});
  if(!r.ok){FEEDOK=false;return []}const j=await r.json();FEEDOK=Array.isArray(j.results);FEEDAT=j.fetched_at||"";
  await feedGroupPM(j.results||[]);return (j.results||[]).filter(w=>feedOnBoard(w,curBoard)).map(feedCard)}catch(e){FEEDOK=false;return []}}
-let PROP_GRP=null,GRP_PM={},ADDR_GRP={};const addrKey=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,3).join(" ");
-async function feedGroupPM(rows){try{if(!PROP_GRP){const r=await fetch(fpath("Claude Tools/AppFolio Feed/property_directory.json")+"/content",{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});PROP_GRP={};if(r.ok)((await r.json()).results||[]).forEach(p=>{PROP_GRP[p.property_id]=p.property_group_id;ADDR_GRP[addrKey(p.property_street||p.property_name)]=p.property_group_id})}
+let PROP_GRP=null,GRP_PM={},ADDR_GRP={},PROP_NAMES=new Set();const addrKey=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,3).join(" ");
+async function feedGroupPM(rows){try{if(!PROP_GRP){const r=await fetch(fpath("Claude Tools/AppFolio Feed/property_directory.json")+"/content",{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});PROP_GRP={};if(r.ok)((await r.json()).results||[]).forEach(p=>{PROP_GRP[p.property_id]=p.property_group_id;ADDR_GRP[addrKey(p.property_street||p.property_name)]=p.property_group_id;const a=(p.property_street||p.property_name||"").trim();if(a)PROP_NAMES.add(a)})}
  const tally={};rows.forEach(w=>{const g=PROP_GRP[w.property_id];if(g==null)return;String(w.assigned_user||"").split(",").map(s=>s.trim()).filter(n=>n&&!/asher|hidden/i.test(n)).forEach(n=>{tally[g]=tally[g]||{};tally[g][n]=(tally[g][n]||0)+1})});
  GRP_PM={};Object.keys(tally).forEach(g=>{const e=Object.entries(tally[g]).sort((a,b)=>b[1]-a[1]);if(e.length)GRP_PM[g]=e[0][0]})}catch(e){}}
 const WODET_CACHE={};
@@ -1456,7 +1458,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-237";
+const BOARD_VERSION="2026.12.20-239";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
