@@ -992,7 +992,9 @@ ${doBolt(540,214,1,{legs:true,arms:DO_ARM("M36.3 64.5 L26 72 L18 78")+DO_ARM("M6
 <g class="w-butter"><path d="M0 0 q-8 -10 -12 0 q4 8 12 0 q8 -10 12 0 q-4 8 -12 0z" fill="#F2A23C"/></g>`;
 const WORLDS=[["coffee","Coffee shop","Bolt grabbed a table at Bolt's Brew. Nothing here needs you.",W_COFFEE],["beach","Beach day","Bolt is soaking up the sun. All clear.",W_BEACH],["park","Day at the park","Bolt is feeding the birds. Nothing to do here.",W_PARK]];
 
-function toggleEmpty(k){if(DOX.has(k))DOX.delete(k);else{DOX.add(k);const m=/^dt(\d+)$/.exec(k);DOPICK[k]=m?+m[1]:Math.floor(Math.random()*SC20.length)}render()}
+function toggleEmpty(k){if(DOX.has(k))DOX.delete(k);else{DOX.add(k);const m=/^dt(\d+)$/.exec(k);DOPICK[k]=m?+m[1]:pickScene(k)}render()}
+/* Rule (David 12/20/2026): two open empty sections never show the same Bolt scene at once. */
+function pickScene(k){const used=new Set([...DOX].filter(x=>x!==k&&!/^dt\d+$/.test(x)).map(x=>DOPICK[x]).filter(x=>x>=0));const free=SC20.map((_,n)=>n).filter(n=>!used.has(n)&&n!==DOPICK[k]);const pool=free.length?free:SC20.map((_,n)=>n).filter(n=>!used.has(n));return pool.length?pool[Math.floor(Math.random()*pool.length)]:Math.floor(Math.random()*SC20.length)}
 
 function toggleGrp(k){closed.has(k)?closed.delete(k):closed.add(k);render()}
 function tog(id,on){on?sel.add(id):sel.delete(id);updBatch()}
@@ -1518,7 +1520,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-255";
+const BOARD_VERSION="2026.12.20-256";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}

@@ -127,6 +127,9 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { DOX.clear(); const ks = CATS.map(c => c.k); ks.forEach(k => toggleEmpty(k)); const picks = ks.map(k => DOPICK[k]);
+        ok("Open empty sections never repeat a Bolt scene", new Set(picks).size === Math.min(picks.length, SC20.length), picks.join(","));
+        ks.forEach(k => toggleEmpty(k)); }
       { const H = h => new Date(Date.now() - h * 36e5).toISOString();
         const sp = prosCard({ id: 6001, createdDateTime: H(300), fields: { Title: "Only signed", Stage: "4 - David", Notes: "[Dec 20 Claude] STEP: PMA signed @" + H(1) + " | test" } }); sp.id = 1600006001; items.push(sp);
         const sc = window.saveCard, lp = window.lfPatch; window.saveCard = async () => true; window.lfPatch = async (i, ch) => Object.assign(i.f, ch);
