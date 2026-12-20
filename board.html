@@ -755,7 +755,7 @@ function render(){
 }
 const SRC_URL={"AppFolio":"https://propertieswithparagon.appfolio.com","AppFolio texts":"https://propertieswithparagon.appfolio.com/texting/inbox","Outlook":"https://outlook.office.com","Teams":"https://teams.microsoft.com","ClerkChat":"https://app.clerk.chat","Accounting board":"https://dumptruckdave7.github.io/request-board/","Mitti":"https://app.mitti.com","Column":"https://dashboard.column.com"};
 let srcPoll=null;
-function closeSrc(){$("mbg").classList.remove("open");clearInterval(srcPoll);srcPoll=null}
+function closeSrc(){$("mbg").classList.remove("open");$("mdl").classList.remove("nl-wide");clearInterval(srcPoll);srcPoll=null}
 function srcInfo(k,stage){const x=visSources()[k];if(!x)return;clearInterval(srcPoll);srcPoll=null;
  const ok=x.ok===true,man=x.ok==="manual",part=x.ok==="partial";
  const col=ok?"#22A35A":part?"#E0A030":man?"#7E8DA3":"#C5CDD8",lbl=ok?"Connected":man?"Manual connect":part?"Partly read":"Not connected";
@@ -1179,10 +1179,24 @@ async function prosNote(i,v){const H={Authorization:"Bearer "+await token(),"Con
  const r=await fetch(CFG.G+"/lists/"+PROS_LIST+"/items/"+i.prosId+"/fields",{method:"PATCH",headers:H,body:JSON.stringify({Notes:(old?old+"\n":"")+"["+stamp()+" "+me+"] "+v})});if(!r.ok)throw new Error(r.status);if(i.f)i.f.Notes=(old?old+"\n":"")+"["+stamp()+" "+me+"] "+v}
 function addLead(){if(!curBoard){toast("Sign in and open a board first.");return}
  const pm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;
- $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#22A35A"></span><div><h3>New owner lead</h3><div class="sp-sub">Type as you talk. Saves to the prospect list and shows under Owner Leads on every team board.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
- <div style="max-height:70vh;overflow:auto">${leadForm({id:0,f:{Stage:"1- Initial Call",PropertyManager:PROS_PMS.includes(pm)?pm:""}}).replace(/<details class="lf-sub" open><summary>Notes \/ property status[\s\S]*?<\/details>/,`<details class="lf-sub" open><summary>Call notes</summary><textarea id="nl-notes" rows="7" placeholder="Occupied or vacant, when it's available, current manager, rent, what they want, anything else." style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit;box-sizing:border-box"></textarea></details>`).replace(/<div class="sp-row"[\s\S]*$/,"")}</div>
- <div class="sp-row" style="margin-top:14px"><button class="btn gold" id="nl-save" onclick="saveLead()">Save lead</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
+ const I=(k,ph,ty,ic)=>`<div class="nl-f"><span class="nl-ic">${ic}</span><input data-lf="${k}" type="${ty||"text"}" placeholder="${ph}"></div>`;
+ const chips=(k,opts,val)=>`<input type="hidden" data-lf="${k}" value="${esc(val||"")}"><div class="nl-chips" data-for="${k}">${opts.map(o=>`<button type="button" class="nl-chip${o===val?" on":""}" onclick="nlChip(this,'${k}','${esc(o).replace(/'/g,"\\'")}')">${esc(o)}</button>`).join("")}</div>`;
+ const when=(k,lab)=>`<div class="nl-when"><div class="nl-lab">${lab}</div><div class="nl-chips">${[["Tomorrow",1],["In 3 days",3],["Next week",7],["2 weeks",14]].map(x=>`<button type="button" class="nl-chip" onclick="nlWhen(this,'${k}',${x[1]})">${x[0]}</button>`).join("")}</div><input data-lf="${k}" type="datetime-local" class="nl-dt"></div>`;
+ $("mdl").classList.add("nl-wide");
+ $("mdl").innerHTML=`<div class="nl-top"><div class="nl-badge">&#127968;</div><div><h3>New owner lead</h3><div class="sp-sub">Type while you're on the phone. Everything's on one screen.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
+ <div class="nl-grid">
+  <div class="nl-card c1"><div class="nl-h">&#128100; Who's calling</div>${I("Title","Owner name *","text","&#9998;")}${I("Phone_x0020_Number","Phone","tel","&#9742;")}${I("Email","Email","email","&#9993;")}${I("ClientPersonalAddress","Where the owner lives","text","&#127969;")}
+   <div class="nl-lab">How they found us</div>${chips("Lead_x0020_Source",["Google","Referral","On Base Ad","Golf Course Ad","Unknown"],"")}</div>
+  <div class="nl-card c2"><div class="nl-h">&#127969; The property</div>${I("PropertyAddress","Property address","text","&#128205;")}
+   <div class="nl-lab">Who's taking it</div>${chips("PropertyManager",PROS_PMS,PROS_PMS.includes(pm)?pm:"")}
+   <div class="nl-lab">Where it stands</div>${chips("Stage",["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem"],"1- Initial Call")}</div>
+  <div class="nl-card c3"><div class="nl-h">&#128197; What's next</div>${when(LF.m1,"Follow up")}<input data-lf="${LF.n1}" class="nl-small" placeholder="What to talk about on the follow-up">${when(LF.m3,"Inspection")}<input data-lf="${LF.n3}" class="nl-small" placeholder="Inspection notes (lockbox, who meets us)"></div>
+  <div class="nl-card c4"><div class="nl-h">&#128221; Call notes</div><textarea id="nl-notes" placeholder="Occupied or vacant, when it's available, current manager, rent, what they want..."></textarea></div>
+ </div>
+ <div class="nl-foot"><button class="nl-save" id="nl-save" onclick="saveLead()">&#10024; Save lead</button><button class="btn" onclick="closeSrc()">Cancel</button><span class="nl-hint">Only the name is required. Follow-up turns yellow 3 days out and red on the day.</span></div>`;
  $("mbg").classList.add("open");setTimeout(()=>{const x=document.querySelector('#mdl [data-lf="Title"]');if(x)x.focus()},60)}
+function nlChip(b,k,v){const box=b.parentNode,h=box.previousElementSibling;const on=b.classList.contains("on");box.querySelectorAll(".nl-chip").forEach(x=>x.classList.remove("on"));if(!on){b.classList.add("on");h.value=v}else h.value="";}
+function nlWhen(b,k,d){const box=b.closest(".nl-when"),inp=box.querySelector('input[type="datetime-local"]');box.querySelectorAll(".nl-chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");const t=new Date();t.setDate(t.getDate()+d);if(t.getDay()===6)t.setDate(t.getDate()+2);if(t.getDay()===0)t.setDate(t.getDate()+1);t.setHours(10,0,0,0);const p=n=>String(n).padStart(2,"0");inp.value=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}T10:00`}
 async function saveLead(){const root=$("mdl"),v=lfRead(root);if(!v.Title){const x=root.querySelector('[data-lf="Title"]');if(x)x.style.borderColor="#D64545";return}
  const b=$("nl-save");if(b){b.disabled=true;b.textContent="Saving..."}const notes=(($("nl-notes")||{}).value||"").trim();
  const fields={RequiresFollowUp:true};Object.keys(v).forEach(k=>{if(v[k]!==null)fields[k]=v[k]});if(!fields.Stage)fields.Stage=fields[LF.m3]?"2 - Inspection Scheduled":"1- Initial Call";
@@ -1414,7 +1428,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-185";
+const BOARD_VERSION="2026.12.19-186";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1473,6 +1487,22 @@ start();
 </script>
 <style>
 .grp.empty-grp{color:#7E8DA3}
+#mdl.nl-wide{width:1180px;max-width:96vw;padding:20px 24px}
+.nl-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}.nl-top h3{margin:0;font-size:24px}
+.nl-badge{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#F2C14E,#E59A2F);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 6px 14px rgba(229,154,47,.35)}
+.nl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.nl-card{border-radius:16px;padding:14px;background:#F7F9FC;border-top:5px solid #2F5DA8}.nl-card.c2{border-top-color:#22A35A}.nl-card.c3{border-top-color:#E59A2F}.nl-card.c4{grid-column:1/-1;border-top-color:#8B5CF6}
+.nl-h{font-weight:800;color:#032341;font-size:16px;margin-bottom:8px}
+.nl-f{display:flex;align-items:center;background:#fff;border:1.5px solid #DCE3EE;border-radius:10px;margin-bottom:8px;transition:border-color .15s,box-shadow .15s}.nl-f:focus-within{border-color:#2F5DA8;box-shadow:0 0 0 3px rgba(47,93,168,.15)}
+.nl-ic{width:34px;text-align:center;color:#7C8AA0;font-size:15px}.nl-f input{flex:1;border:0;outline:0;padding:9px 10px 9px 0;font:inherit;background:transparent;min-width:0}
+.nl-lab{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5A6B82;margin:8px 0 5px}
+.nl-chips{display:flex;flex-wrap:wrap;gap:6px}.nl-chip{border:1.5px solid #D5DDE9;background:#fff;border-radius:999px;padding:5px 11px;font-family:inherit;font-weight:600;font-size:13px;color:#2A3A52;cursor:pointer;transition:all .15s}
+.nl-chip:hover{border-color:#2F5DA8;transform:translateY(-1px)}.nl-chip.on{background:#032341;border-color:#032341;color:#fff;box-shadow:0 4px 10px rgba(3,35,65,.25)}
+.nl-dt,.nl-small{width:100%;box-sizing:border-box;border:1.5px solid #DCE3EE;border-radius:10px;padding:8px 10px;font:inherit;margin-top:6px;background:#fff}.nl-small{margin-bottom:4px}
+.nl-card.c4 textarea{width:100%;box-sizing:border-box;height:90px;border:1.5px solid #DCE3EE;border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
+.nl-foot{display:flex;align-items:center;gap:10px;margin-top:14px}.nl-save{border:0;border-radius:12px;padding:11px 22px;font-family:inherit;font-weight:800;font-size:16px;color:#032341;background:linear-gradient(135deg,#F2C14E,#E5A92F);cursor:pointer;box-shadow:0 6px 16px rgba(229,169,47,.4)}.nl-save:hover{transform:translateY(-1px)}
+.nl-hint{font-size:13px;color:#6B7A90;margin-left:auto}
+@media (max-width:900px){.nl-grid{grid-template-columns:1fr}}
 .lf-sub{border:1px solid #E2E8F0;border-radius:10px;padding:6px 12px;margin:8px 0;background:#FAFBFD}.lf-sub>summary{cursor:pointer;font-weight:800;color:#032341;padding:4px 0}
 .dayoff{display:flex;align-items:center;gap:18px;padding:10px 18px 14px 44px;background:#FBFCFE;border-bottom:1px solid #E6ECF4}
 .dayoff.world{display:block;padding:0;background:#fff}.dayoff.world svg{width:100%;height:auto;aspect-ratio:1200/420;border-radius:0;display:block}
