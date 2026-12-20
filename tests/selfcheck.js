@@ -127,6 +127,14 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { const l1 = { id: 1600009001, src: "prospects", cat: "pros", pm: "Matthew Nelson", stage: "11 - New Owner (Onboarding)", st: "move", prop: "TEST 11 Ln", owner: "Stage Eleven", task: "Stage Eleven (prospective owner)", next: "n", tl: [], notes: [], f: {} };
+        items.push(l1); closed.delete("pros"); closed.delete("prosMatthew Nelson"); render(); await wait(100);
+        ok("Owner leads are grouped by employee", [...document.querySelectorAll(".grp.sub span")].some(e => /Matthew Nelson/.test(e.textContent)) && !!document.querySelector('.row.item[data-rid="1600009001"]'));
+        ok("Lead strip doesn't repeat the owner name", !/Stage Eleven[\s\S]*Stage Eleven[\s\S]*Stage Eleven/.test(document.querySelector('.row.item[data-rid="1600009001"]').textContent));
+        dropItem(l1);
+        const c = { id: 994002, cat: "tcomm", st: "move", prop: "TEST CC", task: "t", next: "n", notes: [], tl: [["Dec 18", "Tenant: hi", "ClerkChat", 0, "cc:4025550100"]] }; items.push(c); openDr(c.id); await wait(100);
+        ok("ClerkChat timeline line opens the ClerkChat conversation", /ccOpen\(event,'4025550100'\)/.test(document.querySelector("#dr .tl").innerHTML)); closeDr(); dropItem(c);
+        ok("No countdown threats in lead steps", !/red at \d\d/i.test(document.documentElement.innerHTML.replace(/<script[\s\S]*?<\/script>/g, ""))); }
       { const c = { id: 994001, cat: "tcomm", st: "move", prop: "TEST Later", task: "t", next: "n", tl: [], notes: [], confirm: "Should I close it?" }; items.push(c);
         c.snooze = { until: "2099-01-10", why: "Wait for the owner" }; norm();
         ok("Remind me later hides the card until the date", c.st === "wait" && /Reminder set for 2099-01-10/.test(c.next) && !c.confirm);
