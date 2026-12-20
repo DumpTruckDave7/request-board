@@ -1192,7 +1192,7 @@ function addLead(){if(!curBoard){toast("Sign in and open a board first.");return
  const stages=[["1- Initial Call","Initial Call"],["2 - Inspection Scheduled","Inspection Scheduled"],["3 - Long Term Problem","Long Term"]];
  $("mdl").classList.add("nl-wide");
  $("mdl").innerHTML=`<div class="lc">
- <div class="lc-top"><div class="lc-av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2F5D8A" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><h3>New owner lead</h3><div class="lc-sub">Type as you talk. Capture the call while speaking to the owner.</div></div><span class="lc-badge" id="lc-badge"><i></i>Blank form</span><button class="sp-x" onclick="closeSrc()">&times;</button></div>
+ <div class="lc-top"><div class="lc-av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2F5D8A" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><h3>New owner lead</h3><div class="lc-sub">Type as you talk. Capture the call while speaking to the owner.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
  <div class="lc-body">
   <div class="lc-card lc-notes"><div class="lc-h">&#128221; Live call notes</div><textarea id="nl-notes" placeholder="Type live notes as the owner talks..."></textarea>
    ${two(`<label class="lc-l">Follow-up date</label><input class="lc-i" id="lc-fud" type="date">`,lcTime("lc-fut","Follow-up time"))}</div>
@@ -1444,7 +1444,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-228";
+const BOARD_VERSION="2026.12.20-229";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
