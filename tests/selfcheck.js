@@ -127,6 +127,22 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { const mk = (id, extra) => Object.assign({ id, cat: "tcomm", st: "done", doneOn: "2026-12-21T10:00:00Z", prev: "move", prop: "TEST " + id, task: "t", next: "n", sub: "", tl: [["2026-12-21", "Closed by the sync", "Daily sync"]], notes: [] }, extra || {});
+        const b = mk(991001, { think: { text: "Tenant said thanks, all good", receipt: "AppFolio text 12/20 9:14 AM", at: "2026-12-20T15:00:00Z" } }); items.push(b); norm();
+        ok("Claude's belief close waits for a yes", !knockedList().includes(b) && /Claude believes this is done/.test(b.confirm || ""), b.confirm);
+        jtcNo(991001); b.st = "done"; b.doneOn = "2026-12-21T10:00:00Z"; b.tl.push(["2026-12-21", "Closed by the sync", "Daily sync"]); norm();
+        ok("A No sticks until a new message", !b.confirm, b.confirm);
+        b.msgs = [{ at: "2026-12-22T10:00:00Z", text: "new" }]; b.st = "done"; norm();
+        ok("A new message makes Claude's call stale", b.thinkStale === true);
+        const many = []; for (let n = 0; n < 13; n++) { const c = mk(992000 + n, { closeKind: "fact", closeProof: "AppFolio" }); items.push(c); many.push(c) } norm();
+        await knockShow(); ok("More than 12 closes at once go card by card", many.every(c => !c.knocked && /over the 12 limit/.test(c.confirm || "")));
+        many.forEach(c => dropItem(c));
+        const d = document.createElement("div"); d.innerHTML = lanesHtml({ facts: [{ t: "WO completed", src: "AppFolio", at: "2026-12-20T15:00:00Z" }], think: { text: "Done", receipt: "" } });
+        ok("Card shows Facts and Claude thinks separately", /Facts/.test(d.textContent) && /Claude thinks/.test(d.textContent) && /No receipt/.test(d.textContent));
+        const u = mk(993001, { st: "move", next: "Call the owner" }); items.push(u); logAct(u, "Closed", "belief", "text"); u.st = "done"; u.next = "Done";
+        const sc = window.saveCard; window.saveCard = async () => true; await claudeActions(); const n = window._CA.findIndex(x => x.c.id === 993001); await caUndo(n); window.saveCard = sc;
+        ok("Claude Actions undo puts the card back", u.st === "move" && u.next === "Call the owner", u.st + " " + u.next); try { closeSrc() } catch (e) {}
+        dropItem(b); dropItem(u); }
       { DOX.clear(); const ks = CATS.map(c => c.k); ks.forEach(k => toggleEmpty(k)); const picks = ks.map(k => DOPICK[k]);
         ok("Open empty sections never repeat a Bolt scene", new Set(picks).size === Math.min(picks.length, SC20.length), picks.join(","));
         ks.forEach(k => toggleEmpty(k)); }
@@ -172,7 +188,7 @@ const CARDS = [
 
       // Claude-closed cards wait for David's click, then Bolt's knockout round closes them
       { const c2 = { id: 990001, cat: (CATS.find(c => c.k !== "test" && c.k !== "pros") || CATS[0]).k, st: "move", prop: "TEST 9 Knock Rd", task: "Knockout test", next: "", sub: "", tl: [], notes: [] }; items.push(c2); try { closed.clear(); } catch (e) {}
-        c2.st = "done"; c2.doneOn = "2026-12-21T10:00:00Z"; c2.tl = [["2026-12-21", "Closed by the sync", "Daily sync"]];
+        c2.st = "done"; c2.closeKind = "fact"; c2.closeProof = "AppFolio shows WO completed"; c2.doneOn = "2026-12-21T10:00:00Z"; c2.tl = [["2026-12-21", "Closed by the sync", "Daily sync"]];
         norm(); render(); await wait(200);
         ok("Claude-closed card waits on Bolt", knockedList().some(x => x.id === c2.id) && !!document.getElementById("knockBadge"), JSON.stringify({k:knockedList().map(x=>x.id),st:c2.st,kn:c2.knocked,b:!!document.getElementById("knockBadge"),cl:clClosed(c2)}));
         boltClick(); await wait(300);
