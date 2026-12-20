@@ -25,12 +25,19 @@ def main():
     while page <= 2000:
         url = "https://web-api.clerk.chat/public/messages?" + urllib.parse.urlencode({"start": start, "limit": 50, "page": page})
         req = urllib.request.Request(url, headers={"apiKey": key, "Accept": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=wo.TIMEOUT) as r:
-                j = json.loads(r.read())
-        except urllib.error.HTTPError as e:
-            e.read()
-            sys.exit(f"ClerkChat failed: HTTP {e.code}")
+        j = None
+        for attempt in range(8):
+            try:
+                with urllib.request.urlopen(req, timeout=wo.TIMEOUT) as r:
+                    j = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                e.read()
+                if e.code == 429 and attempt < 7:
+                    import time; time.sleep(5 * (attempt + 1)); continue
+                sys.exit(f"ClerkChat failed: HTTP {e.code}")
+        if OUT != "clerkchat.json":
+            import time; time.sleep(1.2)
         data = j.get("data") or []
         total = j.get("total", total)
         rows.extend(data)
