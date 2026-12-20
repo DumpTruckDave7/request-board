@@ -119,6 +119,15 @@ const CARDS = [
         await pipeFlip(); ok("Flip never makes a second card", items.filter(x => x.key === "lead-5014").length === 1);
         const other = mk(15, [L("PMA signed", 1)]); other.pm = "Brian Fidler"; other.stage = "6 - Brian"; items.push(other); await pipeFlip();
         ok("Flip only lands on the lead's PM board", !items.some(x => x.key === "lead-5015")); items.splice(items.indexOf(other), 1);
+      { const base = { id: 7, st: "move", next: "a", sub: "x", tl: [["d", "one", "Board"]], notes: [] };
+        const mine = { ...base, next: "mine", tl: base.tl.concat([["d", "mine", "Board"]]) };
+        const theirs = { ...base, st: "wait", sub: "theirs", tl: base.tl.concat([["d", "theirs", "Board"]]) };
+        mergeCard3(mine, theirs, base);
+        ok("Save conflict keeps both people's changes", mine.next === "mine" && mine.st === "wait" && mine.sub === "theirs" && mine.tl.length === 3, JSON.stringify(mine));
+        const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
+        ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
+        ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      }
         items.splice(items.indexOf(nc), 1);
       }
       // ---- code review fixes ----
