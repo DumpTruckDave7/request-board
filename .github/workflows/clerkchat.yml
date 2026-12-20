@@ -6,6 +6,13 @@ on:
   schedule:
     - cron: "1,16,31,46 * * * *"
   workflow_dispatch:
+    inputs:
+      days:
+        description: days back
+        default: "14"
+      out:
+        description: output file
+        default: clerkchat.json
   repository_dispatch:
     types: [feeds]
 
@@ -19,7 +26,7 @@ concurrency:
 jobs:
   pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,3 +41,5 @@ jobs:
           MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
           MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
           CLERKCHAT_API_KEY: ${{ secrets.CLERKCHAT_API_KEY }}
+          CC_DAYS: ${{ inputs.days || '14' }}
+          CC_OUT: ${{ inputs.out || 'clerkchat.json' }}
