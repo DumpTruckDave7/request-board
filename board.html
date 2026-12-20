@@ -884,8 +884,10 @@ const DO_SCENES={
  _:["All clear. Bolt is taking a nap.",`<rect x="0" y="112" width="240" height="18" fill="#CFE8C0"/><rect x="26" y="40" width="6" height="74" fill="#6E4429"/><rect x="208" y="40" width="6" height="74" fill="#6E4429"/><g class="do-swing"><path d="M32 52 Q120 112 208 52" stroke="#F2A23C" stroke-width="10" fill="none"/>${doBolt(84,34,.62,{closed:true})}</g><g class="do-zz" fill="#2F5DA8" font-weight="800"><text x="150" y="40" font-size="10">z</text><text x="160" y="28" font-size="13">z</text><text x="172" y="14" font-size="16">Z</text></g>`]
 };
 DO_SCENES.tcomm=["Every tenant is answered. Bolt is folding paper planes.",DO_SCENES.comm[1]];
-function dayOff(k){const s=DO_SCENES[k]||DO_SCENES._;return `<div class="dayoff"><svg viewBox="0 0 240 130" role="img" aria-label="Bolt's Day Off">${s[1]}</svg><div><b>Bolt's Day Off</b><span>${s[0]}</span></div></div>`}
-function toggleEmpty(k){DOX.has(k)?DOX.delete(k):DOX.add(k);render()}
+const DO_IMG=[["beach","Beach day","Nothing here, so Bolt hit the beach."],["morning","Slow morning","All clear. Bolt is taking his time with breakfast."],["fishing","Gone fishing","Nothing biting here. Bolt went fishing."],["gamenight","Game night","Nothing to do here. Bolt is on the couch."],["grill","Grill master","All clear. Bolt fired up the grill."],["golf","Tee time","Nothing here. Bolt is out on the course."],["coffee","Coffee break","All clear. Bolt is on a coffee break."]];const DOPICK={};
+function dayOff(k){const p=DOPICK[k];if(p>=0&&p<DO_IMG.length){const s=DO_IMG[p];return `<div class="dayoff"><img src="img/dayoff/${s[0]}.webp" alt="Bolt's Day Off: ${s[1]}" loading="lazy"><div><b>Bolt's Day Off: ${s[1]}</b><span>${s[2]}</span></div></div>`}
+ const s=DO_SCENES[k]||DO_SCENES._;return `<div class="dayoff"><svg viewBox="0 0 240 130" role="img" aria-label="Bolt's Day Off">${s[1]}</svg><div><b>Bolt's Day Off</b><span>${s[0]}</span></div></div>`}
+function toggleEmpty(k){if(DOX.has(k))DOX.delete(k);else{DOX.add(k);DOPICK[k]=Math.floor(Math.random()*(DO_IMG.length+1))}render()}
 
 function toggleGrp(k){closed.has(k)?closed.delete(k):closed.add(k);render()}
 function tog(id,on){on?sel.add(id):sel.delete(id);updBatch()}
@@ -1324,7 +1326,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-177";
+const BOARD_VERSION="2026.12.19-178";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1385,6 +1387,7 @@ start();
 .grp.empty-grp{color:#7E8DA3}
 .lf-sub{border:1px solid #E2E8F0;border-radius:10px;padding:6px 12px;margin:8px 0;background:#FAFBFD}.lf-sub>summary{cursor:pointer;font-weight:800;color:#032341;padding:4px 0}
 .dayoff{display:flex;align-items:center;gap:18px;padding:10px 18px 14px 44px;background:#FBFCFE;border-bottom:1px solid #E6ECF4}
+.dayoff img{width:300px;height:168px;flex:none;border-radius:12px;object-fit:cover}
 .dayoff svg{width:260px;height:141px;flex:none;border-radius:12px;background:#F3F7FC;overflow:hidden}
 .dayoff b{display:block;font-size:15px;color:#032341}.dayoff span{font-size:13px;color:#5A6B82}
 .do-blink{animation:doBlink 4s infinite;transform-origin:50px 37px}@keyframes doBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
