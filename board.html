@@ -488,7 +488,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
     <svg class="arc" aria-hidden="true" viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M0 70 C 90 30, 190 8, 330 0" stroke="#E2B95A" stroke-width="2" fill="none"/></svg>
     <div class="in"><a class="brand" href="board.html"><span class="mk"><img src="img/house.png" alt=""><svg aria-hidden="true" width="76" height="57" viewBox="0 0 96 72" fill="none"><path d="M4 50 C 14 74, 78 72, 93 34" stroke="#C9A24A" stroke-width="4" stroke-linecap="round"/></svg></span><span class="dv" aria-hidden="true"></span><span class="nm"><b>Paragon</b> <span>Team Hub</span></span></a></div>
   </header>
-  <nav class="hubnav" aria-label="Paragon Team Hub"><div class="in"><a class="on" aria-current="page" href="board.html">My Board (beta)</a><a href="apps.html">Apps</a><a href="quickinfo.html">Quick Info</a><a href="prospects.html">Prospects</a><a href="./">Accounting</a><a href="skills.html?v=4">Claude Skills (beta)</a><a href="howto.html">How To (beta)</a><a href="inspections.html?v=4">Inspections</a></div></nav>
+  <nav class="hubnav" aria-label="Paragon Team Hub"><div class="in"><a class="on" aria-current="page" href="board.html">My Board (beta)</a><a href="apps.html">Apps</a><a href="quickinfo.html">Quick Info</a><a href="./">Accounting</a><a href="skills.html?v=4">Claude Skills (beta)</a><a href="howto.html">How To (beta)</a><a href="inspections.html?v=4">Inspections</a></div></nav>
   <div class="pagebg" aria-hidden="true"><img src="img/runway.jpg" alt=""></div>
 
   <div class="content">
@@ -507,7 +507,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
         </div>
         <button class="btn" onclick="copySync()"><svg class="i"><use href="#i-sync"/></svg>Sync My Board</button>
         <button class="btn" onclick="copyDeep()" title="Copy the deep dive for Claude: reads every line of every email, text and work order for the next week not yet covered and corrects every card. Change 1 week to any number of days or weeks."><svg class="i"><use href="#i-layers"/></svg>Deep Dive</button>
-        <button class="btn gold" onclick="addTask()"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
+        <button class="btn gold" onclick="addTask()"><svg class="i"><use href="#i-plus"/></svg>Add Task</button><button class="btn gold" onclick="addLead()"><svg class="i"><use href="#i-plus"/></svg>Add Task</button>
       </div>
     </div>
 
@@ -618,6 +618,7 @@ const CATS=[
  {k:"lease",n:"Leasing & Prospects",chip:"Leasing",ic:"i-house"},
  {k:"ren",n:"Renewals & Move-ins/outs",chip:"Renewals",ic:"i-renew"},
  {k:"insp",n:"Inspections",chip:"Inspections",ic:"i-insp"},
+ {k:"pros",n:"Prospective Owners",chip:"Prospects",ic:"i-useradd"},
  {k:"onb",n:"New Owners",chip:"New Owners",ic:"i-useradd"},
  {k:"comm",n:"Owner Communications",chip:"Owner Comms",ic:"i-chat"},
  {k:"tcomm",n:"Tenant Communications",chip:"Tenant Comms",ic:"i-chat"},
@@ -729,7 +730,7 @@ function render(){
   CATS.forEach(c=>{
     const g=l.filter(i=>i.cat===c.k);if(!g.length)return;
     const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
-    h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n} (${g.length})</span>${c.k==="wo"&&FEEDOK?`<span class="feedat ${FEEDAT&&Date.now()-new Date(FEEDAT)>36e5?"stale":""}">From AppFolio, updated ${esc(ago(FEEDAT))}</span>`:""}${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
+    h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}${c.k==="pros"?"":" ("+g.length+")"}</span>${c.k==="wo"&&FEEDOK?`<span class="feedat ${FEEDAT&&Date.now()-new Date(FEEDAT)>36e5?"stale":""}">From AppFolio, updated ${esc(ago(FEEDAT))}</span>`:""}${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
     if(!isC)h+=g.map(row).join("");
   });
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;
@@ -1003,6 +1004,31 @@ function addTask(){if(!curBoard){toast("Sign in and open a board first.");return
  ${F("at-next","Next step",inp("at-next","What happens next"))}
  <div class="sp-row" style="margin-top:14px"><button class="btn gold" onclick="saveNewTask()">Add task</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
  $("mbg").classList.add("open");setTimeout(()=>{const t=$("at-task");if(t)t.focus()},50)}
+function addLead(){if(!curBoard){toast("Sign in and open a board first.");return}
+ const F=(lab,el)=>`<label style="display:block;margin:10px 0 4px;font-weight:700;font-size:13px">${lab}</label>${el}`;
+ const inp=(id,ph,t)=>`<input id="${id}" type="${t||"text"}" placeholder="${ph||""}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit">`;
+ const sel=(id,o)=>`<select id="${id}" style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit"><option value=""></option>${o.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`;
+ $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:#22A35A"></span><div><h3>New owner lead</h3><div class="sp-sub">Type as you talk. Saves to the prospect list and puts a card in Prospective Owners on ${esc(curBoard)}'s board.</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
+ ${F("Owner name *",inp("nl-name","e.g. Jane Smith"))}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${F("Phone",inp("nl-phone","(402) 555-1234","tel"))}${F("Email",inp("nl-email","","email"))}</div>
+ ${F("Property address",inp("nl-addr","e.g. 14421 S 25th Ave, Bellevue"))}
+ ${F("How they found us",sel("nl-src",["Google","On Base Ad","Golf Course Ad","Referral","Unknown"]))}
+ ${F("Call notes",`<textarea id="nl-notes" rows="8" placeholder="Occupied or vacant, when it's available, current manager, rent, what they want, anything else." style="width:100%;padding:8px 10px;border:1px solid #D5DBE5;border-radius:8px;font:inherit;resize:vertical"></textarea>`)}
+ <div class="sp-row" style="margin-top:14px"><button class="btn gold" id="nl-save" onclick="saveLead()">Save lead</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
+ $("mbg").classList.add("open");setTimeout(()=>{const x=$("nl-name");if(x)x.focus()},60)}
+async function saveLead(){const v=id=>($(id)&&$(id).value||"").trim();const name=v("nl-name");if(!name){$("nl-name").style.borderColor="#D64545";return}
+ const b=$("nl-save");if(b){b.disabled=true;b.textContent="Saving..."}
+ const addr=v("nl-addr"),notes=v("nl-notes"),who=me||"";const PMS=["David Tyree","Matthew Nelson","Brian Fidler","Biquiana Rivas"];
+ const fields={Title:name,Phone_x0020_Number:v("nl-phone"),Email:v("nl-email"),PropertyAddress:addr,Stage:"1- Initial Call",RequiresFollowUp:true};
+ if(v("nl-src"))fields.Lead_x0020_Source=v("nl-src");const pm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;if(PMS.includes(pm))fields.PropertyManager=pm;
+ if(notes)fields.Notes="["+stamp()+" "+who+"] "+notes;
+ let lid="";try{const r=await fetch(CFG.G+"/lists/Onboarding%20List/items",{method:"POST",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify({fields})});if(!r.ok)throw new Error("prospect list "+r.status);lid=(await r.json()).id}catch(e){toast("Didn't save: "+e.message);if(b){b.disabled=false;b.textContent="Save lead"}return}
+ const id=Math.max(0,...items.filter(x=>+x.id<FEED_ID0).map(x=>+x.id||0))+1,first=(me.split(" ")[0]||"PM");
+ const c={id,cat:"pros",st:"move",prop:addr,owner:name,task:"New owner lead: "+name,next:"Call back and schedule the walkthrough",sub:[fields.Phone_x0020_Number,fields.Email,fields.Lead_x0020_Source?("Found us: "+fields.Lead_x0020_Source):""].filter(Boolean).join(" | "),due:"",
+  tl:[[stamp(),"Lead taken by "+first+" (saved to the prospect list)","Board"]],notes:notes?[{at:new Date().toISOString(),by:who,text:notes,checked:false}]:[],prospectId:lid,
+  steps:{l1:{done:true,on:new Date().toISOString().slice(0,10),by:who,src:"Board",how:"Added with New lead"}},key:(addr?addr+" - ":"")+"New owner lead "+name,
+  claude:"New owner lead "+name+(addr?" for "+addr:"")+". Read the call notes, check the prospect list row, and set the next onboarding step.",addedBy:who};
+ items.push(c);closeSrc();norm();render();saveCard(id,"Added","New owner lead from the board");toast("Lead saved: "+esc(name))}
 function saveNewTask(){const v=id=>($(id)&&$(id).value||"").trim();const task=v("at-task");if(!task){$("at-task").style.borderColor="#D64545";return}
  const prop=v("at-prop"),next=v("at-next"),due=v("at-due"),cat=v("at-cat")||"other";
  const id=Math.max(0,...items.filter(x=>+x.id<FEED_ID0).map(x=>+x.id||0))+1,who=(me.split(" ")[0]||"PM");
@@ -1217,7 +1243,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-159";
+const BOARD_VERSION="2026.12.19-160";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
