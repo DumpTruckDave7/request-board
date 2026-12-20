@@ -454,6 +454,50 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 .row.item.burning.fx5>*{animation:none;-webkit-mask:linear-gradient(to right,transparent 0,transparent var(--p,0%),#000 calc(var(--p,0%) + 8%));}
 @keyframes sweep{0%{width:0;opacity:1}85%{width:110%;opacity:1}100%{width:110%;opacity:0}}
 .tb-btns .btn{white-space:nowrap}
+
+/* card strip (David 12/20/2026 mockup) */
+#rows{background:#F3F6FA}
+.row.item.card{grid-template-columns:28px 92px minmax(170px,1.15fr) minmax(170px,1fr) minmax(160px,1fr) minmax(220px,1.35fr) 178px;gap:14px;margin:8px 10px;padding:12px 14px;border:1px solid #E3E9F1;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(12,28,52,.04),0 6px 16px rgba(12,28,52,.06);min-height:96px;align-items:center}
+.row.item.card:hover{background:#FCFDFE;border-color:#CFD9E6}
+.row.item.card.active{border-color:#0C2545;box-shadow:0 0 0 2px rgba(12,37,69,.15)}
+.thead{display:flex!important;align-items:center;gap:10px;height:40px!important}.thead .selall{font-size:14px;color:#4E5869;font-weight:600}
+.card .sevb{display:flex;align-items:stretch;gap:8px;align-self:stretch;min-height:76px}
+.card .sevb .bar{width:5px;border-radius:3px;background:var(--bar);flex:none}
+.card .stb{flex:1;border-radius:12px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;font-weight:800;text-align:center;line-height:1.1}
+.card .stb svg.i{width:26px;height:26px;stroke-width:2.4}
+.card .ibx{width:38px;height:38px;border-radius:10px;border:1px solid #E1E7EF;background:#F8FAFC;display:flex;align-items:center;justify-content:center;flex:none;color:#0C1C34}
+.card .ibx svg.i{width:20px;height:20px}.card .ibx a{display:flex}
+.card .pt{display:flex;flex-direction:column;min-width:0}
+.card .pt em{font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#5A6577}
+.card .pt b{font-size:16px;font-weight:800;color:#0C1C34;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.card .prop{align-items:flex-start;gap:10px}.card .prop b{font-size:18px!important}
+.card .prop small.city{font-size:14.5px;color:#4E5869;margin:0}
+.card .prop small.tsk{display:none}
+.card .chips2{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chp{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.3px;text-transform:uppercase}
+.chp.af{background:#E8F1FD;color:#1F5FBF;border:1px solid #BFD3F2}.chp.red{background:#FDECEA;color:#C62828}.chp.new{background:#FFE58A;color:#6B4E00}
+.card .people{display:flex;flex-direction:column;gap:6px}
+.card .pp{display:flex;align-items:center;gap:9px;min-width:0}
+.card .pp+.pp{padding-top:6px;border-top:1px solid #EEF1F6}
+.card .pp .pt b{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .c-task{display:flex;gap:10px;align-items:flex-start}
+.card .c-task b.wo{font-size:19px}
+.card .c-task small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;color:#4E5869;line-height:1.35;margin-top:2px}
+.card .c-task .amt{display:block;color:#C62828;font-weight:800}
+.nxc{display:block;border-radius:12px;overflow:hidden;border:1px solid #F0E2BE;background:#FFFBF1}
+.nxh{display:flex;align-items:center;gap:7px;background:#0C2545;color:#fff;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:6px 12px}
+.nxh svg.i{width:15px;height:15px;color:#E5B547}
+.nxbd{display:block;padding:8px 12px 10px;font-size:14.5px;font-weight:700;color:#0C1C34;line-height:1.35}
+.nxbd .sub{display:block;font-size:12.5px;font-weight:500;color:#5A6577;margin-top:2px}
+.duep{display:flex;width:fit-content;align-items:center;gap:6px;margin-top:7px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.duep svg.i{width:15px;height:15px}
+.card .acts{flex-direction:column;gap:8px;align-items:stretch}
+.act.wide{white-space:nowrap;width:auto;height:40px;border-radius:999px;gap:7px;padding:0 12px;font:800 13.5px Montserrat,system-ui,sans-serif;justify-content:center}
+.act.claude.wide{background:#fff;border:1.5px solid #D9B65E;color:#0C1C34}.act.claude.wide svg.i{color:#B8862B}
+.act.done.wide{background:#1E8A4A;border-color:#1E8A4A;color:#fff}
+@media (max-width:1500px){.row.item.card{grid-template-columns:28px 84px minmax(170px,1.2fr) minmax(160px,1fr) minmax(210px,1.3fr) 172px}.card .c-task{display:none}.card .prop small.tsk{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;color:#4E5869;margin-top:3px}}
+@media (max-width:1100px){.row.item.card{grid-template-columns:28px 76px minmax(160px,1fr) minmax(200px,1.2fr) 140px}.card .people{display:none}}
+@media (max-width:900px){.row.item.card{grid-template-columns:1fr!important;margin:8px 6px}.card .sevb{min-height:0}.card .stb{flex-direction:row;padding:6px 10px}.card .acts{flex-direction:row!important;grid-row:auto!important;grid-column:auto!important}.card .people{display:flex}.act.wide{flex:1}}
 </style>
 </head>
 <body>
@@ -523,7 +567,7 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
       </div>
       <div class="batch" id="batch"><span id="batchN">0 selected</span><button class="btn gold" onclick="copySelected()">Copy selected for Claude</button><button class="btn" onclick="doneSelected()">Mark done</button><button class="btn" onclick="clearSel()">Clear</button></div>
       <div class="tbl">
-        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span>Property / Task</span><span class="c-facts">Owner, tenant, vendor, WO #</span><span class="c-nx">Next / Status</span><span></span></div>
+        <div class="row thead"><span><input type="checkbox" class="cb" id="cball"></span><span class="selall">Select all</span></div>
         <div id="rows"></div>
       </div>
     </div>
@@ -877,14 +921,30 @@ const MSK="msgSeen",MSB="msgSeenBase";let MSEEN={},MBASE="";try{MSEEN=JSON.parse
 const msgKey=i=>String(i.key||i.id);
 function newMsg(i){if(i.st==="done")return null;const m=(i.msgs||[]).find(x=>x.inb);if(!m)return null;const at=new Date(m.at).getTime(),seen=new Date(MSEEN[msgKey(i)]||MBASE).getTime();return at>seen?m:null}
 function markSeen(i){MSEEN[msgKey(i)]=new Date().toISOString();try{localStorage.setItem(MSK,JSON.stringify(MSEEN))}catch(e){}}
+const ST_WORD={over:"Overdue",today:"Today",move:"To do",wait:"Waiting",need:"Confirm",close:"Close",done:"Done"};
+function noPros(t){return String(t||"").replace(/\s*\(prospective (owner|tenant)s?\)/ig,"").trim()}
+function pcell(i,k,icon,lab,txt){const h=afOpen(i,k);const lk=x=>h?`<a href="${h}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit">${x}</a>`:x;return `<div class="pp"><span class="ibx">${lk(ic(icon))}</span><span class="pt"><em>${lab}</em><b>${lk(esc(txt))}</b></span></div>`}
+function peopleHtml(i){const P=[];if(i.owner)P.push(pcell(i,"Owner","i-person",i.cat==="pros"?"Owner lead":"Owner",noLLC(i.owner)));if(i.tenant)P.push(pcell(i,"Tenant","i-user","Tenant",noLLC(i.tenant)));if(i.vendor)P.push(pcell(i,"Vendor",isInHouse(i.vendor)?"i-tech":"i-tools","Vendor",noLLC(i.vendor)));
+ const ph=i.cat==="pros"&&i.f&&i.f.Phone_x0020_Number?String(i.f.Phone_x0020_Number):"";if(ph)P.push(`<div class="pp"><span class="ibx"><a href="https://app.clerk.chat" target="_blank" rel="noopener" title="Text in ClerkChat" onclick="return ccOpen(event,'${esc(ph)}')">${ic("i-chat")}</a></span><span class="pt"><em>Phone</em><b><a href="https://app.clerk.chat" target="_blank" rel="noopener" title="Text in ClerkChat" onclick="return ccOpen(event,'${esc(ph)}')" style="color:inherit;text-decoration:underline dotted">${esc(ph)}</a></b></span></div>`);
+ return P.length?P.slice(0,3).join(""):`<div class="pp"><span class="pt"><em>People</em><b style="color:#8A94A6">&mdash;</b></span></div>`}
+function taskHtml(i){const cat=CATS.find(c=>c.k===i.cat)||{n:""};const woH=afOpen(i,"WO #");
+ const head=i.wo?`<em>Work order</em><b class="wo">${woH?`<a href="${woH}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit">#${esc(String(i.wo).replace(/^#/,""))}</a>`:"#"+esc(String(i.wo).replace(/^#/,""))}</b>`:`<em>${esc(i.cat==="pros"?"Stage":(cat.n||"Task"))}</em>`;
+ const body=i.cat==="pros"?(i.stage||""):noPros(taskTxt(i));const amt=i.cat==="del"&&i.amt?`<span class="amt">${esc(i.amt)}</span>`:"";
+ return `<span class="ibx">${ic(i.wo?"i-doc":(cat.ic||"i-clip"))}</span><span class="pt">${head}<small>${esc(body)}${amt}</small></span>`}
 function row(i){
-  const red=i.st==="over";
-  return `<div class="row item ${open===i.id?"active":""}" data-rid="${i.id}" onclick="openDr(${i.id})">
+  const red=i.st==="over",nm=newMsg(i),street=String(i.prop||"").split(",")[0],city=String(i.prop||"").split(",").slice(1).join(",").trim();
+  const pH=(afIdsFill(i),(i.af||{}).prop&&AF+"/properties/"+i.af.prop);const plk=x=>pH?`<a href="${pH}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit">${x}</a>`:x;
+  const nt=nextTxt(i),lab=(nt.match(/^<b[^>]*>([^<]*?):?<\/b>/)||[])[1]||"Next",body=nt.replace(/^<b[^>]*>[^<]*<\/b>\s*/,""),dt=dueTxt(i);
+  const chips=`${i.src==="appfolio"?`<span class="chp af">From AppFolio</span>`:""}${i.priority==="high"?`<span class="chp red">Priority</span>`:""}${leadNew(i)?`<span class="chp new">New from ${esc(i.handBy.split(" ")[0])}</span>`:""}`;
+  const doneBtn=i.st==="done"?`<button class="act done wide" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}<span>Reopen</span></button>`:`<button class="act done wide" title="${i.cat==="pros"?"Close lead (set its stage)":isAF(i)?"Close in AppFolio (opens the work order)":"Done"}" onclick="done(${i.id})">${ic("i-check")}<span>${i.cat==="pros"?"Close lead":isAF(i)?"Close in AppFolio":"Complete task"}</span></button>`;
+  return `<div class="row item card ${open===i.id?"active":""}" data-rid="${i.id}" onclick="openDr(${i.id})" style="--bar:${ST_COLOR[i.st]}">
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
-   <span class="cell prop"><span class="sev" style="--bar:${ST_COLOR[i.st]}">${stIcon(i.st)}</span><span style="min-width:0"><b>${(()=>{const nm=newMsg(i);return nm?`<span class="newmsg" title="New ${esc(nm.ch)} from ${esc((nm.who||"").split(" to ")[0])}"></span>`:""})()}${i.priority==="high"?`<span class="tag red" style="margin-right:6px;vertical-align:2px">Priority</span>`:""}${esc(i.prop)}${afL(i,"Property")}</b><small>${i.src==="appfolio"?`<span class="tag blue" style="margin-right:6px;font-size:11px;padding:1px 7px">From AppFolio</span>`:""}${leadNew(i)?`<span class="tag" style="margin-right:6px;font-size:11px;padding:1px 7px;background:#FFE58A;color:#6B4E00">New from ${esc(i.handBy.split(" ")[0])}</span>`:""}${esc(taskTxt(i))}</small></span></span>
-   <span class="cell c-facts facts">${factLine(i)}</span>
-   <span class="cell c-nx"><span class="nxb" style="display:block;background:${ST_BG[i.st]}">${nextTxt(i)}${dueTxt(i)?`<span class="due" style="color:${i.waitLate?"#C62828":ST_TX[i.st]}">${dueTxt(i)}</span>`:""}</span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}</span>
-   <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?`<button class="act done" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}</button>`:`<button class="act claude" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}</button><button class="act done" title="${i.cat==="pros"?"Close lead (set its stage)":isAF(i)?"Close in AppFolio (opens the work order)":"Done"}" onclick="done(${i.id})">${ic("i-check")}</button>`}</span>
+   <span class="cell sevb"><span class="bar"></span><span class="stb" style="background:${ST_COLOR[i.st]}">${ic(ST_ICON[i.st])}<span>${ST_WORD[i.st]||""}</span></span></span>
+   <span class="cell prop"><span class="ibx">${plk(ic("i-house"))}</span><span class="pt" style="min-width:0"><em>Property</em><b>${nm?`<span class="newmsg" title="New ${esc(nm.ch)} from ${esc((nm.who||"").split(" to ")[0])}"></span>`:""}${plk(esc(street))}</b>${city?`<small class="city">${esc(city)}</small>`:""}${chips?`<span class="chips2">${chips}</span>`:""}<small class="tsk">${esc(i.cat==="pros"?(i.stage||""):noPros(taskTxt(i)))}</small></span></span>
+   <span class="cell c-facts people">${peopleHtml(i)}</span>
+   <span class="cell c-task">${taskHtml(i)}</span>
+   <span class="cell c-nx"><span class="nxc st-${i.st}"><span class="nxh">${ic("i-play")}${esc(lab==="Next"?"Next step":lab)}</span><span class="nxbd">${body}${dt?`<span class="duep" style="background:${ST_BG[i.st]};color:${i.waitLate?"#C62828":ST_TX[i.st]}">${ic("i-cal")}${dt}</span>`:""}</span></span>${pendingNotes(i).length?`<span class="vst note">${ic("i-doc")}Note for Claude: checked next sync</span>`:""}</span>
+   <span class="acts" onclick="event.stopPropagation()">${i.st==="done"?"":`<button class="act claude wide" title="Copy for Claude" onclick="copyOne(${i.id})">${ic("i-wand")}<span>Copy for Claude</span></button>`}${doneBtn}</span>
   </div>`;
 }
 const tlRow=x=>Array.isArray(x)?x:[(x&&(x.d||x.date))||"",(x&&(x.t||x.text))||"",(x&&(x.s||x.src))||""];
@@ -894,7 +954,7 @@ function openDr(id){hideTip();
   const facts=[["Property",i.prop],["Owner",i.owner],["Tenant",i.tenant],["Vendor",i.vendor],["WO #",i.wo],["Amount",i.amt]].filter(f=>f[1]);
   $("dr").innerHTML=`<div class="dr-head"><button class="x" onclick="closeDr()">${ic("i-x")}</button>
    <div class="dr-tags"><span class="tag gold">${cat.n}</span>${isAF(i)?`<span class="tag blue">From AppFolio</span>`:""}<span class="tag ${st[1]}">${st[0]}</span></div>
-   <h2>${esc(i.prop)}</h2><div style="font-size:15px;color:#4E5869">${esc(i.task)}</div>
+   <h2>${esc(i.prop)}</h2><div style="font-size:15px;color:#4E5869">${esc(noPros(i.task))}</div>
    <dl class="facts">${facts.map(f=>{afIdsFill(i);const h=f[0]==="Property"?((i.af||{}).prop&&AF+"/properties/"+i.af.prop):afOpen(i,f[0]);const w=t=>h?`<a href="${h}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`:t;return `<dt>${drIco(i,f[0],f[1])}${w(f[0])}</dt><dd>${w(esc(noLLC(f[1])))}</dd>`}).join("")}</dl>
    <div class="dr-next"><b>${esc(i.next)}</b><br>${esc(i.sub)}<div>${isAF(i)?`<span class="vst ok">From AppFolio, updated ${esc(ago(FEEDAT))}. Change it in AppFolio; the board follows within 15 minutes.</span>`:vstamp(i,1)}</div>${0&&(i.alsoOn||[]).length?`<div style="font-size:14px;color:#4E5869;margin-top:4px">Also on the board of: ${esc(i.alsoOn.join(", "))}. Closing it here closes it there at the next sync.</div>`:""}</div><div class="dr-links"><button class="btn brief" onclick="briefMe(${i.id})">${ic("i-search")}Brief me</button></div></div>
    <div class="dr-body">${adviceHtml(i)}${lanesHtml(i)}${i.summary?`<div class="sumbox" style="margin:0 0 18px"><h4>How it was solved</h4>${esc(i.summary)}</div>`:""}${isOnb(i)?`<h4>Onboarding checklist</h4>${onbHtml(i)}`:""}${isSk(i)?`<h4>Skill status</h4>${skHtml(i)}`:""}<h4>Timeline</h4><ol class="tl">${(i.tl||[]).map(x=>[tlRow(x),Array.isArray(x)?x[4]:(x&&x.link)]).map(([[d,t,s,f],lk])=>{t=String(t||"");const m=t.match(/^([^:]{2,40}):\s+([\s\S]*)$/);const who=m?m[1]:"",body=m?m[2]:t;const long=body.length>220&&!/summary by Claude/i.test(body);const shown=long?body.slice(0,200).replace(/\s+\S*$/,"")+"...":body;const ccP=/^cc:\d{10}$/.test(String(lk||""))?String(lk).slice(3):"";if(/^cc:/.test(String(lk||""))&&!ccP)lk="";const src=ccP?`<a href="https://app.clerk.chat" target="_blank" rel="noopener" title="Open this ClerkChat conversation" onclick="return ccOpen(event,'${ccP}')">${esc(s)} &#8599;</a>`:lk?`<a href="${esc(lk)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open the ${esc(s)}">${esc(s)} &#8599;</a>`:esc(s);return `<li class="${f?"fut":""}"><div class="w">${esc(d)}<em>${src}</em></div>${who?`<b>${esc(who)}:</b> `:""}${esc(shown)}${long&&lk&&!ccP?` <a href="${esc(lk)}" target="_blank" rel="noopener">Read it</a>`:""}</li>`}).join("")}</ol>
@@ -1550,7 +1610,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-262";
+const BOARD_VERSION="2026.12.20-263";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
