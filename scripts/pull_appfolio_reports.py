@@ -46,12 +46,19 @@ def fetch(name, filters):
     url = f"https://{db}.appfolio.com/api/v2/reports/{name}.json"
     req = urllib.request.Request(url, data=json.dumps(filters).encode(), headers=headers, method="POST")
     rows, pages = [], 0
+    tries = 0
     while True:
         try:
             with urllib.request.urlopen(req, timeout=wo.TIMEOUT) as r:
                 page = json.loads(r.read())
         except urllib.error.HTTPError as e:
             e.read()
+            if e.code in (429, 502, 503, 504) and tries < 3:
+                wait = wo.retry_wait(e, tries)
+                tries += 1
+                print(f"{name}: HTTP {e.code}, waiting {wait}s and trying again")
+                wo.time.sleep(wait)
+                continue
             return e.code, None
         except urllib.error.URLError:
             return "no connection", None

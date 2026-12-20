@@ -16,6 +16,7 @@ import datetime
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -50,16 +51,30 @@ def env(name):
     return value
 
 
+def retry_wait(e, attempt):
+    """AppFolio says 429 when two jobs ask at once. Honor Retry-After, else wait 15, 30, 60 seconds."""
+    try:
+        return min(120, max(1, int(e.headers.get("Retry-After", ""))))
+    except (TypeError, ValueError):
+        return 15 * (2 ** attempt)
+
+
 def call(req, what):
     """Send a request; return (status, body bytes). Never prints the body."""
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        e.read()
-        sys.exit(f"{what} failed: HTTP {e.code}")
-    except urllib.error.URLError as e:
-        sys.exit(f"{what} failed: could not connect ({type(e.reason).__name__})")
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            e.read()
+            if e.code in (429, 502, 503, 504) and attempt < 3:
+                wait = retry_wait(e, attempt)
+                print(f"{what}: HTTP {e.code}, waiting {wait}s and trying again")
+                time.sleep(wait)
+                continue
+            sys.exit(f"{what} failed: HTTP {e.code}")
+        except urllib.error.URLError as e:
+            sys.exit(f"{what} failed: could not connect ({type(e.reason).__name__})")
 
 
 def appfolio_rows():
