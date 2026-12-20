@@ -1,0 +1,98 @@
+// Board self-check: opens board.html in headless Chrome with test cards and
+// checks the basics still work. Run: node tests/selfcheck.js [path-to-board.html]
+// Exits 1 if anything fails. Uses no real data and saves nothing.
+const fs = require("fs"), path = require("path"), os = require("os");
+const puppeteer = require(process.env.PUPPETEER_PATH || "puppeteer-core");
+
+const src = process.argv[2] || path.join(__dirname, "..", "board.html");
+const html = fs.readFileSync(src, "utf8").replace(/<script[^>]*gate\.js[^>]*><\/script>/g, "");
+const tmp = path.join(os.tmpdir(), "selfcheck-board.html");
+fs.writeFileSync(tmp, html);
+
+const CARDS = [
+  { id: 1, cat: "tcomm", st: "move", prop: "TEST 1 Check Ln", task: "Normal card", next: "Do the thing", sub: "", due: "2026-12-30", tl: [["Dec 19", "Added", "Board"]], notes: [], key: "TEST-1", owner: "Test Owner", tenant: "Test Tenant", claude: "Test." },
+  { id: 900000001, src: "appfolio", cat: "wo", st: "over", prop: "TEST 2 Feed Ave", task: "AppFolio work order with a long description ".repeat(30), next: "Assign it", sub: "AppFolio: New", due: "2026-12-01", tl: Array.from({ length: 25 }, (_, k) => ["Dec " + (k + 1), "Timeline line " + k, "AppFolio"]), notes: [], key: "WO-9-1", wo: "9-1", owner: "Test Owner", tenant: "Test Tenant", link: "https://example.com", af: {} },
+];
+
+(async () => {
+  const exe = process.env.CHROME || ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium"].find(p => fs.existsSync(p));
+  const browser = await puppeteer.launch({ executablePath: exe, headless: "new", args: ["--no-sandbox", "--disable-gpu"] });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900 });
+  const errors = [];
+  page.on("pageerror", e => errors.push("page error: " + e.message));
+  await page.goto("file://" + tmp, { waitUntil: "load" });
+  await new Promise(r => setTimeout(r, 1500));
+
+  const results = await page.evaluate(async (CARDS) => {
+    const out = [];
+    const ok = (name, pass, info) => out.push({ name, pass: !!pass, info: info || "" });
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    try {
+      // no network, no saving
+      window.saveCard = async () => {}; window.prosNote = async () => {};
+      let copied = ""; window.copyText = (t) => { copied = t; };
+      window.token = async () => "x";
+      curBoard = "David Tyree"; me = "David Tyree";
+      items.length = 0; const KS = (typeof CATS !== "undefined" ? CATS : []).map(c => c.k).filter(k => k !== "test" && k !== "pros" && k !== "skills"); CARDS.forEach(c => { const x = JSON.parse(JSON.stringify(c)); if (!KS.includes(x.cat)) x.cat = x.src ? (KS.includes("wo") ? "wo" : KS[1]) : KS[0]; items.push(x); });
+      try { norm(); } catch (e) {}
+      try { closed.clear(); } catch (e) {}
+      render();
+      ok("Cards render", document.querySelectorAll(".row.item").length >= 2, document.querySelectorAll(".row.item").length + " rows");
+
+      // card panel: normal card
+      openDr(1); await wait(300);
+      const dr = document.getElementById("dr");
+      ok("Card panel opens", dr && dr.classList.contains("open"));
+      ok("Note box on a normal card", !!document.getElementById("noteIn"));
+      // card panel: AppFolio card, long content must scroll inside the panel
+      openDr(900000001); await wait(300);
+      ok("Note box on an AppFolio card", !!document.getElementById("noteIn"));
+      const scrollable = dr.scrollHeight > dr.clientHeight;
+      dr.scrollTop = 99999;
+      const ni = document.getElementById("noteIn"), r = ni && ni.getBoundingClientRect();
+      ok("Long card panel scrolls to the note box", scrollable && r && r.bottom <= innerHeight && r.top >= 0, "scrollHeight " + dr.scrollHeight + " / " + dr.clientHeight);
+      // typing a note keeps it on the card
+      openDr(1); await wait(200);
+      document.getElementById("noteIn").value = "self-check note";
+      addNote(1); await wait(200);
+      const c1 = items.find(x => x.id === 1);
+      ok("Adding a note saves it on the card", (c1.notes || []).some(n => n.text === "self-check note"));
+      closeDr(); await wait(200);
+
+      // check mark: completes, shows undo, undo restores
+      done(1); await wait(4500);
+      ok("Check mark completes the card", items.find(x => x.id === 1).st === "done");
+      const up = document.getElementById("undoPop");
+      ok("Undo panel shows", up && up.classList.contains("show"));
+      try { undoDone(1); } catch (e) {}
+      await wait(1200);
+      ok("Undo puts the card back", items.find(x => x.id === 1).st !== "done");
+
+      // new owner lead form fits without scrolling
+      addLead(); await wait(400);
+      const body = document.querySelector(".lc-body");
+      ok("New lead form opens", !!body);
+      ok("New lead form fits with no scrolling", body && body.scrollHeight <= body.clientHeight + 2, body ? body.scrollHeight + " / " + body.clientHeight : "");
+      closeSrc(); await wait(200);
+
+      // nuclear option copies a one-at-a-time plan
+      items.find(x => x.id === 1).st = "over";
+      nukePlan(); await wait(600);
+      ok("Nuclear Option copies a plan", /one item at a time/i.test(copied), copied.slice(0, 60));
+
+      // empty sections show a Bolt's Day Off scene
+      const emptyCat = (typeof CATS !== "undefined" ? CATS : []).find(c => c.k !== "test" && !items.some(i => i.cat === c.k));
+      if (emptyCat) { toggleEmpty(emptyCat.k); await wait(300); ok("Empty section shows a scene", !!document.querySelector(".dayoff.scene img")); }
+    } catch (e) { out.push({ name: "Test run", pass: false, info: e.message }); }
+    return out;
+  }, CARDS);
+
+  errors.forEach(e => results.push({ name: "No script errors", pass: false, info: e }));
+  if (!errors.length) results.push({ name: "No script errors", pass: true });
+  await browser.close();
+  const failed = results.filter(r => !r.pass);
+  results.forEach(r => console.log((r.pass ? "PASS " : "FAIL ") + r.name + (r.info ? "  (" + r.info + ")" : "")));
+  console.log(failed.length ? `\n${failed.length} check(s) failed` : "\nAll checks passed");
+  process.exit(failed.length ? 1 : 0);
+})();
