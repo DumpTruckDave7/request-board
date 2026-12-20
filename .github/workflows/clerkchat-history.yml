@@ -1,0 +1,38 @@
+# schedule owner: DumpTruckDave7
+name: ClerkChat history
+
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: days back to pull and merge
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clerkchat-history
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Merge ClerkChat texts into the saved history
+        run: python3 scripts/clerkchat_history.py
+        env:
+          MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
+          APPFOLIO_DB: ${{ secrets.APPFOLIO_DB }}
+          APPFOLIO_CLIENT_ID: ${{ secrets.APPFOLIO_CLIENT_ID }}
+          APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
+          CLERKCHAT_API_KEY: ${{ secrets.CLERKCHAT_API_KEY }}
+          CC_DAYS: ${{ inputs.days || '3' }}
