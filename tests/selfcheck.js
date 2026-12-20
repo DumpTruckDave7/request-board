@@ -127,6 +127,8 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { const d = document.createElement("div"); d.innerHTML = adviceHtml({ advice: { text: "You put this work order in with Matt but haven't heard back since Thursday. Shoot him a quick text asking for his timeline.", at: "2026-12-20T15:00:00Z" } });
+        ok("Card shows Claude's two-sentence advice", /CLAUDE'S ADVICE/.test(d.textContent) && /Shoot him/.test(d.textContent)); }
       { const pg = PROP_GRP; PROP_GRP = { 1: "3", 2: "5", 3: "4", 4: "3, 8" };
         const on = (id, u) => feedOnBoard({ property_id: id, assigned_user: u || "" }, "David Tyree");
         ok("Work orders follow the AppFolio property group", !on(1) && on(2) && !on(3) && !on(1, "David Tyree") && feedOnBoard({ property_id: 1 }, "Matthew Nelson") && feedOnBoard({ property_id: 4 }, "Matthew Nelson"));
