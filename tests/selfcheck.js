@@ -98,6 +98,10 @@ const CARDS = [
         ok("Knockout scoreboard shows", !!document.getElementById("koHud"));
         await wait(7000);
         ok("Knockout round closes the card", c2.st === "done" && !knockedList().length); }
+      ok("Summary of changes button shows", !!document.querySelector("#undoPop .up-btn") && /SUMMARY/.test(document.querySelector("#undoPop").textContent));
+      try { koSumShow(); } catch (e) {}
+      ok("Summary of changes lists why", !!document.querySelector("#koSum .ks-r"));
+      try { document.getElementById("koSum").remove(); } catch (e) {}
       // empty sections show a Bolt's Day Off scene
       const emptyCat = (typeof CATS !== "undefined" ? CATS : []).find(c => c.k !== "test" && !items.some(i => i.cat === c.k));
       if (emptyCat) { toggleEmpty(emptyCat.k); await wait(300); ok("Empty section shows a scene", !!document.querySelector(".dayoff.scene img")); }
