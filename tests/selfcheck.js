@@ -30,7 +30,7 @@ const CARDS = [
     const wait = ms => new Promise(r => setTimeout(r, ms));
     try {
       // no network, no saving
-      window.saveCard = async () => {}; window.prosNote = async () => {};
+      window.saveCard = async () => true; window.prosNote = async () => {};
       let copied = ""; window.copyText = (t) => { copied = t; };
       window.token = async () => "x";
       curBoard = "David Tyree"; me = "David Tyree";
@@ -137,7 +137,7 @@ const CARDS = [
         ok("No countdown threats in lead steps", !/red at \d\d/i.test(document.documentElement.innerHTML.replace(/<script[\s\S]*?<\/script>/g, ""))); }
       { const c = { id: 994001, cat: "tcomm", st: "move", prop: "TEST Later", task: "t", next: "n", tl: [], notes: [], confirm: "Should I close it?" }; items.push(c);
         c.snooze = { until: "2099-01-10", why: "Wait for the owner" }; norm();
-        ok("Remind me later hides the card until the date", c.st === "wait" && /Reminder set for 2099-01-10/.test(c.next) && !c.confirm);
+        ok("Remind me later hides the card until the date", c.st === "wait" && /Reminder Jan 10/.test(dueTxt(c)) && !c.confirm);
         c.snooze = { until: "2000-01-10", why: "Wait for the owner", q: "Should I close it?" }; norm();
         ok("Reminder comes back with the reason", /You asked to be reminded today: Wait for the owner/.test(c.confirm || ""));
         dropItem(c);
@@ -167,7 +167,7 @@ const CARDS = [
         ok("A No sticks until a new message", !b.confirm, b.confirm);
         b.msgs = [{ at: "2026-12-22T10:00:00Z", text: "new" }]; b.st = "done"; norm();
         ok("A new message makes Claude's call stale", b.thinkStale === true);
-        const many = []; for (let n = 0; n < 13; n++) { const c = mk(992000 + n, { closeKind: "fact", closeProof: "AppFolio" }); items.push(c); many.push(c) } norm();
+        const many = []; for (let n = 0; n < 13; n++) { const c = mk(992000 + n, { closeKind: "fact", closeProof: "AppFolio shows WO-12-1 completed" }); items.push(c); many.push(c) } norm();
         await knockShow(); ok("More than 12 closes at once go card by card", many.every(c => !c.knocked && /over the 12 limit/.test(c.confirm || "")));
         many.forEach(c => dropItem(c));
         const d = document.createElement("div"); d.innerHTML = lanesHtml({ facts: [{ t: "WO completed", src: "AppFolio", at: "2026-12-20T15:00:00Z" }], think: { text: "Done", receipt: "" } });
@@ -235,6 +235,22 @@ const CARDS = [
       try { koSumShow(); } catch (e) {}
       ok("Summary of changes lists why", !!document.querySelector("#koSum .ks-r"));
       try { document.getElementById("koSum").remove(); } catch (e) {}
+      // review fixes v265 (ChatGPT v261 audit)
+      { const base = { cat: "wo", prop: "TEST 77 Fix St", task: "t", sub: "", tl: [], notes: [] };
+        const y = Object.assign({ id: 994001, st: "move", next: "Call the vendor", confirm: "Is the vendor scheduling directly with the tenant?" }, base); items.push(y);
+        const sc = window.saveCard; window.saveCard = async () => true; jtcYes(994001); await wait(50);
+        ok("Yes to a non-done question keeps the card open", y.st !== "done" && !y.confirm && y.tl.some(r => /Answered Yes/.test(r[1])));
+        const z = Object.assign({ id: 994002, st: "move", due: "2026-12-01", next: "Real next step" }, base); items.push(z); norm();
+        laterForm(994002); $("lt-d").value = "2099-01-10"; saveLater(994002); await wait(50);
+        ok("Remind me later keeps the real due date and turns green", z.due === "2026-12-01" && z.next === "Real next step" && z.st === "wait" && /was due/.test(dueTxt(z)), z.due + " " + z.st + " " + dueTxt(z));
+        laterForm(994002); $("lt-d").value = "2000-01-01"; saveLater(994002); ok("A past reminder date is refused", z.snooze.until === "2099-01-10"); closeSrc();
+        window.saveCard = async () => false; const f = Object.assign({ id: 994003, st: "move", next: "x" }, base); items.push(f); const r = await done0(994003);
+        ok("A failed save puts the card back", r === false && f.st === "move" && !f.doneOn, f.st);
+        window.saveCard = sc;
+        toast('<img src=x id="evil">'); ok("Toasts show text, never markup", !document.querySelector("#toast img"));
+        ok("Only https links are allowed", safeUrl("javascript:alert(1)") === "" && safeUrl("https://x.test/a") === "https://x.test/a");
+        ok("Weak proof becomes a question, not a close", (() => { const k = Object.assign({ id: 994004, st: "done", doneOn: "2026-12-21T10:00:00Z", prev: "move", closeKind: "fact", closeProof: "ok", tl: [["2026-12-21", "Closed by the sync", "Daily sync"]] }, base, { cat: "tcomm" }); items.push(k); norm(); const res = !knockedList().includes(k) && /believes this is done/.test(k.confirm || ""); dropItem(k); return res })());
+        [y, z, f].forEach(c => dropItem(c)); }
       // empty sections show a Bolt's Day Off scene
       const emptyCat = (typeof CATS !== "undefined" ? CATS : []).find(c => c.k !== "test" && !items.some(i => i.cat === c.k));
       if (emptyCat) { toggleEmpty(emptyCat.k); await wait(300); ok("Empty section shows a scene", !!document.querySelector(".dayoff.scene img")); }
