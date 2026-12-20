@@ -700,7 +700,7 @@ const dueKey=i=>i.due?String(i.due):i.checkIn?String(i.checkIn):"9999-12-31";
 function tlTxt(i){return (i.tl||[]).map(e=>Array.isArray(e)?e[1]:(e&&e.t)||"").join("\n")}
 function clBelief(i){if(!i.knocked||i.src==="prospects"||factClose(i))return;const why=(i.think&&i.think.text)||i.summary||"it looks finished";i.knocked=false;const q="Claude believes this is done: "+why;const noed=i.noed&&i.noed.q===q&&!(lastMsgAt(i)>i.noed.at);if(!noed)i.confirm=q}
 function clClosed(i){return i.st==="done"&&!isAF(i)&&!isSk(i)&&String(i.doneOn||"")>="2026-12-20"&&!/Marked done by|Confirmed done|Undo:/.test(tlTxt(i))}
-function norm(){const now=Date.now();TODAY=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());items.forEach(i=>{if(clClosed(i)){i.knocked=true;i.st=i.prev&&i.prev!=="done"?i.prev:"move";clBelief(i)}if(i.confirm&&i.noed&&i.noed.q===i.confirm&&!(lastMsgAt(i)>i.noed.at))i.confirm="";if(i.think)i.thinkStale=thinkStale(i);if(isSk(i)){skNorm(i);return}if(i.cat==="pros"&&i.src==="prospects"){prosState(i);return}if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
+function norm(){const now=Date.now();TODAY=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());items.forEach(i=>{if(clClosed(i)){i.knocked=true;i.st=i.prev&&i.prev!=="done"?i.prev:"move";clBelief(i)}if(i.confirm&&i.noed&&i.noed.q===i.confirm&&!(lastMsgAt(i)>i.noed.at))i.confirm="";if(i.think)i.thinkStale=thinkStale(i);if(i.prop&&i.src!=="prospects"&&i.src!=="appfolio"&&i.st!=="done"&&!i.confirm&&typeof ADDR_GRP!=="undefined"){const o=GRP_OWNER(ADDR_GRP[addrKey(i.prop)]);if(o&&!samePerson(o,curBoard==="Matt Nelson"?"Matthew Nelson":curBoard))i.confirm="This property is in "+o+"'s AppFolio group, not yours. Take it off your board?"}if(isSk(i)){skNorm(i);return}if(i.cat==="pros"&&i.src==="prospects"){prosState(i);return}if(i.st==="close")i.st="move";if(["move","over","today"].includes(i.st)){const d=dueDay(i.due);i.st=!d?"move":(dueTimed(i.due)&&new Date(i.due).getTime()<now)?"over":d<TODAY?"over":d===TODAY?"today":"move"}
  const sent=i.noReplySince?new Date(i.noReplySince).getTime():NaN;i.noReplyHrs=isNaN(sent)?null:Math.floor((now-sent)/36e5);
  if(i.checkIn&&!i.due&&["move","over","today"].includes(i.st))i.st=dueDay(i.checkIn)<TODAY?"over":dueDay(i.checkIn)===TODAY?"today":"move";
  if(i.st==="wait"&&i.checkIn&&dueDay(i.checkIn)<=TODAY&&!(i.due&&dueDay(i.due)>TODAY)){i.st=dueDay(i.checkIn)<TODAY?"over":"today";i.waitLate=true}
@@ -1389,7 +1389,10 @@ const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
 const FEED="Claude Tools/AppFolio Feed/work_orders.json",FEED_ID0=900000000;let FEEDOK=false,FEEDAT="";
 const isAF=i=>!!i&&(i.src==="appfolio"||i.src==="prospects");
 const samePerson=(a,b)=>{a=String(a).toLowerCase().trim().split(/\s+/);b=String(b).toLowerCase().trim().split(/\s+/);return a.length>1&&b.length>1&&a[a.length-1]===b[b.length-1]&&a[0][0]===b[0][0]};
-function feedOnBoard(w,pm){const pms=[...new Set(Object.values(PEOPLE))];let names=String(w.assigned_user||"").split(",").map(x=>x.trim()).filter(Boolean);if(!names.length&&PROP_GRP&&GRP_PM[PROP_GRP[w.property_id]])names=[GRP_PM[PROP_GRP[w.property_id]]];
+/* Who owns a property is a FACT from AppFolio: its property group (David 12/20/2026). 5 = David (Nebraska), 1/2/3 = Matthew Nelson, 4/8 = Brian. No group: David's board, flagged. */
+const GRP_OWNER=g=>{const k=String(g==null?"":g).split(",")[0].trim();return k?(typeof PM_GROUPS!=="undefined"&&PM_GROUPS[k])||"":""};
+function feedOnBoard(w,pm){if(PROP_GRP&&w.property_id in PROP_GRP){const o=GRP_OWNER(PROP_GRP[w.property_id]);return samePerson(o||"David Tyree",pm==="Matt Nelson"?"Matthew Nelson":pm)}return feedOnBoard0(w,pm)}
+function feedOnBoard0(w,pm){const pms=[...new Set(Object.values(PEOPLE))];let names=String(w.assigned_user||"").split(",").map(x=>x.trim()).filter(Boolean);if(!names.length&&PROP_GRP&&GRP_PM[PROP_GRP[w.property_id]])names=[GRP_PM[PROP_GRP[w.property_id]]];
  const mine=names.map(n=>pms.find(p=>samePerson(p,n))).filter(Boolean);return mine.length?mine.includes(pm):ADMINS.includes(pm)}
 const afDay=d=>{const t=new Date(String(d||"").replace(" ","T"));return isNaN(t)?"":t.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
 function feedCard(w){const S=String(w.status||"").toLowerCase(),tl=[];const D=x=>{const t=new Date(String(x||"").replace(" ","T"));return isNaN(t)?null:t};
@@ -1540,7 +1543,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-258";
+const BOARD_VERSION="2026.12.20-259";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}

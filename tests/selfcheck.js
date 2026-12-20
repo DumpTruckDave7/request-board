@@ -127,6 +127,10 @@ const CARDS = [
         const m0 = me; me = "Brian Fidler"; let err = ""; try { await loadBoard("David Tyree") } catch (e) { err = e.message } me = m0;
         ok("Only David and Eric open other boards", /Only David and Eric/.test(err), err);
         ok("Lead belongs to one person, David by default", leadOwner({ stage: "1- Initial Call" }) === "David Tyree" && leadOwner({ pm: "Brian Fidler", stage: "4 - David" }) === "Brian Fidler");
+      { const pg = PROP_GRP; PROP_GRP = { 1: "3", 2: "5", 3: "4", 4: "3, 8" };
+        const on = (id, u) => feedOnBoard({ property_id: id, assigned_user: u || "" }, "David Tyree");
+        ok("Work orders follow the AppFolio property group", !on(1) && on(2) && !on(3) && !on(1, "David Tyree") && feedOnBoard({ property_id: 1 }, "Matthew Nelson") && feedOnBoard({ property_id: 4 }, "Matthew Nelson"));
+        PROP_GRP = pg; }
       { const H = h => new Date(Date.now() - h * 36e5).toISOString();
         const c = prosCard({ id: 6101, fields: { Title: "Undo", Notes: "[Dec 20 A] STEP: Owner replied @" + H(5) + " | x\n[Dec 20 A] STEP CLEARED: Owner replied | unticked" } });
         ok("Unticking a step undoes it", !c.pipe.reply);
