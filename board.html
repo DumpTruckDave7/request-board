@@ -734,7 +734,7 @@ function render(){
     const g=l.filter(i=>i.cat===c.k);if(!g.length){if(!view.cat&&!view.q&&view.st!=="done"&&c.k!=="test"){const eo=DOX.has(c.k);h+=`<div class="grp empty-grp ${eo?"":"closed"}" onclick="toggleEmpty('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}</span></div>`+(eo?dayOff(c.k):"")}return}
     const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
     h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}${c.k==="pros"?"":" ("+g.length+")"}</span>${c.k==="wo"&&FEEDOK?`<span class="feedat ${FEEDAT&&Date.now()-new Date(FEEDAT)>36e5?"stale":""}">From AppFolio, updated ${esc(ago(FEEDAT))}</span>`:""}${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
-    if(!isC){if(c.k==="pros"){const mineS=Object.keys(PROS_PM).find(k=>PROS_PM[k]===curBoard);const SUBS=mineS?[[mineS,"Mine"]].concat(PROS_SUB.filter(s=>s[0]!==mineS)):PROS_SUB;SUBS.forEach((s,si)=>{const sg=g.filter(i=>(i.stage||"1- Initial Call")===s[0]);if(!sg.length)return;const sk="pros"+s[0],sc=closed.has(sk),so=sg.filter(i=>i.st==="over").length;h+=`<div class="grp sub ${so?"hot":""} ${sc?"closed":""}" onclick="toggleGrp('${sk}')">${ic("i-down","i chev")}<span>${s[1]}</span>${so?`<span class="ob">${so} Overdue</span>`:""}</div>`;if(!sc)h+=sg.map(row).join("")})}else h+=g.map(row).join("")}
+    if(!isC){if(c.k==="pros"){const mineS=Object.keys(PROS_PM).find(k=>PROS_PM[k]===curBoard);const SUBS=mineS?[[mineS,"Mine"]].concat(PROS_SUB.filter(s=>s[0]!==mineS)):PROS_SUB;SUBS.forEach((s,si)=>{const sg=g.filter(i=>{const st=i.stage||"1- Initial Call";return (st==="3 - Long Term Problem"?"1- Initial Call":st)===s[0]});if(!sg.length)return;const sk="pros"+s[0],sc=closed.has(sk),so=sg.filter(i=>i.st==="over").length;h+=`<div class="grp sub ${so?"hot":""} ${sc?"closed":""}" onclick="toggleGrp('${sk}')">${ic("i-down","i chev")}<span>${s[1]}</span>${so?`<span class="ob">${so} Overdue</span>`:""}</div>`;if(!sc)h+=sg.map(row).join("")})}else h+=g.map(row).join("")}
   });
   if(false&&curBoard==="David Tyree"&&!view.cat&&!view.q&&view.st!=="done"){h+=`<div class="grp ${DOT_OPEN?"":"closed"}" onclick="DOT_OPEN=!DOT_OPEN;render()">${ic("i-down","i chev")}${ic("i-bolt")}<span>Bolt's Day Off: test scenes</span></div>`;
    if(DOT_OPEN)SC20.forEach((s,n)=>{const k="dt"+n,eo=DOX.has(k);h+=`<div class="grp empty-grp ${eo?"":"closed"}" style="padding-left:44px" onclick="toggleEmpty('${k}')">${ic("i-down","i chev")}<span>Test ${n+1}: ${esc(s[1])}</span></div>`+(eo?dayOff(k):"")})}
@@ -1133,7 +1133,7 @@ function addTask(){if(!curBoard){toast("Sign in and open a board first.");return
  <div class="sp-row" style="margin-top:14px"><button class="btn gold" onclick="saveNewTask()">Add task</button><button class="btn" onclick="closeSrc()">Cancel</button></div>`;
  $("mbg").classList.add("open");setTimeout(()=>{const t=$("at-task");if(t)t.focus()},50)}
 const PROS_ID0=800000000,PROS_LIST="Onboarding%20List",PROS_OPEN=["1- Initial Call","2 - Inspection Scheduled","3 - Long Term Problem","4 - David","5 - Matt","6 - Brian","9 - Biquiana","10 - Cody"];
-const PROS_SUB=[["1- Initial Call","Unassigned (initial call)"],["2 - Inspection Scheduled","Inspection Scheduled"],["4 - David","With David"],["5 - Matt","With Matt"],["6 - Brian","With Brian"],["9 - Biquiana","With Biquiana"],["10 - Cody","With Cody"],["3 - Long Term Problem","Long Term"]];
+const PROS_SUB=[["1- Initial Call","Unassigned (initial call)"],["2 - Inspection Scheduled","Inspection Scheduled"],["4 - David","With David"],["5 - Matt","With Matt"],["6 - Brian","With Brian"],["9 - Biquiana","With Biquiana"],["10 - Cody","With Cody"]];
 const PROS_NEXT={"1- Initial Call":"Call back and schedule the walkthrough","2 - Inspection Scheduled":"Do the walkthrough, then send the inspection email and PMA","3 - Long Term Problem":"Check back in later","4 - David":"With David","5 - Matt":"With Matt Nelson","6 - Brian":"With Brian","9 - Biquiana":"With Biquiana","10 - Cody":"With Cody"};
 function prosCard(x){const f=x.fields||{},fu=f.One_x0020_Time_x0020_Reminder,today=new Date().toISOString().slice(0,10),d=fu?String(fu).slice(0,10):"";
  const notes=String(f.Notes||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").split(/\n+/).map(s=>s.trim()).filter(Boolean);
@@ -1201,7 +1201,7 @@ function addLead(){if(!curBoard){toast("Sign in and open a board first.");return
  const F=(k,lab,ty,ph)=>`<label class="lc-l">${lab}</label><input class="lc-i" data-lf="${k}" type="${ty||"text"}" placeholder="${ph||""}">`;
  const S=(k,lab,opts,val,cls)=>`<label class="lc-l">${lab}</label><select class="lc-i ${cls||""}" data-lf="${k}"><option value="">${k==="PropertyManager"?"Select property manager":"Select source"}</option>${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===val?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
  const two=(x,y)=>`<div class="lc-2"><div>${x}</div><div>${y}</div></div>`;
- const stages=[["1- Initial Call","Initial Call"],["2 - Inspection Scheduled","Inspection Scheduled"],["3 - Long Term Problem","Long Term"]];
+ const stages=[["1- Initial Call","Initial Call"],["2 - Inspection Scheduled","Inspection Scheduled"]];
  $("mdl").classList.add("nl-wide");
  $("mdl").innerHTML=`<div class="lc">
  <div class="lc-top"><div class="lc-av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2F5D8A" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><h3>New owner lead</h3></div><button class="sp-x" onclick="closeSrc()">&times;</button></div>
@@ -1456,7 +1456,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-235";
+const BOARD_VERSION="2026.12.20-236";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
