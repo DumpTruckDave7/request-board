@@ -45,7 +45,7 @@ def key(m):
 
 
 def when(m):
-    return str(m.get("createdAt") or m.get("created_at") or m.get("date") or m.get("sentAt") or "")
+    return str(m.get("created") or m.get("createdAt") or m.get("created_at") or m.get("date") or m.get("sentAt") or "")
 
 
 def save(store, note):
