@@ -724,7 +724,7 @@ function render(){
   /* rows grouped by category */
   const l=filtered();let h="";
   CATS.forEach(c=>{
-    const g=l.filter(i=>i.cat===c.k);if(!g.length)return;
+    const g=l.filter(i=>i.cat===c.k);if(!g.length){if(!view.cat&&!view.q&&view.st!=="done")h+=`<div class="grp empty-grp">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}</span></div>`;return}
     const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
     h+=`<div class="grp ${ov?"hot":""} ${isC?"closed":""}" onclick="toggleGrp('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}${c.k==="pros"?"":" ("+g.length+")"}</span>${c.k==="wo"&&FEEDOK?`<span class="feedat ${FEEDAT&&Date.now()-new Date(FEEDAT)>36e5?"stale":""}">From AppFolio, updated ${esc(ago(FEEDAT))}</span>`:""}${ov?`<span class="ob">${ov} Overdue</span>`:""}${view.st!=="done"?`<button class="copyall" onclick="event.stopPropagation();copyAll('${c.k}')">${ic("i-wand")}Copy all for Claude</button>`:""}</div>`;
     if(!isC){if(c.k==="pros"){const mineS=Object.keys(PROS_PM).find(k=>PROS_PM[k]===curBoard);const SUBS=mineS?[[mineS,"Mine"]].concat(PROS_SUB.filter(s=>s[0]!==mineS)):PROS_SUB;SUBS.forEach((s,si)=>{const sg=g.filter(i=>(i.stage||"1- Initial Call")===s[0]);if(!sg.length)return;const sk="pros"+s[0],sc=closed.has(sk),so=sg.filter(i=>i.st==="over").length;h+=`<div class="grp sub ${so?"hot":""} ${sc?"closed":""}" onclick="toggleGrp('${sk}')">${ic("i-down","i chev")}<span>${s[1]}</span>${so?`<span class="ob">${so} Overdue</span>`:""}</div>`;if(!sc)h+=sg.map(row).join("")})}else h+=g.map(row).join("")}
@@ -1281,7 +1281,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 function togSide(){document.body.classList.toggle("sidecol");const t=document.getElementById("sidetog");if(t)t.title=document.body.classList.contains("sidecol")?"Show the side menu":"Hide the side menu";try{localStorage.setItem("pmSideCol",document.body.classList.contains("sidecol")?"1":"0")}catch(e){}}
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.19-173";
+const BOARD_VERSION="2026.12.19-174";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
@@ -1339,6 +1339,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
 start();
 </script>
 <style>
+.grp.empty-grp{opacity:.55;cursor:default}.grp.empty-grp .chev{visibility:hidden}
 .grp.sub{padding:6px 14px 6px 40px;font-size:14px;background:#F1F4F9}
 .undo-btn{margin-left:10px;background:#fff;color:#032341;border:0;border-radius:6px;padding:4px 12px;font-weight:800;cursor:pointer}
 #knockBadge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#D93B2B;color:#fff;font:800 17px/30px Montserrat,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(217,59,43,.5);animation:kbPulse 1.2s ease-in-out infinite;z-index:2}
