@@ -725,7 +725,7 @@ function hello(L){const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good
  let m=[];if(!mine)m.push("You're looking at "+esc(owner.split(" ")[0])+"'s board.");
  const now=[];if(o)now.push("<b>"+pl(o,"thing is","things are")+" past due</b>");if(t)now.push("<b>"+t+" need"+(t===1?"s":"")+" you today</b>");
  if(now.length)m.push((mine?"":"For them, ")+now.join(" and ")+".");else m.push(mine?"Nothing is past due or due today. Nice work.":"Nothing is past due or due today.");
- if(c)m.push("Claude needs your input on "+c+".");const nr=L.filter(x=>x.noReplyFlag).length;if(nr)m.push("<b>"+pl(nr,"person hasn't","people haven't")+" replied in 48+ hours.</b>");if(w)m.push(pl(w,"item is","items are")+" waiting on someone else, so nothing to do there yet.");
+ if(c)m.push("Claude needs your input on "+c+".");const hl=L.filter(x=>leadNew(x));if(hl.length){const by=[...new Set(hl.map(x=>x.handBy.split(" ")[0]))].join(" and ");m.unshift("<b>"+by+" passed you "+pl(hl.length,"owner lead","owner leads")+": "+hl.map(x=>esc(x.owner||x.prop||"lead")).join(", ")+". Look for the yellow New tag in Owner Pipeline.</b>")}const nr=L.filter(x=>x.noReplyFlag).length;if(nr)m.push("<b>"+pl(nr,"person hasn't","people haven't")+" replied in 48+ hours.</b>");if(w)m.push(pl(w,"item is","items are")+" waiting on someone else, so nothing to do there yet.");
  $("boardMeta").innerHTML=m.join(" ")}
 function render(){
   const L=live();
@@ -1167,7 +1167,7 @@ function prosState(i){const day=s=>{const d=new Date(s);return isNaN(d)?"":d.get
  const rb=new Date(new Date(i.lastAct||Date.now()).getTime()+5*864e5);i.due=day(rb);if(idle>=5){i.st="over";i.next="Decide: follow up or drop it. Nothing in "+idle+" days and no follow-up day set."}else{i.st=idle>=4?"today":"move";i.next="No follow-up date: reach back out by "+prosWhen(rb.toISOString())}}
 const PROS_PM={"4 - David":"David Tyree","5 - Matt":"Matt Nelson","6 - Brian":"Brian Fidler","9 - Biquiana":"Biquiana Rivas","10 - Cody":"Cody Bennett"};
 const leadSeenK=i=>"leadSeen:"+i.prosId+":"+String(i.handKey||"").length+String(i.handKey||"").slice(-20);
-function leadNew(i){if(i.src!=="prospects"||!i.handBy||PROS_PM[i.stage]!==curBoard||i.handBy===curBoard)return false;try{return !localStorage.getItem(leadSeenK(i))}catch(e){return true}}
+function leadNew(i){if(i.src!=="prospects"||!i.handBy||(PROS_PM[i.stage]!==curBoard&&i.pm!==curBoard)||i.handBy===curBoard)return false;try{return !localStorage.getItem(leadSeenK(i))}catch(e){return true}}
 
 const PROS_PMS=["David Tyree","Matthew Nelson","Brian Fidler","Biquiana Rivas","Cody Bennett"];
 
@@ -1238,7 +1238,7 @@ function lcSched(){if(!$("lc-ind").value){$("lc-ind").focus();$("lc-ind").showPi
 async function saveLead(){const root=$("mdl"),v=lfRead(root);v.Title=v.Title||(v.Phone_x0020_Number?"Caller "+v.Phone_x0020_Number:"Unknown caller");
  const dt=(d,t)=>d?new Date(d+"T"+(t||"10:00")).toISOString():null;v.Stage=v.Stage||"1- Initial Call";const cn=(($("nl-notes")||{}).value||"").trim();if($("lc-fud")&&$("lc-fud").value){v[LF.m1]=dt($("lc-fud").value,$("lc-fut").value);}if($("lc-ind")&&$("lc-ind").value){v[LF.m3]=dt($("lc-ind").value,$("lc-int").value);const inn=$("lc-inn").value.trim();if(inn)v[LF.n3]=inn;if(v.Stage==="1- Initial Call")v.Stage="2 - Inspection Scheduled"}
  const b=$("nl-save");if(b){b.disabled=true;b.textContent="Saving..."}const notes=(($("nl-notes")||{}).value||"").trim();
- const fields={RequiresFollowUp:true};Object.keys(v).forEach(k=>{if(v[k]!==null)fields[k]=v[k]});if(!fields.Stage)fields.Stage=fields[LF.m3]?"2 - Inspection Scheduled":"1- Initial Call";
+ const fields={RequiresFollowUp:true};Object.keys(v).forEach(k=>{if(v[k]!==null)fields[k]=v[k]});if(!fields.PropertyManager)fields.PropertyManager="David Tyree";if(!fields.Stage)fields.Stage=fields[LF.m3]?"2 - Inspection Scheduled":"1- Initial Call";
  fields.Notes="["+stamp()+" "+(me||"")+"] Call taken by "+(me||"unknown")+(notes?": "+notes:".");
  let lid="";try{const r=await fetch(CFG.G+"/lists/Onboarding%20List/items",{method:"POST",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify({fields})});if(!r.ok)throw new Error("prospect list "+r.status);lid=(await r.json()).id}catch(e){toast("Didn't save: "+e.message);if(b){b.disabled=false;b.textContent="Save lead"}return}
  const nowI=new Date().toISOString();items.push(prosCard({id:lid,createdDateTime:nowI,lastModifiedDateTime:nowI,fields}));try{localStorage.removeItem("lcDraft")}catch(e){}closeSrc();norm();render();toast("Lead saved: "+esc(fields.Title))}
@@ -1470,7 +1470,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-251";
+const BOARD_VERSION="2026.12.20-252";
 function copyText(t,label){t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("button"));
  const done=()=>copiedAnim(b);const fail=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);else fail()}
