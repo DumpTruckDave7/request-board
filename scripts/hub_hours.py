@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 UTC=dt.timezone.utc
 CENTRAL=ZoneInfo("America/Chicago")
-BASE="https://graph.microsoft.com/v1.0/sites/propertieswithparagon.sharepoint.com,ef4a6170-4cf2-4058-af52-29b7ec84fdce,8cb9b909-d454-4423-ac67-97b070de4984/drive"
+BASE="https://graph.microsoft.com/v1.0/drives/b!cGFK7_JMWECvUim37IT9zgm5uYxU1CNErGeXsHDeSYRPKPle1wg4Q7BOXL1_2MCg"  # same library the feeds write to
 PATH="Claude Tools/PM Task Board/hub_hours.json"
 REPO="DumpTruckDave7/request-board"
 
