@@ -311,7 +311,8 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (Exception, SystemExit):
+    except (Exception, SystemExit) as _e:
+        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
         if TOKEN:
             sp_put(f"{FEED}/Contacts/sync_status.json", {"attempted_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "mode": MODE, "ok": False, "complete": False, "status": "Contact sync incomplete"})
         raise SystemExit("Contact sync incomplete")

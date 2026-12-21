@@ -69,7 +69,8 @@ def main():
         try:
             doc["complete"] = True
             wo.checked_upload(doc, "Private/calls.json")
-        except (Exception, SystemExit):
+        except (Exception, SystemExit) as _e:
+        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
             ok = False
             status["upload"] = "failed"
     wo.write_status("calls_status.json", ok, fetched_at=doc["fetched_at"], row_count=len(calls), status=status)

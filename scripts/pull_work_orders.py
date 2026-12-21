@@ -210,6 +210,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (Exception, SystemExit):
+    except (Exception, SystemExit) as _e:
+        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
         write_status("work_orders_status.json", False, status="incomplete fetch or upload")
         raise SystemExit("Work order feed failed; previous complete data retained where no commit occurred")

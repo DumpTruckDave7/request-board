@@ -72,7 +72,8 @@ def main():
         raise SystemExit("Mail fetch incomplete")
     try:
         wo.checked_upload(doc, "Private/mail.json")
-    except (Exception, SystemExit):
+    except (Exception, SystemExit) as _e:
+        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
         wo.write_status("mail_status.json", False, coverage=coverage, status="upload failed")
         raise SystemExit("Mail upload failed")
     wo.write_status("mail_status.json", True, fetched_at=doc["fetched_at"], row_count=len(out), coverage=coverage, status="ok")

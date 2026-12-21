@@ -112,7 +112,8 @@ def main():
     for u in STAFF:
         try:
             status, chats, msgs = pull_user(u, token, now, since_s)
-        except (Exception, SystemExit):
+        except (Exception, SystemExit) as _e:
+        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
             status, chats, msgs = "read failed", 0, []
         who = u.split("@")[0].lower()
         people[who] = {"ok": status == "ok", "complete": status == "ok", "status": status, "chats": chats, "messages": len(msgs)}
@@ -124,7 +125,8 @@ def main():
                                    "source": "cloud", "messages": msgs, "complete": True}, "Private/Teams/" + name)
                 any_ok = True
                 people[who]["fetched_at"] = now.isoformat(timespec="seconds")
-            except (Exception, SystemExit):
+            except (Exception, SystemExit) as _e:
+        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
                 people[who].update(ok=False, complete=False, status="upload failed")
     tot = sum(p["messages"] for p in people.values())
     complete = bool(people) and all(p["ok"] for p in people.values())
