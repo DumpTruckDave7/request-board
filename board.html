@@ -766,7 +766,8 @@ const READER_FILES=[
  ["AppFolio texts","appfolio_texts_status.json",/^appfolio texts(?:$| \(reader\)| \+ work order notes)/i],
  ["AppFolio work order notes","WO Details/index.json",/^appfolio work order notes|^work order notes/i],
  ["Mitti","mitti_status.json",/^mitti(?:$| \(reader\))/i],
- ["Document filing","document_filing_status.json",/^document filing(?:$| \(reader\))/i]
+ ["Document filing","document_filing_status.json",/^document filing(?:$| \(reader\))/i],
+ ["Backup restore drill","restore_drill_status.json",/^backup restore drill(?:$| \(reader\))/i,"Claude Tools/Backup/"]
 ];
 const READER_STATUS=Object.create(null);
 function readerTime(v,now=Date.now()){const ms=typeof v==="string"?Date.parse(v):NaN;return Number.isFinite(ms)&&ms<=now+60000?ms:NaN}
@@ -774,7 +775,7 @@ function readerModel(name,j,old={},error="",now=Date.now()){
  const previous=Number.isFinite(readerTime(old.last,now))?old.last:"";
  const legacy=j&&j.complete===undefined;
  const valid=j&&j.name===name&&typeof j.complete==="boolean"&&j.ok===j.complete&&Number.isFinite(readerTime(j.attempted_at,now))&&j.coverage&&typeof j.coverage.summary==="string"&&["complete","partial","signed out","timed out","needs attention"].includes(j.status);
- const complete=valid&&j.complete&&j.status==="complete"&&Number.isFinite(readerTime(j.fetched_at,now))&&Date.parse(j.fetched_at)>=Date.parse(j.attempted_at);
+ const complete=valid&&j.complete&&j.status==="complete"&&Number.isFinite(readerTime(j.fetched_at,now))&&Date.parse(j.fetched_at)>=Date.parse(j.attempted_at)&&(name!=="Backup restore drill"||(j.coverage.last_complete_at===j.fetched_at&&(!previous||Date.parse(j.fetched_at)>=Date.parse(previous))));
  const history=valid&&!j.complete&&j.status!=="complete"&&!Object.prototype.hasOwnProperty.call(j,"fetched_at")&&Number.isFinite(readerTime(j.coverage.last_complete_at,now))&&Date.parse(j.coverage.last_complete_at)<=Date.parse(j.attempted_at)?j.coverage.last_complete_at:"";
  const last=complete?j.fetched_at:history&&(!previous||Date.parse(history)>Date.parse(previous))?history:previous;
  const signed=!!(j&&(valid&&j.status==="signed out"&&!j.complete||legacy&&j.signed_out===true));
@@ -784,6 +785,14 @@ function readerModel(name,j,old={},error="",now=Date.now()){
  return {name,reader:true,auto:true,shared:true,by:"basement reader",last,attempt,coverage,note,signed,ok:!error&&complete?true:"partial",readerState:error?"needs attention":signed?"signed out":complete?"complete":valid&&!j.complete&&j.status==="partial"?"partial":"needs attention"};
 }
 function readerDisplay(x,now=Date.now()){
+ if(x.name==="Backup restore drill"){
+  const days=(now-readerTime(x.last,now))/864e5;
+  if(!Number.isFinite(days))return {label:"No verified pass",level:"late"};
+  if(days>=45)return {label:"Overdue",level:"late"};
+  if(x.ok!==true)return {label:"Needs attention",level:"stale"};
+  if(days>=35)return {label:"Drill due",level:"stale"};
+  return {label:"Passed",level:"ok"};
+ }
  const h=(now-readerTime(x.last,now))/36e5,late=!Number.isFinite(h)||h>=6;
  if(x.signed)return {label:"Signed out",level:"late"};
  if(late)return {label:"Not updating",level:"late"};
@@ -793,9 +802,9 @@ function readerDisplay(x,now=Date.now()){
 let READER_LOAD_SEQ=0;
 async function loadReaderStatuses(tk){
  const seq=++READER_LOAD_SEQ;
- await Promise.all(READER_FILES.map(async ([name,path])=>{
+ await Promise.all(READER_FILES.map(async ([name,path,,folder="Claude Tools/AppFolio Feed/"])=>{
   let j=null,err="";
-  try{if(!tk)throw Error("No session");const r=await fetch(fpath("Claude Tools/AppFolio Feed/"+path)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+tk},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);j=await r.json()}catch(e){err="Read failed"}
+  try{if(!tk)throw Error("No session");const r=await fetch(fpath(folder+path)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+tk},cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);j=await r.json()}catch(e){err="Read failed"}
   if(seq===READER_LOAD_SEQ)READER_STATUS[name]=readerModel(name,j,READER_STATUS[name],err);
  }));
 }
@@ -922,7 +931,7 @@ let srcPoll=null;
 function closeSrc(force=false){if(!force&&$("mbg").classList.contains("open")&&$("nl-notes")&&newLeadDirty()&&!confirm("Keep this draft and close? Cancel to keep editing."))return false;$("mbg").classList.remove("open");$("mdl").classList.remove("nl-wide");clearInterval(srcPoll);srcPoll=null;return true}
 function srcInfo(k,stage){const x=visSources()[k];if(!x)return;clearInterval(srcPoll);srcPoll=null;
  if(x.reader){const d=readerDisplay(x),color=d.level==="late"?"#B42318":d.level==="stale"?"#946200":"#167544";
- $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:${color}"></span><div><h3>${esc(x.name)}</h3><div class="sp-sub" style="color:${color}">${d.label}</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div><div class="sp-box"><div class="sp-k">Last complete run</div><div>${x.last?esc(new Date(x.last).toLocaleString()):"None verified"}</div><div class="sp-k" style="margin-top:10px">Latest attempt</div><div>${x.attempt?esc(new Date(x.attempt).toLocaleString()):"Unknown"}</div><div class="sp-k" style="margin-top:10px">Coverage</div><div>${esc(x.coverage)}</div><p>${esc(x.note)}</p></div><p class="sp-p">${x.signed?"Sign in manually on the basement computer. The reader will retry at its next scheduled run.":d.level==="ok"?"Scheduled hourly.":"Check the scheduled task on the basement computer; retain last good data until complete."}</p><div class="sp-row"><button class="btn" onclick="closeSrc()">Close</button></div>`;$("mbg").classList.add("open");return}
+ $("mdl").innerHTML=`<div class="sp-head"><span class="sp-dot" style="background:${color}"></span><div><h3>${esc(x.name)}</h3><div class="sp-sub" style="color:${color}">${d.label}</div></div><button class="sp-x" onclick="closeSrc()">&times;</button></div><div class="sp-box"><div class="sp-k">Last complete run</div><div>${x.last?esc(new Date(x.last).toLocaleString()):"None verified"}</div><div class="sp-k" style="margin-top:10px">Latest attempt</div><div>${x.attempt?esc(new Date(x.attempt).toLocaleString()):"Unknown"}</div><div class="sp-k" style="margin-top:10px">Coverage</div><div>${esc(x.coverage)}</div><p>${esc(x.note)}</p></div><p class="sp-p">${x.signed?"Sign in manually on the basement computer. The reader will retry at its next scheduled run.":x.name==="Backup restore drill"?(d.level==="ok"?"Scheduled monthly; one sampled client folder.":"Check the monthly restore drill and restricted report on the basement computer. Last pass retained.") :d.level==="ok"?"Scheduled hourly.":"Check the scheduled task on the basement computer; retain last good data until complete."}</p><div class="sp-row"><button class="btn" onclick="closeSrc()">Close</button></div>`;$("mbg").classList.add("open");return}
  const ok=x.ok===true,man=x.ok==="manual",part=x.ok==="partial";
  const col=ok?"#22A35A":part?"#E0A030":man?"#7E8DA3":"#C5CDD8",lbl=ok?"Connected":man?"Manual connect":part?"Partly read":"Not connected";
  const SHARED_PATH="Claude Tools/PM Task Board Shared/Shared Sources.json";
@@ -1793,7 +1802,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-272";
+const BOARD_VERSION="2026.12.20-273";
 async function clipboardWrite(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")===true}catch(e){}ta.remove();return ok}
 async function copyText(t,label){const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||document.activeElement?.closest("button");t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";if(await clipboardWrite(t)){copiedAnim(b);return true}toast("Clipboard blocked. Try again or allow clipboard access.");return false}
 function copiedAnim(b){if(!b){toast("Copied. Paste it into Claude.");return}if(b._cp)return;b._cp=1;const iconOnly=!b.textContent.trim();const html=b.innerHTML,w=b.offsetWidth;b.classList.add("copied");if(!iconOnly){b.style.minWidth=w+"px";b.innerHTML='<svg class="i"><use href="#i-check"/></svg>Copied'}setTimeout(()=>{b.classList.remove("copied");if(!iconOnly){b.innerHTML=html;b.style.minWidth=""}b._cp=0},1600)}
