@@ -98,9 +98,7 @@ class Store:
             return None,0
         tag=meta.get("eTag")
         if not tag or tag=="*" or not meta.get("id") or "file" not in meta:raise ValueError("Missing exact revision")
-        download=meta.get("@microsoft.graph.downloadUrl")
-        if not download:raise ValueError("Missing download URL")
-        j=self.request("GET",download,auth=False)
+        j=self.request("GET",self.url+":/content")
         if not isinstance(j,dict) or "earlier_hours" not in j:raise ValueError("Existing file missing earlier_hours")
         if self.metadata().get("eTag")!=tag:raise HTTPFailure(412)
         return meta,validate_earlier(j["earlier_hours"])
@@ -129,7 +127,7 @@ class Store:
         result=self.request("PUT",upload,raw,{"Content-Type":"application/octet-stream","Content-Length":str(len(raw)),"Content-Range":f"bytes 0-{len(raw)-1}/{len(raw)}"},auth=False)
         if not result.get("id"):raise RuntimeError("Upload completion not confirmed")
         observed=self.metadata()
-        saved=self.request("GET",observed["@microsoft.graph.downloadUrl"],auth=False)
+        saved=self.request("GET",self.url+":/content")
         if saved!=report:raise RuntimeError("Read-back differs; check manual edit")
 
 def publish(store,stamps):
@@ -149,7 +147,7 @@ def main():
         else:report=calculate(stamps)
         print(json.dumps(report,indent=2));return 0
     except Exception as e:
-        print("Hub hours failed: "+(str(e) if isinstance(e,HTTPFailure) else type(e).__name__)+"; check history, permissions, and existing file. No blind retry.",file=sys.stderr)
+        print("Hub hours failed: "+(str(e) if isinstance(e,HTTPFailure) else type(e).__name__+": "+str(e)[:120])+"; check history, permissions, and existing file. No blind retry.",file=sys.stderr)
         return 1
 
 if __name__=="__main__":sys.exit(main())
