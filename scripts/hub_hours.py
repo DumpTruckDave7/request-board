@@ -8,6 +8,7 @@ UTC=dt.timezone.utc
 CENTRAL=ZoneInfo("America/Chicago")
 BASE="https://graph.microsoft.com/v1.0/drives/b!cGFK7_JMWECvUim37IT9zgm5uYxU1CNErGeXsHDeSYRPKPle1wg4Q7BOXL1_2MCg"  # same library the feeds write to
 PATH="Claude Tools/PM Task Board/hub_hours.json"
+FOLDER_ITEM="013WI5YMI4II7MI2W4FRDIMCRQMUU2H26F"  # the PM Task Board folder (addressed by id, like the feeds do)
 REPO="DumpTruckDave7/request-board"
 
 def git(repo,*args):
@@ -71,7 +72,7 @@ class Store:
     def __init__(self,token):
         self.token=token
         self.opener=urllib.request.build_opener(NoRedirect())
-        self.url=BASE+"/root:/"+urllib.parse.quote(PATH,safe="/")
+        self.url=BASE+"/items/"+FOLDER_ITEM+":/hub_hours.json"
     def request(self,method,url,data=None,headers=None,auth=True):
         p=urllib.parse.urlsplit(url)
         if p.scheme!="https" or (auth and p.hostname!="graph.microsoft.com"):raise ValueError("Invalid endpoint")
@@ -91,7 +92,7 @@ class Store:
         try:meta=self.metadata()
         except HTTPFailure as e:
             if e.status!=404:raise
-            parent=BASE+"/root:/"+urllib.parse.quote(PATH.rsplit("/",1)[0],safe="/")+"?$select=id,folder"
+            parent=BASE+"/items/"+FOLDER_ITEM+"?$select=id,folder"
             p=self.request("GET",parent)
             if not p.get("id") or "folder" not in p:raise ValueError("Hours folder not verified")
             return None,0
