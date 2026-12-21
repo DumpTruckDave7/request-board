@@ -445,7 +445,7 @@ const attGraph={
   async upload(id,file){const t=await token();const r=await fetch(DRIVE+encPath(ATT+"/"+id+"/"+file.name)+":/content",{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":file.type||"application/octet-stream"},body:file});if(!r.ok)throw fail(r)},
   async download(f){const t=await token();const r=await fetch("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/drive/items/"+f.id+"?$select=@microsoft.graph.downloadUrl",{headers:{Authorization:"Bearer "+t}});const j=await r.json();return j["@microsoft.graph.downloadUrl"]},
   async rename(f,name){const t=await token();const r=await fetch("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/drive/items/"+f.id,{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({name})});if(!r.ok)throw fail(r)},
-  async remove(f){const t=await token();const r=await fetch("https://graph.microsoft.com/v1.0/sites/"+CFG.SITE_ID+"/drive/items/"+f.id,{method:"DELETE",headers:{Authorization:"Bearer "+t}});if(!r.ok)throw fail(r)}
+  async remove(f){throw new Error("Deletion is disabled on the hub; route to David for approval.")}
 };
 const SPLIB=CFG.SITE_PATH+"/Shared Documents/";
 const attSp={
@@ -456,7 +456,7 @@ const attSp={
     const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFolderByServerRelativeUrl('"+encodeURIComponent(folder)+"')/Files/add(url='"+encodeURIComponent(file.name.replace(/'/g,"''"))+"',overwrite=true)",{method:"POST",headers:{...J,"X-RequestDigest":d},body:await file.arrayBuffer()});if(!r.ok)throw fail(r)},
   async download(f){return f.url+"?download=1"},
   async rename(f,name){const d=await spDigest();const to=f.id.replace(/[^/]+$/,name);const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFileByServerRelativeUrl('"+encodeURIComponent(f.id).replace(/'/g,"''")+"')/moveTo(newurl='"+encodeURIComponent(to).replace(/'/g,"''")+"',flags=1)",{method:"POST",headers:{...J,"X-RequestDigest":d}});if(!r.ok)throw fail(r)},
-  async remove(f){const d=await spDigest();const r=await fetch(CFG.SITE_PATH+"/_api/web/GetFileByServerRelativeUrl('"+encodeURIComponent(f.id).replace(/'/g,"''")+"')/recycle()",{method:"POST",headers:{...J,"X-RequestDigest":d}});if(!r.ok)throw fail(r)}
+  async remove(f){throw new Error("Deletion is disabled on the hub; route to David for approval.")}
 };
 const ftype=n=>{const e=(n.split(".").pop()||"").toLowerCase();return /^pdf$/.test(e)?"pdf":/^(docx?|rtf|odt|txt)$/.test(e)?"doc":/^(xlsx?|csv|ods)$/.test(e)?"xls":/^(jpe?g|png|gif|heic|webp|bmp|tiff?)$/.test(e)?"img":"oth"};
 const fsize=b=>!b&&b!==0?"":b<1024?b+" B":b<1048576?Math.round(b/1024)+" KB":(b/1048576).toFixed(1)+" MB";
@@ -708,7 +708,7 @@ async function addFiles(files){files=[...files];if(!files.length||!cur)return;co
 $("efiles").onchange=()=>addFiles($("efiles").files);
 const dz=$("edrop");["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("over")}));
 ["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("over")}));dz.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
-const canDel=f=>isOwner()||(account&&f.by&&f.by.toLowerCase()===(account.name||"").toLowerCase());
+const canDel=f=>false; // Deletion requires separate David approval and authorized SharePoint action.
 $("eatt").onclick=async e=>{const b=e.target.closest("[data-fa]");const row=e.target.closest(".frow");
   if(!row){return}const f=(attCache[cur.id]||[])[+row.dataset.k];if(!f)return;
   if(b&&b.dataset.fa==="open"){window.open(f.url,"_blank","noopener");return}
