@@ -81,7 +81,9 @@ class Store:
             with self.opener.open(urllib.request.Request(url,data=data,headers=h,method=method),timeout=45) as r:
                 body=r.read()
                 return json.loads(body) if body else {}
-        except urllib.error.HTTPError as e:raise HTTPFailure(e.code) from None
+        except urllib.error.HTTPError as e:
+            print("Graph",method,e.code,url.split("?")[0].replace(BASE,"<drive>")[:160] if auth else "<download url>")
+            raise HTTPFailure(e.code) from None
         except urllib.error.URLError:raise RuntimeError("Network failure; verify outcome before rerun") from None
     def metadata(self):
         return self.request("GET",self.url+"?$select=id,eTag,name,file,@microsoft.graph.downloadUrl")
