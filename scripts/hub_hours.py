@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 UTC=dt.timezone.utc
 CENTRAL=ZoneInfo("America/Chicago")
 BASE="https://graph.microsoft.com/v1.0/drives/b!cGFK7_JMWECvUim37IT9zgm5uYxU1CNErGeXsHDeSYRPKPle1wg4Q7BOXL1_2MCg"  # same library the feeds write to
-PATH="Claude Tools/PM Task Board/hub_hours.json"
-FOLDER_ITEM="013WI5YMI4II7MI2W4FRDIMCRQMUU2H26F"  # the PM Task Board folder (addressed by id, like the feeds do)
+PATH="Claude Tools/AppFolio Feed/hub_hours.json"
+FOLDER_ITEM="013WI5YMMFVH7A2JQZVRGZNADYDEKZYQDW"  # the AppFolio Feed folder, the one this app is allowed to write (like the feeds)
 REPO="DumpTruckDave7/request-board"
 
 def git(repo,*args):

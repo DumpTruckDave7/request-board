@@ -153,6 +153,7 @@ main a{cursor:pointer}
 
 <main class="dv-wrap">
 <div class="dv-eyebrow">Ideas in development</div>
+<p id="hubHours" class="small" role="status" hidden></p>
 <h2 class="dv-h2" style="margin-top:0">Idea list</h2>
 <div class="dv-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
   <div class="addn" id="iform" style="display:none"><input id="it" placeholder="New idea (press Enter to save)"><input id="il" placeholder="Link (optional)" style="max-width:260px"><button class="btn gold" id="iadd">Add</button></div>
@@ -251,7 +252,17 @@ async function ideaClick(e){
   if(e.target.id==="idone"){showDone=!showDone;drawI();return true}
   return false;
 }
+async function loadHubHours(){
+ const el=$("hubHours");
+ try{const j=await gget(fileUrl("Claude Tools/AppFolio Feed/hub_hours.json")+"/content?t="+Date.now());
+  if(typeof j.total_hours!=="number"||!Number.isFinite(j.total_hours)||j.total_hours<0||!Number.isFinite(Date.parse(j.fetched_at)))throw Error("Invalid hours");
+  el.textContent="Hub build time: "+j.total_hours.toLocaleString("en-US",{maximumFractionDigits:2})+" hours";
+  el.title="Estimated from commit sessions plus earlier hours entered manually. Last calculated: "+new Date(j.fetched_at).toLocaleString();
+  if(Date.now()-Date.parse(j.fetched_at)>48*3600000)el.textContent+=" (last updated "+new Date(j.fetched_at).toLocaleDateString()+")";
+ }catch(e){el.textContent="Hub build time: unavailable";el.title="The hours file could not be read."}el.hidden=false;
+}
 async function load(){
+  loadHubHours();
   loadIdeas().catch(e=>{$("ilist").innerHTML='<div class="small">'+esc(e.message)+'</div>'});
   const v=await sheet(PF,"Projects");
   P=v.slice(1).map((r,i)=>({row:i+2,name:r[0],area:r[1]||"Other",status:r[2]||"Idea",what:r[3]||"",next:r[4]||"",where:r[5]||"",notes:r[6]||"",upd:xd(r[7]),rank:+r[8]||999})).filter(x=>x.name);
