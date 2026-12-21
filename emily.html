@@ -1507,12 +1507,12 @@ async function calToken(popup){const r={scopes:CAL_SCOPES,account,redirectUri:CF
 async function loadCal(popup){const owner=(data&&data.pm)||me;if(owner!==me)return;let t;try{t=await calToken(popup)}catch(e){CALNEED=true;render();return}
  CALNEED=false;const H={Authorization:"Bearer "+t,Prefer:'outlook.timezone="America/Chicago"'};
  const st=new Date();st.setHours(0,0,0,0);const en=new Date(st);en.setDate(en.getDate()+4);const iso=d=>d.toISOString();
- try{const meAddr=String((account&&account.username)||"").toLowerCase();const cr=await graphPages("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,owner,isDefaultCalendar&$top=50",H);let calBad=0;const cals=cr.filter(c=>c.isDefaultCalendar||(c.owner&&String(c.owner.address||"").toLowerCase()===meAddr));const out=[];
+ try{const meAddr=String((account&&account.username)||"").toLowerCase();const cr=await graphPages("https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,owner,isDefaultCalendar&$top=50",H);let calBad=0,defBad=0;const skipped=[];const cals=cr.filter(c=>c.isDefaultCalendar||(c.owner&&String(c.owner.address||"").toLowerCase()===meAddr));const out=[];
   await Promise.all(cals.map(async c=>{try{const vals=await graphPages(`https://graph.microsoft.com/v1.0/me/calendars/${encodeURIComponent(c.id)}/calendarView?startDateTime=${iso(st)}&endDateTime=${iso(en)}&$select=subject,start,end,isAllDay,location,isCancelled,showAs,bodyPreview&$top=200`,H);
    vals.filter(e=>!e.isCancelled).forEach(e=>{const s0=e.start.dateTime;const date=s0.slice(0,10);let time="All day";if(!e.isAllDay){const [h,m]=s0.slice(11,16).split(":").map(Number);time=((h%12)||12)+":"+String(m).padStart(2,"0")+" "+(h<12?"AM":"PM")}
-    out.push({date,time,what:e.subject||"(No title)",where:((e.location&&e.location.displayName)||"").replace(/\s*\(.*\)\s*$/,""),who:(cals.length>1&&!/^calendar$/i.test(c.name))?c.name:"",note:(e.bodyPreview||"").replace(/_{5,}[\s\S]*/,"").replace(/Microsoft Teams meeting[\s\S]*/i,"").trim().slice(0,180)})})}catch(x){calBad++}}));
-  if(calBad&&calBad===cals.length)throw new Error("no calendar could be read");LIVECAL={owner:me,items:out};CALERR=calBad?"Some calendars could not be read":"";if(!calBad)CALAT=new Date().toISOString();render()}catch(e){CALERR=String(e.message||e);render()}}
-let CALERR="";
+    out.push({date,time,what:e.subject||"(No title)",where:((e.location&&e.location.displayName)||"").replace(/\s*\(.*\)\s*$/,""),who:(cals.length>1&&!/^calendar$/i.test(c.name))?c.name:"",note:(e.bodyPreview||"").replace(/_{5,}[\s\S]*/,"").replace(/Microsoft Teams meeting[\s\S]*/i,"").trim().slice(0,180)})})}catch(x){calBad++;if(c.isDefaultCalendar)defBad=1;else skipped.push(c.name||"a calendar")}}));
+  if(defBad||(calBad&&calBad===cals.length))throw new Error("your main calendar couldn't be read");LIVECAL={owner:me,items:out};CALERR="";CALSKIP=skipped;CALAT=new Date().toISOString();render()}catch(e){CALERR=String(e.message||e);render()}}
+let CALERR="",CALSKIP=[];
 async function connectCal(){await loadCal(true)}
 
 /* ---- live Teams chats (read-only, your own chats, kept only in this browser tab) ---- */
@@ -1702,7 +1702,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-266";
+const BOARD_VERSION="2026.12.20-267";
 async function clipboardWrite(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")===true}catch(e){}ta.remove();return ok}
 async function copyText(t,label){const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||document.activeElement?.closest("button");t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";if(await clipboardWrite(t)){copiedAnim(b);return true}toast("Clipboard blocked. Try again or allow clipboard access.");return false}
 function copiedAnim(b){if(!b){toast("Copied. Paste it into Claude.");return}if(b._cp)return;b._cp=1;const iconOnly=!b.textContent.trim();const html=b.innerHTML,w=b.offsetWidth;b.classList.add("copied");if(!iconOnly){b.style.minWidth=w+"px";b.innerHTML='<svg class="i"><use href="#i-check"/></svg>Copied'}setTimeout(()=>{b.classList.remove("copied");if(!iconOnly){b.innerHTML=html;b.style.minWidth=""}b._cp=0},1600)}
