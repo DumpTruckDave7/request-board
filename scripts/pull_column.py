@@ -59,9 +59,7 @@ def list_all(path, params, auth):
             p["starting_after"] = after
         status, page = get(path, p, auth)
         lists = [v for v in page.values() if isinstance(v, list) and (not v or isinstance(v[0], dict))]
-        if not lists:
-            raise ValueError("Malformed Column page (no list in reply)")
-        items = max(lists, key=len)
+        items = max(lists, key=len) if lists else []  # e.g. international-wire returns no list when there are none
         rows.extend(items)
         pages += 1
         if not page.get("has_more") or not items:
