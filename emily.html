@@ -1810,7 +1810,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-273";
+const BOARD_VERSION="2026.12.20-274";
 async function clipboardWrite(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")===true}catch(e){}ta.remove();return ok}
 async function copyText(t,label){const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||document.activeElement?.closest("button");t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";if(await clipboardWrite(t)){copiedAnim(b);return true}toast("Clipboard blocked. Try again or allow clipboard access.");return false}
 function copiedAnim(b){if(!b){toast("Copied. Paste it into Claude.");return}if(b._cp)return;b._cp=1;const iconOnly=!b.textContent.trim();const html=b.innerHTML,w=b.offsetWidth;b.classList.add("copied");if(!iconOnly){b.style.minWidth=w+"px";b.innerHTML='<svg class="i"><use href="#i-check"/></svg>Copied'}setTimeout(()=>{b.classList.remove("copied");if(!iconOnly){b.innerHTML=html;b.style.minWidth=""}b._cp=0},1600)}
@@ -2203,6 +2203,12 @@ var askWin=null;function openAskBot(){var u="https://claude.ai/artifact/HAnAejtr
 @container (min-width:1240px){#rows .row.item.card{grid-template-columns:24px 84px 215px 205px 185px minmax(300px,1fr) 150px!important}#rows .card .c-task{display:flex!important}#rows .card .people{display:flex!important}#rows .card .prop small.tsk{display:none!important}}
 @container (min-width:1000px) and (max-width:1239.98px){#rows .row.item.card{grid-template-columns:24px 76px 210px 195px minmax(260px,1fr) 140px!important}#rows .card .c-task{display:none!important}#rows .card .people{display:flex!important}#rows .card .prop small.tsk{display:-webkit-box!important}}
 @container (min-width:760px) and (max-width:999.98px){#rows .row.item.card{grid-template-columns:24px 70px 200px minmax(230px,1fr) 130px!important}#rows .card .c-task,#rows .card .people{display:none!important}#rows .card .prop small.tsk{display:-webkit-box!important}}
+
+/* Just to Confirm: text uses the full width, buttons on their own row (David 12/20) */
+#jtc .jtc-row{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px}
+#jtc .jtc-row .t{width:100%}
+#jtc .jtc-btns{justify-content:flex-start}
+#jtc .jtc-btns button{padding:5px 14px;font-size:12.5px}
 </style>
 <script>
 (function(){let last=null,active=null;const focusables=d=>[...d.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"],summary')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");const dialog=()=>document.getElementById("koSum")|| (document.getElementById("mbg").classList.contains("open")?document.getElementById("mdl"):document.getElementById("dr").classList.contains("open")?document.getElementById("dr"):null);
