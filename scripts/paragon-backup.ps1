@@ -41,8 +41,8 @@ if ($ok) {
     $cur = Join-Path $Dest "Current\$rel"
     $wk  = Join-Path $Dest "Weekly\$Stamp\$rel"
     if ($top.PSIsContainer) {
-      robocopy $top.FullName $wk /E /MAXAGE:8 /R:2 /W:5 /NP /NFL /NDL /XJ | Out-Null
-      robocopy $top.FullName $cur /E /XO /R:2 /W:5 /NP /NFL /NDL /XJ | Out-Null
+      robocopy $top.FullName $wk /E /MAXAGE:8 /R:2 /W:5 /NP /NFL /NDL /XJ /XD ".*" | Out-Null
+      robocopy $top.FullName $cur /E /XO /R:2 /W:5 /NP /NFL /NDL /XJ /XD ".*" | Out-Null
       $rc = $LASTEXITCODE
       attrib +U -P "$($top.FullName)\*" /S /D 2>$null | Out-Null
     } else {
