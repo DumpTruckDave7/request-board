@@ -1,0 +1,30 @@
+name: Update hub build time
+on:
+  schedule:
+    - cron: "37 11 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: paragon-hub-hours
+  cancel-in-progress: false
+jobs:
+  hours:
+    if: github.repository == 'DumpTruckDave7/request-board' && vars.HUB_HOURS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Estimate and write verified hours
+        env:
+          MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
+        run: python scripts/hub_hours.py --apply
