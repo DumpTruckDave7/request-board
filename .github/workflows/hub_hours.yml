@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   hours:
-    if: github.repository == 'DumpTruckDave7/request-board' && vars.HUB_HOURS_ENABLED == 'true'
+    if: github.repository == 'DumpTruckDave7/request-board'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
