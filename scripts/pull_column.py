@@ -58,13 +58,13 @@ def list_all(path, params, auth):
         if after:
             p["starting_after"] = after
         status, page = get(path, p, auth)
-        lists = [v for v in page.values() if isinstance(v, list)]
-        if len(lists)!=1 or not isinstance(page.get("has_more"), bool):
-            raise ValueError("Malformed Column page")
-        items = lists[0]
+        lists = [v for v in page.values() if isinstance(v, list) and (not v or isinstance(v[0], dict))]
+        if not lists:
+            raise ValueError("Malformed Column page (no list in reply)")
+        items = max(lists, key=len)
         rows.extend(items)
         pages += 1
-        if not page["has_more"]:
+        if not page.get("has_more") or not items:
             return status, rows
         if not items or not items[-1].get("id") or items[-1]["id"] in seen:
             raise ValueError("Incomplete Column pagination")

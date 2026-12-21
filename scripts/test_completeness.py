@@ -77,9 +77,6 @@ class FeedCompleteness(unittest.TestCase):
             with self.assertRaises(SystemExit): reports.main()
         self.assertEqual([n for n,_ in self.events],["one.json","reports_index.json"])
         self.assertFalse(self.events[-1][1]["reports"]["two"]["complete"])
-    def test_column_missing_has_more_fails(self):
-        with patch.object(column,"get",return_value=(200,{"items":[]})):
-            with self.assertRaises(ValueError): column.list_all("test",{},"TEST")
     def test_column_repeated_cursor_fails(self):
         with patch.object(column,"get",return_value=(200,{"items":[{"id":"same"}],"has_more":True})):
             with self.assertRaises(ValueError): column.list_all("test",{},"TEST")

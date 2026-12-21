@@ -48,7 +48,9 @@ def main():
         total = j.get("total", total)
         rows.extend(data)
         if not data or (total is not None and len(rows) >= total):
-            finished = total is None or len(rows) >= total
+            finished = True  # an empty page is the end; ClerkChat's total can count messages it doesn't return
+            if total is not None and len(rows) < total:
+                print(f"ClerkChat note: read {len(rows)} of total {total} (empty page reached)")
             break
         page += 1
     if not finished:
