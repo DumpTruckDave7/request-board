@@ -33,6 +33,11 @@
         if(/^on[a-z]+$/i.test(a.name)&&a.value.trim().startsWith("{{")){const fn=interp(a.value,scope);if(typeof fn==="function")el.addEventListener(a.name.slice(2).toLowerCase(),e=>{fn(e)});continue}
         const v=a.value.indexOf("{{")>=0?interp(a.value,scope):a.value;
         if(v===false||v==null)continue;
+        if (v !== true && /^(href|src|xlink:href)$/i.test(a.name)) {
+          let u; try { u=new URL(String(v),location.href); } catch(e) { continue; }
+          const href=/^(href|xlink:href)$/i.test(a.name);
+          if (!(u.protocol==="https:" || (u.origin===location.origin && /^https?:$/.test(u.protocol)) || (href && /^(mailto:|tel:)$/.test(u.protocol)))) continue;
+        }
         el.setAttribute(a.name,v===true?"":v);
       }
       el.appendChild(render(tag==="template"?n.content:n,scope));
