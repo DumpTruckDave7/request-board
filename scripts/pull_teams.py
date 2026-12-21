@@ -26,17 +26,23 @@ STAFF = [x.strip() for x in os.environ.get("TEAMS_USERS", ",".join([
 DAYS = 14
 
 
-def get(url, token):
-    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
-    try:
-        with urllib.request.urlopen(req, timeout=wo.TIMEOUT) as r:
-            return 200, json.loads(r.read())
-    except urllib.error.HTTPError as e:
+def get(url, token, tries=4):
+    import time
+    for attempt in range(tries):
+        req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
         try:
-            code = json.loads(e.read()).get("error", {}).get("code", "")
-        except Exception:
-            code = ""
-        return e.code, {"_err": code}
+            with urllib.request.urlopen(req, timeout=wo.TIMEOUT) as r:
+                return 200, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            try:
+                code = json.loads(e.read()).get("error", {}).get("code", "")
+            except Exception:
+                code = ""
+            if e.code in (429, 503, 504) and attempt < tries - 1:
+                wait = e.headers.get("Retry-After") if e.headers else None
+                time.sleep(min(int(wait) if wait and wait.isdigit() else 10 * (attempt + 1), 60))
+                continue
+            return e.code, {"_err": code}
 
 
 def text(body):
