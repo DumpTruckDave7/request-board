@@ -84,7 +84,7 @@ def main():
         try:
             status, rows = fetch(name, filters)
         except (Exception, SystemExit) as _e:
-        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
+            import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
             status, rows = "fetch failed", None
         if rows is None:
             print(f"{name}: AppFolio {status}, skipped")
@@ -97,7 +97,7 @@ def main():
         try:
             up = wo.checked_upload(doc, f"{name}.json")
         except (Exception, SystemExit) as _e:
-        import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
+            import traceback; print('ERROR:', repr(_e)); traceback.print_exc()
             summary[name] = {"status": "upload failed", "complete": False}
             continue
         print(f"{name}: AppFolio 200, {len(rows)} rows; SharePoint {up}")
