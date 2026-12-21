@@ -76,6 +76,10 @@ def pull_user(USER, token, now, since_s):
             seen_msgs.add(murl)
             s, page = get(murl, token)
             pages += 1
+            if s == 403:
+                # A chat the app isn't allowed to read (David said to ignore it). Skip just this chat.
+                print(f"  skipped one chat: 403 Forbidden")
+                break
             if s != 200 or not isinstance(page, dict) or not isinstance(page.get("value"), list):
                 status = f"messages {s} {(page or {}).get('_err', '')}"
                 break
