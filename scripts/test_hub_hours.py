@@ -63,7 +63,7 @@ class Hours(unittest.TestCase):
         f=Mock();report=h.calculate([100],5)
         f.write(f.metadata(),report)
         self.assertEqual(f.calls[0][2]["If-Match"],"v1")
-        self.assertFalse(f.calls[1][3]);self.assertTrue(f.calls[2][1].endswith(":/content"))  # read-back now uses the signed-in content link
+        self.assertFalse(f.calls[1][3]);self.assertFalse(f.calls[2][3])
         self.assertEqual(f.written["earlier_hours"],5)
     def test_metadata_conflict_prevents_upload(self):
         class Mock(h.Store):

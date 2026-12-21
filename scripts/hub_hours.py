@@ -87,7 +87,7 @@ class Store:
             raise HTTPFailure(e.code) from None
         except urllib.error.URLError:raise RuntimeError("Network failure; verify outcome before rerun") from None
     def metadata(self):
-        return self.request("GET",self.url+"?$select=id,eTag,name,file,@microsoft.graph.downloadUrl")
+        return self.request("GET",self.url)  # full item: $select drops the download link
     def read(self):
         try:meta=self.metadata()
         except HTTPFailure as e:
@@ -98,7 +98,9 @@ class Store:
             return None,0
         tag=meta.get("eTag")
         if not tag or tag=="*" or not meta.get("id") or "file" not in meta:raise ValueError("Missing exact revision")
-        j=self.request("GET",self.url+":/content")
+        download=meta.get("@microsoft.graph.downloadUrl")
+        if not download:raise ValueError("Missing download URL")
+        j=self.request("GET",download,auth=False)
         if not isinstance(j,dict) or "earlier_hours" not in j:raise ValueError("Existing file missing earlier_hours")
         if self.metadata().get("eTag")!=tag:raise HTTPFailure(412)
         return meta,validate_earlier(j["earlier_hours"])
@@ -127,7 +129,7 @@ class Store:
         result=self.request("PUT",upload,raw,{"Content-Type":"application/octet-stream","Content-Length":str(len(raw)),"Content-Range":f"bytes 0-{len(raw)-1}/{len(raw)}"},auth=False)
         if not result.get("id"):raise RuntimeError("Upload completion not confirmed")
         observed=self.metadata()
-        saved=self.request("GET",self.url+":/content")
+        saved=self.request("GET",observed["@microsoft.graph.downloadUrl"],auth=False)
         if saved!=report:raise RuntimeError("Read-back differs; check manual edit")
 
 def publish(store,stamps):
