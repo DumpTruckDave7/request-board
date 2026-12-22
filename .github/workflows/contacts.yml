@@ -30,7 +30,8 @@ jobs:
       - name: Build the contact list and update staff contacts
         run: python3 scripts/sync_contacts.py
         env:
-          MODE: ${{ github.event_name == 'schedule' && 'write' || github.event.inputs.mode || github.event.client_payload.mode || 'dry' }}
+          # PAUSED 12/22/2026 by David: no writes to Outlook contacts until the rebuild handles them safely
+          MODE: dry
           APPFOLIO_DB: ${{ secrets.APPFOLIO_DB }}
           APPFOLIO_CLIENT_ID: ${{ secrets.APPFOLIO_CLIENT_ID }}
           APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
