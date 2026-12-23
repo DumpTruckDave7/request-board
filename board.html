@@ -256,6 +256,8 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 .sel-wrap{position:relative}
 .sel-wrap select{appearance:none;font:700 15px Montserrat,system-ui,sans-serif;padding:10px 38px 10px 14px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;color:#0C1C34;cursor:pointer}
 .sel-wrap svg.i{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;width:18px;height:18px}
+.grp.done-grp{background:#EEF1F5;color:#4E5869;border-top:2px solid #8A94A6;margin-top:10px;cursor:default}
+#rows .row.item.is-done{opacity:.78;background:#F7F8FA}
 .search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;height:40px}
 .search input{flex:1;border:none;outline:none;font:500 15px Montserrat,system-ui,sans-serif;color:#0C1C34;background:none}
 .more{width:40px;height:40px;border-radius:10px;border:1px solid #D6DEE9;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -857,7 +859,9 @@ const ST_COLOR={over:"#E03A2F",today:"#E5A500",move:"#2F7CE0",wait:"#22A35A",nee
 const ST_ICON={over:"i-st-over",today:"i-st-today",move:"i-st-todo",wait:"i-st-wait",need:"i-st-need",close:"i-st-close",done:"i-st-done"};
 
 function filtered(){
-  let l=items.filter(i=>view.st==="done"?i.st==="done":i.st!=="done");
+  /* David 12/23/2026: a search shows active AND completed tasks; completed ones are listed apart under a Completed heading */
+  const qAll=!!view.q&&view.st==="all";
+  let l=items.filter(i=>qAll?true:view.st==="done"?i.st==="done":i.st!=="done");
   if(view.st!=="all"&&view.st!=="done")l=l.filter(i=>i.st===view.st);
   if(view.cat)l=l.filter(i=>i.cat===view.cat);
   if(view.prop)l=l.filter(i=>i.prop===view.prop);
@@ -890,7 +894,7 @@ function render(){
   /* chips */
   $("chips").innerHTML=`<button class="chip ${!view.cat&&view.st==="all"?"on":""}" onclick="view.cat='';view.st='all';render()">All Actions (${L.length})</button>`+CATS.map(c=>`<button class="chip ${view.cat===c.k?"on":""}" onclick="setCat('${c.k}')">${c.chip} (${L.filter(x=>x.cat===c.k).length})</button>`).join("")+`<button class="chip done-chip ${view.st==="done"?"on":""}" onclick="setSt('done')">Completed (${items.filter(x=>x.st==="done").length})</button>`;
   /* rows grouped by category */
-  let l=filtered();let h="";const large=l.length>300;const globalSort=view.sort!=="group";const pageKey=JSON.stringify([curBoard,view.st,view.cat,view.prop,view.q,view.sort]);if(pageKey!==ROW_VIEW){ROW_VIEW=pageKey;ROW_PAGE=0}if(large){if(!globalSort)l=CATS.flatMap(c=>l.filter(i=>i.cat===c.k));const total=l.length,max=Math.ceil(total/100)-1;ROW_PAGE=Math.min(ROW_PAGE,max);const start=ROW_PAGE*100;h+=`<nav class="row-page" aria-label="Task pages"><button class="btn" onclick="rowPage(-1)" ${ROW_PAGE===0?"disabled":""}>Previous</button><span>${start+1}–${Math.min(total,start+100)} of ${total} tasks</span><button class="btn" onclick="rowPage(1)" ${ROW_PAGE===max?"disabled":""}>Next</button></nav>`;l=l.slice(start,start+100)}
+  let l=filtered();let h="";const qDone=view.q&&view.st==="all"?l.filter(i=>i.st==="done"):[];if(qDone.length)l=l.filter(i=>i.st!=="done");const large=l.length>300;const globalSort=view.sort!=="group";const pageKey=JSON.stringify([curBoard,view.st,view.cat,view.prop,view.q,view.sort]);if(pageKey!==ROW_VIEW){ROW_VIEW=pageKey;ROW_PAGE=0}if(large){if(!globalSort)l=CATS.flatMap(c=>l.filter(i=>i.cat===c.k));const total=l.length,max=Math.ceil(total/100)-1;ROW_PAGE=Math.min(ROW_PAGE,max);const start=ROW_PAGE*100;h+=`<nav class="row-page" aria-label="Task pages"><button class="btn" onclick="rowPage(-1)" ${ROW_PAGE===0?"disabled":""}>Previous</button><span>${start+1}–${Math.min(total,start+100)} of ${total} tasks</span><button class="btn" onclick="rowPage(1)" ${ROW_PAGE===max?"disabled":""}>Next</button></nav>`;l=l.slice(start,start+100)}
   if(globalSort||large){let prev="";h+=l.map(i=>{const head=large&&!globalSort&&i.cat!==prev?(prev=i.cat,`<div class="grp"><span>${esc((CATS.find(c=>c.k===i.cat)||{}).n||"Other")}</span></div>`):"";return head+row(i)}).join("")}else CATS.forEach(c=>{
     const g=l.filter(i=>i.cat===c.k);if(!g.length){if(!view.cat&&!view.q&&view.st!=="done"&&c.k!=="test"){const eo=DOX.has(c.k);h+=`<div class="grp empty-grp ${eo?"":"closed"}" onclick="toggleEmpty('${c.k}')">${ic("i-down","i chev")}${ic(c.ic)}<span>${c.n}</span></div>`+(eo?dayOff(c.k):"")}return}
     const ov=g.filter(i=>i.st==="over").length,isC=closed.has(c.k);
@@ -899,6 +903,7 @@ function render(){
   });
   if(false&&curBoard==="David Tyree"&&!view.cat&&!view.q&&view.st!=="done"){h+=`<div class="grp ${DOT_OPEN?"":"closed"}" onclick="DOT_OPEN=!DOT_OPEN;render()">${ic("i-down","i chev")}${ic("i-bolt")}<span>Bolt's Day Off: test scenes</span></div>`;
    if(DOT_OPEN)SC20.forEach((s,n)=>{const k="dt"+n,eo=DOX.has(k);h+=`<div class="grp empty-grp ${eo?"":"closed"}" style="padding-left:44px" onclick="toggleEmpty('${k}')">${ic("i-down","i chev")}<span>Test ${n+1}: ${esc(s[1])}</span></div>`+(eo?dayOff(k):"")})}
+  if(qDone.length)h+=`<div class="grp done-grp"><span>${ic("i-st-done")} Completed (${qDone.length})</span><span class="feedat">Already finished. Shown because they match your search.</span></div>`+qDone.map(row).join("");
   $("rows").innerHTML=h||`<div class="empty">Nothing here.</div>`;document.querySelectorAll("#rows .grp").forEach(g=>{g.tabIndex=0;g.setAttribute("role","button");g.setAttribute("aria-expanded",String(!g.classList.contains("closed")));g.onkeydown=e=>{if(e.target===g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.click()}}});
   /* right column */
   const tk=x=>{const m=/^(\d+):(\d+)\s*(AM|PM)/i.exec(x.time||"");if(!m)return "00:00";let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return String(h).padStart(2,"0")+":"+m[2]};const SCH=((LIVECAL&&LIVECAL.owner===((data&&data.pm)||me))?LIVECAL.items:(data.schedule||[]).filter(x=>!x.who||/^you$/i.test(x.who)||((data&&data.pm)||me)!==me)).slice().sort((a,b)=>(a.date+tk(a)).localeCompare(b.date+tk(b)));
@@ -1028,7 +1033,7 @@ const MSK="msgSeen",MSB="msgSeenBase";let MSEEN={},MBASE="";try{MSEEN=JSON.parse
 const msgKey=i=>String(i.key||i.id);
 function newMsg(i){if(i.st==="done")return null;const m=(i.msgs||[]).find(x=>x.inb);if(!m)return null;const at=new Date(m.at).getTime(),seen=new Date(MSEEN[msgKey(i)]||MBASE).getTime();return at>seen?m:null}
 function markSeen(i){MSEEN[msgKey(i)]=new Date().toISOString();try{localStorage.setItem(MSK,JSON.stringify(MSEEN))}catch(e){}}
-const ST_WORD={over:"Overdue",today:"Today",move:"To do",wait:"Waiting",need:"Confirm",close:"Close",done:"Done"};
+const ST_WORD={over:"Overdue",today:"Today",move:"To do",wait:"Waiting",need:"Confirm",close:"Close",done:"Completed"};
 function noPros(t){return String(t||"").replace(/\s*\(prospective (owner|tenant)s?\)/ig,"").trim()}
 function pcell(i,k,icon,lab,txt){const h=afOpen(i,k);const lk=x=>h?`<a href="${h}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit">${x}</a>`:x;return `<div class="pp"><span class="ibx">${lk(ic(icon))}</span><span class="pt"><em>${lab}</em><b>${lk(esc(txt))}</b></span></div>`}
 function peopleHtml(i){const P=[];if(i.owner)P.push(pcell(i,"Owner","i-person",i.cat==="pros"?"Owner lead":"Owner",noLLC(i.owner)));if(i.tenant)P.push(pcell(i,"Tenant","i-user","Tenant",noLLC(i.tenant)));if(i.vendor)P.push(pcell(i,"Vendor",isInHouse(i.vendor)?"i-tech":"i-tools","Vendor",noLLC(i.vendor)));
@@ -1045,7 +1050,7 @@ function row(i){
   const nt=nextTxt(i),lab=(nt.match(/^<b[^>]*>([^<]*?):?<\/b>/)||[])[1]||"Next",body=nt.replace(/^<b[^>]*>[^<]*<\/b>\s*/,""),dt=dueTxt(i);
   const chips=`${i.src==="appfolio"?`<span class="chp af">From AppFolio</span>`:""}${i.woNotesWarning?`<span class="chp red" title="The work order detail could not be refreshed; check AppFolio before relying on these notes.">${esc(i.woNotesWarning)}</span>`:""}${i.feedStale?`<span class="chp red" title="The AppFolio feed couldn't be read, so this is the last version the board saw.">Feed not updating</span>`:""}${i.priority==="high"?`<span class="chp red">Priority</span>`:""}${leadNew(i)?`<span class="chp new">New from ${esc(i.handBy.split(" ")[0])}</span>`:""}`;
   const doneBtn=i.st==="done"?`<button class="act done wide" title="Reopen" onclick="reopen(${i.id})">${ic("i-sync")}<span>Reopen</span></button>`:`<button class="act done wide" title="${i.cat==="pros"?"Close lead (set its stage)":isAF(i)?"Close in AppFolio (opens the work order)":"Done"}" onclick="done(${i.id})">${ic("i-check")}<span>${i.cat==="pros"?"Close lead":isAF(i)?"Close in AppFolio":"Complete task"}</span></button>`;
-  return `<div class="row item card ${open===i.id?"active":""}" data-rid="${i.id}" tabindex="0" role="group" aria-label="${esc(i.prop||i.task||"Task")}" onclick="openDr(${i.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openDr(${i.id})}" style="--bar:${ST_COLOR[i.st]}">
+  return `<div class="row item card ${open===i.id?"active":""} ${i.st==="done"?"is-done":""}" data-rid="${i.id}" tabindex="0" role="group" aria-label="${esc(i.prop||i.task||"Task")}" onclick="openDr(${i.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openDr(${i.id})}" style="--bar:${ST_COLOR[i.st]}">
    <span onclick="event.stopPropagation()"><input type="checkbox" class="cb" aria-label="Select task" ${sel.has(i.id)?"checked":""} onchange="tog(${i.id},this.checked)"></span>
    <span class="cell sevb"><span class="bar"></span><span class="stb" style="background:${ST_COLOR[i.st]}">${ic(ST_ICON[i.st])}<span>${ST_WORD[i.st]||""}</span></span></span>
    <span class="cell prop"><span class="ibx">${plk(ic("i-house"))}</span><span class="pt" style="min-width:0"><em>Property</em><b>${nm?`<span class="newmsg" title="New ${esc(nm.ch)} from ${esc((nm.who||"").split(" to ")[0])}"></span>`:""}${plk(esc(street))}</b>${city?`<small class="city">${esc(city)}</small>`:""}${chips?`<span class="chips2">${chips}</span>`:""}<small class="tsk">${esc(i.cat==="pros"?(i.stage||""):noPros(taskTxt(i)))}</small></span></span>
@@ -1802,7 +1807,7 @@ function togRight(){const c=document.body.classList.toggle("rcol");$("rtog").tit
 try{if(localStorage.getItem("pmRightCol")==="1"){document.body.classList.add("rcol");setTimeout(()=>{const b=document.getElementById("rtog");if(b)b.title="Show the right side"},0)}}catch(e){}
 
 try{if(localStorage.getItem("pmSideCol")==="1")document.body.classList.add("sidecol")}catch(e){}
-const BOARD_VERSION="2026.12.20-274";
+const BOARD_VERSION="2026.12.23-275";
 async function clipboardWrite(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")===true}catch(e){}ta.remove();return ok}
 async function copyText(t,label){const b=(window.event&&window.event.target&&window.event.target.closest&&window.event.target.closest("button"))||document.activeElement?.closest("button");t=withRules(t)+"\n\n(PM Task Board request v"+BOARD_VERSION+")";if(await clipboardWrite(t)){copiedAnim(b);return true}toast("Clipboard blocked. Try again or allow clipboard access.");return false}
 function copiedAnim(b){if(!b){toast("Copied. Paste it into Claude.");return}if(b._cp)return;b._cp=1;const iconOnly=!b.textContent.trim();const html=b.innerHTML,w=b.offsetWidth;b.classList.add("copied");if(!iconOnly){b.style.minWidth=w+"px";b.innerHTML='<svg class="i"><use href="#i-check"/></svg>Copied'}setTimeout(()=>{b.classList.remove("copied");if(!iconOnly){b.innerHTML=html;b.style.minWidth=""}b._cp=0},1600)}

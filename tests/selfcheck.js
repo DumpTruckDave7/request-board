@@ -39,6 +39,16 @@ const CARDS = [
       try { closed.clear(); } catch (e) {}
       render();
       ok("Cards render", document.querySelectorAll(".row.item").length >= 2, document.querySelectorAll(".row.item").length + " rows");
+      { const dz = { id: 998801, cat: "tcomm", st: "done", doneOn: "2026-12-21T10:00:00Z", prop: "ZZSEARCH 1 Elm St", task: "finished thing", next: "Done", sub: "", tl: [], notes: [] };
+        const az = { id: 998802, cat: "tcomm", st: "move", prop: "ZZSEARCH 2 Elm St", task: "open thing", next: "Call", sub: "", tl: [], notes: [] };
+        items.push(dz, az); view.st = "all"; view.cat = ""; view.q = "zzsearch"; render();
+        const g = [...document.querySelectorAll("#rows .grp.done-grp")];
+        ok("Search shows active and completed tasks", !!document.querySelector('.row.item[data-rid="998801"]') && !!document.querySelector('.row.item[data-rid="998802"]'));
+        ok("Completed search results sit under a Completed heading", g.length === 1 && /Completed \(1\)/.test(g[0].textContent) && g[0].compareDocumentPosition(document.querySelector('.row.item[data-rid="998801"]')) & Node.DOCUMENT_POSITION_FOLLOWING);
+        ok("Completed result is marked Completed", /Completed/.test(document.querySelector('.row.item[data-rid="998801"] .stb').textContent) && document.querySelector('.row.item[data-rid="998801"]').classList.contains("is-done"));
+        view.q = ""; render();
+        ok("Without a search, completed tasks stay off the main list", !document.querySelector('.row.item[data-rid="998801"]'));
+        items.splice(items.indexOf(dz), 1); items.splice(items.indexOf(az), 1); render(); }
 
       // card panel: normal card
       openDr(1); await wait(300);
