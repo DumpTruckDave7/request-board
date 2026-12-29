@@ -6,15 +6,17 @@ name: Column feed
 # account with balances, plus transfers and check deposits from the last 30
 # days. Nothing is committed to this public repo, and the log shows only counts.
 #
-# Runs every 15 minutes at :09, :24, :39, :54, off the top of the hour and
-# apart from the AppFolio feed. Can also be started by hand from the Actions tab.
+# SUPERSEDED (Dec 2026): Column now runs on Azure. job-paragon-board-column pulls
+# Column read-only into the database and job-paragon-board-export writes column.json,
+# every 15 minutes. The automatic schedule here is turned off so there is one source
+# of truth. Left runnable by hand (workflow_dispatch) as a fallback only.
 
 on:
-  schedule:
-    - cron: "9,24,39,54 * * * *"
   workflow_dispatch:
-  repository_dispatch:
-    types: [feeds]
+#  schedule:
+#    - cron: "9,24,39,54 * * * *"
+#  repository_dispatch:
+#    types: [feeds]
 
 permissions:
   contents: read
