@@ -8,12 +8,16 @@ name: AppFolio work orders
 # Runs every 15 minutes, off the top of the hour (GitHub delays or drops
 # some scheduled runs at :00). Can also be started by hand from the Actions tab.
 
+# SUPERSEDED (Dec 2026): work orders now run on Azure. The AppFolio feed stores every
+# work-order field the board renders, and job-paragon-board-export writes work_orders.json
+# every 15 minutes. Automatic schedule turned off for one source of truth; left runnable
+# by hand (workflow_dispatch) as a fallback only.
 on:
-  schedule:
-    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
-  repository_dispatch:
-    types: [feeds]
+#  schedule:
+#    - cron: "4,19,34,49 * * * *"
+#  repository_dispatch:
+#    types: [feeds]
 
 permissions:
   contents: read
