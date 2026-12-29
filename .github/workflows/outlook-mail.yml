@@ -24,15 +24,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: scripts
-      - name: Pull mail and save to SharePoint
-        run: python3 scripts/pull_mail.py
-        env:
-          APPFOLIO_DB: ${{ secrets.APPFOLIO_DB }}
-          APPFOLIO_CLIENT_ID: ${{ secrets.APPFOLIO_CLIENT_ID }}
-          APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
-          MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
-          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
-          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
+      # SUPERSEDED (Dec 2026): mail now runs on Azure. job-paragon-board-mail reads the
+      # four board mailboxes read-only (scoped managed identity) and job-paragon-board-export
+      # writes Private/mail.json + mail_status.json. The mail step is disabled here so there
+      # is one source of truth. Calls and Teams chats below still run until they are migrated.
+      # - name: Pull mail and save to SharePoint
+      #   run: python3 scripts/pull_mail.py
+      #   env:
+      #     APPFOLIO_DB: ${{ secrets.APPFOLIO_DB }}
+      #     APPFOLIO_CLIENT_ID: ${{ secrets.APPFOLIO_CLIENT_ID }}
+      #     APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
+      #     MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
+      #     MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+      #     MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
       - name: Pull Teams call history and save to SharePoint
         continue-on-error: true
         run: python3 scripts/pull_calls.py
