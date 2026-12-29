@@ -2,9 +2,10 @@
 name: ClerkChat texts
 
 
+# SUPERSEDED (Dec 2026): ClerkChat now runs on Azure. job-paragon-board-clerkchat pulls it
+# read-only into the database and job-paragon-board-export writes clerkchat.json +
+# clerkchat_status.json. Automatic schedule off for one source of truth; kept runnable by hand.
 on:
-  schedule:
-    - cron: "1,16,31,46 * * * *"
   workflow_dispatch:
     inputs:
       days:
@@ -13,8 +14,10 @@ on:
       out:
         description: output file
         default: clerkchat.json
-  repository_dispatch:
-    types: [feeds]
+#  schedule:
+#    - cron: "1,16,31,46 * * * *"
+#  repository_dispatch:
+#    types: [feeds]
 
 permissions:
   contents: read
