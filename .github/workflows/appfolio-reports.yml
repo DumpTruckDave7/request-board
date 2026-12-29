@@ -2,12 +2,16 @@
 name: AppFolio reports
 
 
+# SUPERSEDED (Dec 2026): these reports now run on Azure. job-paragon-board-reports pulls
+# them read-only into the database and job-paragon-board-export writes each <report>.json
+# plus reports_index.json every 15 minutes. Automatic schedule off for one source of truth;
+# left runnable by hand (workflow_dispatch) as a fallback only.
 on:
-  schedule:
-    - cron: "12,27,42,57 * * * *"
   workflow_dispatch:
-  repository_dispatch:
-    types: [feeds]
+#  schedule:
+#    - cron: "12,27,42,57 * * * *"
+#  repository_dispatch:
+#    types: [feeds]
 
 permissions:
   contents: read
