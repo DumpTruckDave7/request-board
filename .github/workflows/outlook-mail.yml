@@ -52,13 +52,18 @@ jobs:
       #     MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
       #     MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
       #     MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
-      - name: Pull Teams chats and save to SharePoint
-        continue-on-error: true
-        run: python3 scripts/pull_teams.py
-        env:
-          APPFOLIO_DB: ${{ secrets.APPFOLIO_DB }}
-          APPFOLIO_CLIENT_ID: ${{ secrets.APPFOLIO_CLIENT_ID }}
-          APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
-          MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
-          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
-          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
+      # SUPERSEDED (2026-12-30): Teams chats now run on Azure. job-paragon-teams-cloud
+      # (paragon_sync.board_teams_chats) writes Private/Teams/teams_cloud*.json + teams_status.json
+      # using the managed identity and the one-at-a-time /chats/{id}/messages method, which works
+      # for all six staff (verified: status=ok, 419 messages) with no stored secret and no
+      # protected-API approval. The old getAllMessages path 403'd for 5 of 6. Step disabled.
+      # - name: Pull Teams chats and save to SharePoint
+      #   continue-on-error: true
+      #   run: python3 scripts/pull_teams.py
+      #   env:
+      #     APPFOLIO_DB: ${{ secrets.APPFOLIO_DB }}
+      #     APPFOLIO_CLIENT_ID: ${{ secrets.APPFOLIO_CLIENT_ID }}
+      #     APPFOLIO_CLIENT_SECRET: ${{ secrets.APPFOLIO_CLIENT_SECRET }}
+      #     MS_TENANT_ID: ${{ secrets.MS_TENANT_ID }}
+      #     MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+      #     MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
