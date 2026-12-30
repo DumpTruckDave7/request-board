@@ -1634,7 +1634,7 @@ async function loadWarnings(){
  }catch(e){}
  renderWarnings();
 }
-function myWarnings(){const pm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;return (WARN_LIST||[]).filter(w=>{if(!w||!w.id||WARN_IGNORED.includes(w.id))return false;if(!w.pm)return ADMINS.includes(me)&&curBoard===me;return samePerson(String(w.pm),pm)})}
+function myWarnings(){const meNorm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;return (WARN_LIST||[]).filter(w=>{if(!w||!w.id||WARN_IGNORED.includes(w.id))return false;let pm=w.pm||"";if(!pm){try{const g=ADDR_GRP[addrKey(w.address||w.property||"")];if(g!=null)pm=GRP_OWNER(g)||""}catch(e){}}if(pm)return samePerson(String(pm),meNorm);return ADMINS.includes(me)&&curBoard===me})}
 function renderWarnings(){
  const bg=$("swbg");if(!bg)return;
  if(curBoard!==_warnBoard){_warnBoard=curBoard;WARN_DISMISSED=false}
