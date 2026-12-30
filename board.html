@@ -1662,7 +1662,9 @@ const isAF=i=>!!i&&(i.src==="appfolio"||i.src==="prospects");
 const samePerson=(a,b)=>{a=String(a).toLowerCase().trim().split(/\s+/);b=String(b).toLowerCase().trim().split(/\s+/);return a.length>1&&b.length>1&&a[a.length-1]===b[b.length-1]&&a[0][0]===b[0][0]};
 /* Who owns a property is a FACT from AppFolio: its property group (David 12/20/2026). 5 = David (Nebraska), 1/2/3 = Matthew Nelson, 4/8 = Brian. No group: David's board, flagged. */
 const GRP_OWNER=g=>{const k=String(g==null?"":g).split(",")[0].trim();return k?(typeof PM_GROUPS!=="undefined"&&PM_GROUPS[k])||"":""};
-function feedOnBoard(w,pm){return samePerson(GRP_OWNER((PROP_GRP||{})[w.property_id]??w.property_group_id)||"David Tyree",pm==="Matt Nelson"?"Matthew Nelson":pm)}
+function feedOnBoard(w,pm){const owner=GRP_OWNER((PROP_GRP||{})[w.property_id]??w.property_group_id);const S=String(w.status||"").toLowerCase();const closed=S==="completed"||S==="completed no need to bill"||S==="canceled"||S==="cancelled";
+ // No group: open orders still fall to David's board (flagged for triage); closed orders do NOT — only a real property group (5 = David) puts a finished order on a board.
+ const resolved=owner||(closed?"":"David Tyree");if(!resolved)return false;return samePerson(resolved,pm==="Matt Nelson"?"Matthew Nelson":pm)}
 function feedOnBoard0(w,pm){const pms=[...new Set(Object.values(PEOPLE))];let names=String(w.assigned_user||"").split(",").map(x=>x.trim()).filter(Boolean);if(!names.length&&PROP_GRP&&GRP_PM[PROP_GRP[w.property_id]])names=[GRP_PM[PROP_GRP[w.property_id]]];
  const mine=names.map(n=>pms.find(p=>samePerson(p,n))).filter(Boolean);return mine.length?mine.includes(pm):ADMINS.includes(pm)}
 const afDay=d=>{const t=new Date(String(d||"").replace(" ","T"));return isNaN(t)?"":t.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
@@ -1675,8 +1677,9 @@ function feedCard(w){const S=String(w.status||"").toLowerCase(),tl=[];const D=x=
  if(w.work_completed_on)tl.push([afDay(w.work_completed_on),"Work completed","AppFolio"]);
  const last=[w.work_completed_on,w.scheduled_start,w.estimate_approved_on,w.estimated_on,w.estimate_req_on,w.created_at].map(D).filter(Boolean).sort((a,b)=>b-a)[0]||new Date();
  const hi=/urgent|emergency/i.test(w.priority||"");const plus=n=>{const t=new Date(last);t.setDate(t.getDate()+n);return t.toISOString().slice(0,10)};
- const who=w.vendor||(/asher/i.test(w.assigned_user||"")?"Matt":"");let next,st="move",due="",checkIn="";
- if(S==="new"){next="Assign it: pick a vendor or Matt and schedule";due=plus(hi?1:2)}
+ const who=w.vendor||(/asher/i.test(w.assigned_user||"")?"Matt":"");let next,st="move",due="",checkIn="",doneOn="";
+ if(S==="completed"||S==="completed no need to bill"||S==="canceled"||S==="cancelled"){st="done";doneOn=String(w.completed_on||w.canceled_on||"").slice(0,10);next=""}
+ else if(S==="new"){next="Assign it: pick a vendor or Matt and schedule";due=plus(hi?1:2)}
  else if(/estimate requested/.test(S)){next="Waiting on the estimate"+(who?" from "+who:"");st="wait";checkIn=plus(hi?2:5)}
  else if(/^estimated|estimate received/.test(S)){next="Review the estimate"+(w.estimate_amount?" ($"+w.estimate_amount+")":"")+" and get owner approval if needed";due=plus(2)}
  else if(S==="scheduled"){next="Scheduled"+(w.scheduled_start?" "+afDay(w.scheduled_start):"")+(who?" with "+who:"");st="wait";due=w.scheduled_start?String(w.scheduled_start).slice(0,10):"";checkIn=due?"":plus(7)}
@@ -1684,7 +1687,7 @@ function feedCard(w){const S=String(w.status||"").toLowerCase(),tl=[];const D=x=
  else if(/work done/.test(S)){next="Confirm the work, tell the owner, and close it out";due=plus(2)}
  else if(/ready to bill/.test(S)){next="Ready to bill: accounting's step";st="wait";checkIn=plus(7)}
  else {next="Get a status update"+(who?" from "+who:"");checkIn=plus(hi?2:7)}
- return {id:FEED_ID0+(+w.work_order_id||0),src:"appfolio",cat:"wo",st,prop:w.property_name||w.property_address||"",
+ return {id:FEED_ID0+(+w.work_order_id||0),src:"appfolio",cat:"wo",st,doneOn,prop:w.property_name||w.property_address||"",
   task:String(w.job_description||w.service_request_description||"").split("\n")[0].slice(0,160),vendor:w.vendor||(/asher/i.test(w.assigned_user||"")?"Matt Asher (in-house)":""),tenant:w.primary_tenant||"",wo:w.work_order_number||"",
   next,due,checkIn,sub:["AppFolio: "+(w.status||""),w.unit_name?"Unit "+w.unit_name:"",w.assigned_user?"Assigned: "+w.assigned_user:""].filter(Boolean).join(" · "),
   priority:hi?"high":"",link:AF+"/maintenance/service_requests/"+w.service_request_id+"/work_orders/"+w.work_order_id,
