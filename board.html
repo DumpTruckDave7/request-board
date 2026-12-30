@@ -655,6 +655,22 @@ button.copied{background:#22A35A!important;color:#fff!important;border-color:#22
 <aside class="drawer" id="dr" role="dialog" aria-modal="true" aria-label="Task details"></aside>
 <div class="toast" id="toast"></div>
 <div class="modal-bg" id="mbg" onclick="if(event.target===this)closeSrc()"><div class="modal" id="mdl" role="dialog" aria-modal="true" aria-label="Board dialog"></div></div>
+<style>
+.swbg{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:15000;display:none;align-items:center;justify-content:center;padding:20px}
+.swbg.open{display:flex}
+.sw{background:#fff;max-width:560px;width:100%;max-height:85vh;overflow:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:6px solid #B42318;padding:20px 22px}
+.sw-head{font:800 20px Montserrat,system-ui,sans-serif;color:#7A1C12;display:flex;align-items:center;gap:8px}
+.sw-sub{color:#526277;font-size:14px;margin:6px 0 14px}
+.sw-item{border:1px solid #F0D9D5;background:#FDF6F5;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sw-ttl{font-weight:700;color:#032341}
+.sw-detail{color:#33405A;font-size:14px;margin-top:3px}
+.sw-sug{color:#33405A;font-size:14px;margin-top:6px}
+.sw-link{display:inline-block;margin-top:8px;color:#1F5FBF;font-weight:600;text-decoration:none;font-size:14px}
+.sw-ign{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13px;color:#526277;cursor:pointer}
+.sw-foot{display:flex;align-items:center;gap:12px;margin-top:6px}
+.sw-note{color:#8A94A6;font-size:12px}
+</style>
+<div class="swbg" id="swbg" onclick="if(event.target===this)dismissWarnings()"><div class="sw" id="sw" role="dialog" aria-modal="true" aria-label="Out of sync warning"></div></div>
 
 <!-- icons -->
 <svg width="0" height="0" style="position:absolute">
@@ -973,10 +989,10 @@ function startReconnect(k){const x=visSources()[k];const since=x.last||"";copyTe
  srcPoll=setInterval(async()=>{try{await reloadData(true);const A=allSources(),y=A.find(s=>s.name===x.name);if(y&&y.last&&y.last!==since&&(y.ok===true||y.ok==="manual")){clearInterval(srcPoll);srcPoll=null;srcInfo(A.indexOf(y),"ok")}}catch(e){}},10000)}
 function showLoadErr(msg){let b=document.getElementById("loaderr");if(!msg){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="loaderr";b.style.cssText="grid-column:1/2;background:#FDECEA;border:1px solid #E03A2F;color:#B3261E;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px";document.querySelector(".left").prepend(b)}b.innerHTML="Your cards didn't load from SharePoint, so nothing below is current. "+esc(msg)+' <button class="btn" style="margin-left:8px;padding:5px 12px;font-size:14px" onclick="location.reload()">Try again</button>'}
 async function reloadData(quiet){if(!boardFile)return;const gen=boardFile;const before=JSON.stringify(shared);await loadShared();const shChanged=before!==JSON.stringify(shared);const r=await fetch(fpath(boardFile)+"/content?t="+Date.now(),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok){if(r.status!==404)showLoadErr("Couldn't refresh the board ("+r.status+"). Showing what was loaded last.");return}const d=await r.json();const g2=LBGEN,bd=curBoard;let lc=null;try{lc=await loadCards(bd);showLoadErr("");CARDS_FAILED=false}catch(e){showLoadErr(e.message);return}const nextItems=await withProspects(await withMessages(await renewalCards(await withReports(await withWoDet(await withDelq(await withFeed(lc)))))));if(gen!==boardFile||g2!==LBGEN||bd!==curBoard||PENDING>0)return;commitRows(lc);const same=JSON.stringify(nextItems)===JSON.stringify(items);if(same&&d.updated===data.updated&&quiet){if(shChanged)render();else renderSyncStatus();return}data=d;const closed=items.filter(o=>o.st!=="done"&&(nextItems.some(n=>String(n.id)===String(o.id)&&n.st==="done")||(o.src==="appfolio"&&FEEDOK&&!nextItems.some(n=>String(n.id)===String(o.id))))).map(o=>o.id).filter(id=>document.querySelector('.row.item[data-rid="'+id+'"]'));if(closed.length&&!document.hidden){closed.forEach(id=>{const it=items.find(x=>String(x.id)===String(id));if(it)it.fx=nextFx()});await new Promise(res=>burnRows(closed,res))}if(g2!==LBGEN||bd!==curBoard)return;items=nextItems;DEADLINES=data.deadlines||[];norm();try{await pipeFlip()}catch(e){}render()}
-setInterval(()=>{if(!document.hidden&&!srcPoll)reloadData(true).catch(()=>{});checkVer()},60000);
+setInterval(()=>{if(!document.hidden&&!srcPoll){reloadData(true).catch(()=>{});loadWarnings().catch(()=>{})}checkVer()},60000);
 async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();const vn=x=>String(x||"").split(/[.-]/).map(Number);const newer=(a,b)=>{a=vn(a);b=vn(b);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false};if(v.board&&newer(v.board,BOARD_VERSION)){let b=document.getElementById("verbar");if(!b){b=document.createElement("div");b.id="verbar";b.innerHTML='A newer version of the board is out. Reload before copying anything for Claude.<button onclick="location.replace(location.pathname+\'?v=\'+Date.now())">Reload</button>';document.body.appendChild(b)}b.style.display="block"}}catch(e){}}
 checkVer();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadData(true).catch(()=>{})});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){reloadData(true).catch(()=>{});loadWarnings().catch(()=>{})}});
 function bizMs(a,b){a=new Date(a);b=new Date(b||Date.now());if(isNaN(a)||b<=a)return 0;let t=0,c=new Date(a);while(c<b){const n=new Date(c);n.setHours(24,0,0,0);const e=n<b?n:b,d=c.getDay();if(d!==0&&d!==6)t+=e-c;c=n}return t}
 
 function srcEvery(n){n=String(n||"");return /outlook mail feed|teams chats|clerkchat feed|leases|unpaid bills|^column|calendar|^teams$|teams calls|work orders? feed|delinquen/i.test(n)?0.25:/reader|appfolio texts|mitti|document filing|work order notes|^teams/i.test(n)?1:/contact/i.test(n)?24:/files backup/i.test(n)?168:0}
@@ -1606,6 +1622,37 @@ async function connectTeams(){await loadTeams(true)}
 setTimeout(function liveLoop(){if(typeof account!=="undefined"&&account&&typeof data!=="undefined"&&data){loadCal(false);loadTeams(false);setTimeout(liveLoop,5*60*1000)}else setTimeout(liveLoop,3000)},4000);
 async function token(){try{return (await msal.acquireTokenSilent({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}catch(e){return (await msal.acquireTokenPopup({scopes:SCOPES,account,redirectUri:CFG.REDIRECT})).accessToken}}
 const fpath=p=>CFG.G+"/drive/root:/"+encodeURI(p)+":";
+// Out-of-sync warnings: only for data that would make a card WRONG (e.g. an open work order with a completion date).
+let WARN_LIST=[],WARN_IGNORED=[],WARN_DISMISSED=false,_warnBoard="";
+const WARN_FILE="Claude Tools/AppFolio Feed/sync_warnings.json";
+const IGNORE_FILE="Claude Tools/PM Task Board/ignored_warnings.json";
+async function loadWarnings(){
+ try{const H={Authorization:"Bearer "+await token()};
+  let w=[];try{const r=await fetch(fpath(WARN_FILE)+"/content?t="+Date.now(),{headers:H,cache:"no-store"});if(r.ok){const j=await r.json();w=Array.isArray(j.warnings)?j.warnings:[]}}catch(e){}
+  let ig=[];try{const r=await fetch(fpath(IGNORE_FILE)+"/content?t="+Date.now(),{headers:H,cache:"no-store"});if(r.ok){const j=await r.json();ig=Array.isArray(j.ignored)?j.ignored:[]}}catch(e){}
+  WARN_LIST=w;WARN_IGNORED=ig;
+ }catch(e){}
+ renderWarnings();
+}
+function myWarnings(){const pm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;return (WARN_LIST||[]).filter(w=>{if(!w||!w.id||WARN_IGNORED.includes(w.id))return false;if(!w.pm)return ADMINS.includes(me)&&curBoard===me;return samePerson(String(w.pm),pm)})}
+function renderWarnings(){
+ const bg=$("swbg");if(!bg)return;
+ if(curBoard!==_warnBoard){_warnBoard=curBoard;WARN_DISMISSED=false}
+ const list=myWarnings();
+ if(WARN_DISMISSED||!list.length){bg.classList.remove("open");return}
+ const many=list.length>1;
+ $("sw").innerHTML=`<div class="sw-head">\u26A0 Out of sync \u2014 fix ${many?"these":"this"} first</div>`+
+  `<div class="sw-sub">The board can't be trusted on ${many?"these items":"this item"} until ${many?"they are":"it is"} fixed.</div>`+
+  list.map(w=>`<div class="sw-item"><div class="sw-ttl">${esc(w.ref||w.id)}${w.property?" \u2014 "+esc(w.property):""}</div>`+
+   `<div class="sw-detail">${esc(w.detail||"")}</div>`+
+   (w.suggestion?`<div class="sw-sug"><b>Suggested fix:</b> ${esc(w.suggestion)}</div>`:"")+
+   (w.link?`<a class="sw-link" href="${esc(w.link)}" target="_blank" rel="noopener">Open it in AppFolio \u2192</a>`:"")+
+   `<label class="sw-ign"><input type="checkbox" onchange="ignoreWarning('${esc(w.id)}')"> Ignore this one \u2014 it's intentional, stop flagging it</label></div>`).join("")+
+  `<div class="sw-foot"><button class="btn" onclick="dismissWarnings()">Exit</button><span class="sw-note">Comes back next sync until fixed.</span></div>`;
+ bg.classList.add("open");
+}
+function dismissWarnings(){WARN_DISMISSED=true;const bg=$("swbg");if(bg)bg.classList.remove("open")}
+async function ignoreWarning(id){if(!WARN_IGNORED.includes(id))WARN_IGNORED.push(id);try{const H={Authorization:"Bearer "+await token(),"Content-Type":"application/json"};const r=await fetch(fpath(IGNORE_FILE)+"/content",{method:"PUT",headers:H,body:JSON.stringify({ignored:WARN_IGNORED,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error(r.status);toast("Ignored. It won't flag again.")}catch(e){toast("Couldn't save that ("+e.message+").")}renderWarnings()}
 
 /* ---- AppFolio work orders: read-only cards from the feed a GitHub Action saves every 15 minutes ----
    The file is AppFolio's Reports API output, unchanged. When it loads, it is the only source of work order cards;
@@ -1805,7 +1852,7 @@ async function start(){
   const go=async()=>{me=whoAmI();if(!me){$("siMsg").textContent="This account doesn't have a PM board.";return}
     document.querySelectorAll('button[onclick="bigJobs()"],button[onclick="permsPanel()"]').forEach(b=>{b.hidden=!ADMINS.includes(me);if(!ADMINS.includes(me))b.remove()});if(ADMINS.includes(me)){const names=await listBoards();$("pmmenu").innerHTML='<small>View a team member\'s board</small>'+names.sort((a,b)=>(a===me?-1:b===me?1:a.localeCompare(b))).map(n=>`<button data-n="${esc(n)}">${n===me?"My board":esc(n)}</button>`).join("");$("pmname").style.display=""}else{$("pmname").remove();$("sb-all").style.display="none"}
     let first=me;if(me==="Eric Bonick"){const n=await listBoards();first=n.includes("Eric Bonick")?"Eric Bonick":(n.includes("David Tyree")?"David Tyree":n[0]);if(!first){$("siMsg").textContent="No PM boards yet.";return}}
-    try{await loadBoard(first)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}};
+    try{await loadBoard(first)}catch(e){$("signin").style.display="";$("siMsg").textContent=e.message}loadWarnings().catch(()=>{})};
   $("siBtn").onclick=async()=>{try{const r=await msal.loginPopup({scopes:SCOPES,prompt:"select_account",redirectUri:CFG.REDIRECT});account=r.account;await go()}catch(e){$("siMsg").textContent="Sign-in didn't finish: "+(e.errorMessage||e.message)}};
   if(account)await go();
 }
