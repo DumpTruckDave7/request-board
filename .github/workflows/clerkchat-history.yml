@@ -2,8 +2,11 @@
 name: ClerkChat history
 
 on:
-  schedule:
-    - cron: "23 9 * * *"
+  # Retired 2026-12-30: the ClerkChat history archive is now built daily on Azure by
+  # job-paragon-clerkchat-hist (paragon_sync.board_clerkchat_history), which continues the
+  # same clerkchat_history.json. Scheduled run disabled; manual dispatch kept as a fallback.
+  # schedule:
+  #   - cron: "23 9 * * *"
   workflow_dispatch:
     inputs:
       days:
