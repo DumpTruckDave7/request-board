@@ -1634,7 +1634,7 @@ async function loadWarnings(){
  }catch(e){}
  renderWarnings();
 }
-function myWarnings(){const meNorm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;return (WARN_LIST||[]).filter(w=>{if(!w||!w.id||WARN_IGNORED.includes(w.id))return false;let pm=w.pm||"";if(!pm){try{const g=ADDR_GRP[addrKey(w.address||w.property||"")];if(g!=null)pm=GRP_OWNER(g)||""}catch(e){}}if(pm)return samePerson(String(pm),meNorm);return ADMINS.includes(me)&&curBoard===me})}
+function myWarnings(){const meNorm=curBoard==="Matt Nelson"?"Matthew Nelson":curBoard;return (WARN_LIST||[]).filter(w=>{if(!w||!w.id||WARN_IGNORED.includes(w.id))return false;let pm=w.pm||"";if(!pm){try{let g=(w.property_group_id!=null)?w.property_group_id:((PROP_GRP||{})[w.property_id]);if(g==null)g=ADDR_GRP[addrKey(w.address||w.property||"")];if(g!=null)pm=GRP_OWNER(g)||""}catch(e){}}if(pm)return samePerson(String(pm),meNorm);return ADMINS.includes(me)&&curBoard===me})}
 function renderWarnings(){
  const bg=$("swbg");if(!bg)return;
  if(curBoard!==_warnBoard){_warnBoard=curBoard;WARN_DISMISSED=false}
