@@ -9,8 +9,12 @@ on:
         default: dry
   repository_dispatch:
     types: [contacts]
-  schedule:
-    - cron: "23 11 * * *"   # every morning, 5:23 AM Central
+  # Retired 2026-12-31: contacts now run on Azure (job-paragon-contacts,
+  # paragon_sync.board_contacts) with RBAC Contacts.ReadWrite scoped to all six staff.
+  # Azure is the sole writer of Contacts/contact_list.json + sync_status.json. Scheduled
+  # run disabled; manual/dispatch kept as a fallback.
+  # schedule:
+  #   - cron: "23 11 * * *"   # every morning, 5:23 AM Central
 
 permissions:
   contents: read
